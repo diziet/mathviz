@@ -3,6 +3,7 @@ and that the docs have no empty headings or dead links.
 """
 
 import re
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -127,11 +128,36 @@ class TestCrossDocLinks:
     """No dead links between documentation files."""
 
     def _extract_md_links(self, content: str) -> list[str]:
-        """Extract markdown link targets from content."""
-        return re.findall(r"\[.*?\]\((.*?\.md(?:#[^)]*)?)\)", content)
+        """Check web addresses and return the Markdown targets to verify on disk."""
+        local = []
+        targets = re.findall(r"\[[^\]]*\]\(([^)]*?\.md(?:#[^)]*)?)\)", content)
+        for target in targets:
+            url = urlsplit(target)
+            if url.scheme in {"http", "https"}:
+                assert url.hostname and not any(c.isspace() for c in target), (
+                    f"Invalid web link: {target}"
+                )
+            else:
+                local.append(target)
+        return local
+
+    def test_checks_local_links_beside_an_external_guide(self) -> None:
+        """An external Markdown URL must not hide a local link on the same line."""
+        text = "[Guide](https://example.org/docs/guide.md) [Local](missing.md#section)"
+        assert self._extract_md_links(text) == ["missing.md#section"]
+
+    def test_local_link_after_a_web_page(self) -> None:
+        """A URL without a Markdown suffix ends at its own closing parenthesis."""
+        text = "[Site](https://example.org) [Local](missing.md)"
+        assert self._extract_md_links(text) == ["missing.md"]
+
+    def test_rejects_a_web_link_without_a_host(self) -> None:
+        """A malformed web address must fail the check."""
+        with pytest.raises(AssertionError, match="Invalid web link"):
+            self._extract_md_links("[Guide](https:///guide.md)")
 
     def test_no_dead_links_in_docs(self) -> None:
-        """Every markdown link in docs/ points to an existing file."""
+        """Every local Markdown link in docs/ points to an existing file."""
         if not DOCS_DIR.is_dir():
             pytest.skip("docs/ directory not found")
 
@@ -149,7 +175,7 @@ class TestCrossDocLinks:
                 )
 
     def test_no_dead_links_in_readme(self) -> None:
-        """Every markdown link in README.md points to an existing file."""
+        """Every local Markdown link in README.md points to an existing file."""
         content = read_text(README_PATH)
         links = self._extract_md_links(content)
         root = README_PATH.parent
