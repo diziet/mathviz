@@ -61,6 +61,8 @@ Run `make help` from the repository root to list all targets. With `uv` installe
 run `make install` once to set up Python, the virtual environment and Git hooks.
 It also runs `make doctor`, which checks the setup and the generator documentation.
 Run `make test` for the default test suite.
+To merge a pull request, run `make merge pr=N` from its clean worktree.
+See the [shared Make guide](https://github.com/diziet/devops/blob/main/docs/make.md) for locks and merge recovery.
 
 ## Quickstart
 
