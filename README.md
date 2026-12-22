@@ -55,6 +55,15 @@ pip install ".[render]"
 pip install ".[dev]"
 ```
 
+### Development and testing
+
+Run `make help` from the repository root to list all targets. With `uv` installed,
+run `make install` once to set up Python, the virtual environment and Git hooks.
+It also runs `make doctor`, which checks the setup and the generator documentation.
+Run `make test` for the default test suite.
+To merge a pull request, run `make merge pr=N` from its clean worktree.
+See the [shared Make guide](https://github.com/diziet/devops/blob/main/docs/make.md) for locks and merge recovery.
+
 ## Quickstart
 
 Generate a Lorenz attractor and export to PLY:
@@ -154,13 +163,6 @@ See [docs/cli.md](docs/cli.md) for every flag, with examples.
 - [Grid Layout](docs/grid.md) — grid manifest format and grid CLI
 - [Python API](docs/api.md) — using MathViz as a Python library
 - [Writing Style](docs/writing-style.md) — rules for prose in docs, comments, test names, and pull requests
-
-## Testing
-
-```bash
-pip install ".[dev]"
-pytest
-```
 
 ## License
 
