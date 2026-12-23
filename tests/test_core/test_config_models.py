@@ -35,7 +35,7 @@ class TestRepresentationConfig:
     """Test RepresentationConfig model."""
 
     def test_minimal_config(self) -> None:
-        """Config with only type is valid."""
+        """RepresentationConfig accepts type as the only field."""
         cfg = RepresentationConfig(type=RepresentationType.SURFACE_SHELL)
         assert cfg.type == RepresentationType.SURFACE_SHELL
         assert cfg.tube_radius is None
@@ -52,12 +52,12 @@ class TestRepresentationConfig:
         assert cfg.tube_sides == 8
 
     def test_negative_tube_radius_rejected(self) -> None:
-        """Negative tube radius is rejected."""
+        """RepresentationConfig rejects a negative tube radius."""
         with pytest.raises(ValidationError):
             RepresentationConfig(type=RepresentationType.TUBE, tube_radius=-1.0)
 
     def test_from_string_type(self) -> None:
-        """Type can be specified as string."""
+        """RepresentationConfig accepts a string for type."""
         cfg = RepresentationConfig(type="wireframe")
         assert cfg.type == RepresentationType.WIREFRAME
 
@@ -93,7 +93,7 @@ class TestEngravingProfile:
             EngravingProfile(point_budget=0)
 
     def test_negative_point_budget_rejected(self) -> None:
-        """Negative point_budget is rejected."""
+        """EngravingProfile rejects a negative point_budget."""
         with pytest.raises(ValidationError):
             EngravingProfile(point_budget=-100)
 
@@ -104,7 +104,7 @@ class TestEngravingProfile:
         assert ep.occlusion_shell_layers == 5
 
     def test_invalid_occlusion_mode_rejected(self) -> None:
-        """Invalid occlusion mode is rejected."""
+        """EngravingProfile rejects an invalid occlusion mode."""
         with pytest.raises(ValidationError):
             EngravingProfile(occlusion_mode="invalid")
 

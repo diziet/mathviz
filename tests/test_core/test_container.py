@@ -22,7 +22,7 @@ class TestContainerUsableVolume:
         assert c.usable_volume == (90.0, 60.0, 34.0)
 
     def test_cube_container(self) -> None:
-        """A 50 mm cube with 5 mm margins has a usable volume of (40, 40, 40)."""
+        """A 50 mm cube with 5 mm margins has usable dimensions of (40, 40, 40) mm."""
         c = Container(
             width_mm=50,
             height_mm=50,
@@ -46,16 +46,16 @@ class TestContainerUsableVolume:
         assert c.usable_volume == (90.0, 90.0, 40.0)
 
     def test_default_container(self) -> None:
-        """The default container has a usable volume of (90, 90, 90)."""
+        """The default container has usable dimensions of (90, 90, 90) mm."""
         c = Container()
         assert c.usable_volume == (90.0, 90.0, 90.0)
 
 
 class TestDefaultContainerIsCube:
-    """Verify the default container is a 100x100x100 cube."""
+    """Verify that the default container is a 100x100x100 mm cube."""
 
     def test_default_dimensions_are_100_cube(self) -> None:
-        """Container() with no arguments produces 100x100x100 dimensions."""
+        """Container() creates a 100x100x100 mm container when called without arguments."""
         c = Container()
         assert c.width_mm == 100.0
         assert c.height_mm == 100.0
@@ -85,22 +85,22 @@ class TestContainerValidation:
     """Test Pydantic validation on Container fields."""
 
     def test_negative_dimension_rejected(self) -> None:
-        """Negative dimensions are rejected."""
+        """Container rejects negative dimensions."""
         with pytest.raises(ValidationError):
             Container(width_mm=-10)
 
     def test_zero_dimension_rejected(self) -> None:
-        """Zero dimensions are rejected."""
+        """Container rejects zero dimensions."""
         with pytest.raises(ValidationError):
             Container(depth_mm=0)
 
     def test_negative_margin_rejected(self) -> None:
-        """Negative margins are rejected."""
+        """Container rejects negative margins."""
         with pytest.raises(ValidationError):
             Container(margin_x_mm=-1)
 
     def test_margin_exceeding_half_dimension_rejected(self) -> None:
-        """A margin above half the dimension is rejected."""
+        """Container rejects a margin greater than half the dimension on that axis."""
         with pytest.raises(ValidationError):
             Container(width_mm=10, margin_x_mm=20)
 
@@ -125,16 +125,16 @@ class TestPlacementPolicyDefaults:
         assert p.rotation_degrees == (0.0, 0.0, 0.0)
 
     def test_custom_anchor(self) -> None:
-        """Custom anchor value is accepted."""
+        """PlacementPolicy accepts the top anchor."""
         p = PlacementPolicy(anchor="top")
         assert p.anchor == "top"
 
     def test_invalid_anchor_rejected(self) -> None:
-        """Invalid anchor literal is rejected."""
+        """PlacementPolicy rejects an invalid anchor literal."""
         with pytest.raises(ValidationError):
             PlacementPolicy(anchor="middle")
 
     def test_invalid_viewing_axis_rejected(self) -> None:
-        """Invalid viewing axis is rejected."""
+        """PlacementPolicy rejects an invalid viewing axis."""
         with pytest.raises(ValidationError):
             PlacementPolicy(viewing_axis="+w")
