@@ -1,4 +1,4 @@
-"""Fixtures for the repo-tooling tests: throwaway git repos with the hooks installed."""
+"""Fixtures for repository tooling tests use temporary Git repositories with the hooks installed."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 @dataclass
 class GitFixture:
-    """A bare origin, a clone with the repo's hooks, and a hook-less second clone."""
+    """A bare origin, a clone with the repository's hooks, and a second clone without hooks."""
 
     origin: Path
     clone: Path
@@ -32,7 +32,7 @@ class GitFixture:
     def git(
         self, *args: str, cwd: Path | None = None, check: bool = True
     ) -> subprocess.CompletedProcess[str]:
-        """Run git in the clone (or `cwd`) with the isolated environment."""
+        """Run git in the isolated environment. Use `cwd` if supplied, otherwise use the clone."""
         return subprocess.run(
             ["git", *args],
             cwd=cwd or self.clone,
@@ -57,7 +57,7 @@ class GitFixture:
         return self.head(cwd=cwd)
 
     def push_from_other(self, branch: str, message: str) -> str:
-        """Commit on `branch` in the hook-less clone and push it to origin."""
+        """Commit on `branch` in the clone without hooks and push the commit to origin."""
         self.git("fetch", "-q", "origin", cwd=self.other)
         if self.git(
             "show-ref",
