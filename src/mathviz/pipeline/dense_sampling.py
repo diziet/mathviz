@@ -1,4 +1,4 @@
-"""Post-transform dense sampling: sample mesh surface and edges after physical-space scaling."""
+"""Densely sample the mesh surface and edges after scaling the mesh to physical space."""
 
 import logging
 from dataclasses import replace
@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 SamplingMode = Literal["default", "post_transform", "resolution_scaled", "edge"]
 
-# Hard ceilings — no request may exceed these, even with an explicit override.
+# No request may exceed these limits, even with an explicit override.
 MAX_DENSE_SAMPLES = 5_000_000
 MAX_RESOLUTION_SCALED_SAMPLES = 5_000_000
 
@@ -23,8 +23,8 @@ DEFAULT_DENSE_SAMPLES = 500_000
 _DENSE_SURFACE_DENSITY = 100.0
 _MIN_SAMPLES = 10
 _DENSE_EDGE_FRACTION = 0.3
-# np.random.default_rng rejects negative seeds. Reducing MathObject.seed modulo 2**64 lets a
-# negative seed sample and leaves seeds 0 to 2**64 - 1 unchanged.
+# np.random.default_rng rejects negative seeds. Reducing MathObject.seed modulo 2**64
+# makes negative seeds valid and leaves seeds from 0 to 2**64 - 1 unchanged.
 _DENSE_SEED_MODULUS = 2**64
 
 
@@ -50,9 +50,9 @@ def _sample_mesh_surface(
     sample_count = max(_MIN_SAMPLES, int(total_area * surface_density))
     sample_count = min(sample_count, max_samples)
 
-    # Pass the seed to sample_surface: Trimesh.sample has no seed argument in trimesh 4.4.9, and
-    # trimesh 5 does not read np.random.seed. An int seed makes both draw from a new
-    # default_rng(seed), so concurrent calls share no RNG state and need no lock.
+    # Pass the seed to sample_surface. Trimesh.sample has no seed argument in trimesh 4.4.9,
+    # and trimesh 5 ignores np.random.seed. With an int seed, both versions use a new
+    # default_rng(seed) for each call, so concurrent calls share no RNG state and need no lock.
     points, face_indices = trimesh.sample.sample_surface(
         tm, sample_count, seed=int(obj.seed) % _DENSE_SEED_MODULUS
     )
@@ -69,11 +69,11 @@ def _sample_mesh_edges(
     obj: MathObject,
     max_samples: int,
 ) -> PointCloud:
-    """Sample points along mesh edges, distributing proportionally to edge length.
+    """Sample points along mesh edges in proportion to edge length.
 
-    Extracts unique edges from the mesh, computes each edge's length, then
-    allocates points to each edge proportionally.  Points are interpolated
-    at uniform spacing along each edge.
+    Extracts the unique edges and computes their lengths. Each edge gets
+    a share of the points proportional to its length. Interpolation spaces
+    the points evenly along each edge.
     """
     assert obj.mesh is not None  # noqa: S101
     mesh = obj.mesh
@@ -102,13 +102,13 @@ def _sample_mesh_edges(
     floor_counts = np.floor(raw_counts).astype(int)
     remainder = sample_count - floor_counts.sum()
 
-    # Distribute remaining points to edges with largest fractional parts
+    # Assign the remaining points to edges whose raw counts have the largest fractional parts.
     if remainder > 0:
         fractions = raw_counts - floor_counts
         top_indices = np.argsort(fractions)[-remainder:]
         floor_counts[top_indices] += 1
 
-    # Vectorized interpolation: expand starts/ends by per-edge counts
+    # Repeat each edge's endpoints by its sample count for vectorized interpolation.
     mask = floor_counts > 0
     active_counts = floor_counts[mask]
     active_starts = starts[mask]
@@ -119,7 +119,7 @@ def _sample_mesh_edges(
         midpoints = (starts + ends) / 2.0
         points = midpoints[:max_samples]
     else:
-        # Build t values for all edges at once
+        # Build t values for all edges with samples at once.
         t_all = np.concatenate([
             np.linspace(0.0, 1.0, c + 2)[1:-1] for c in active_counts
         ])
@@ -138,7 +138,7 @@ def apply_edge_sampling(
     *,
     max_samples: int = DEFAULT_DENSE_SAMPLES,
 ) -> MathObject:
-    """Sample points along mesh edges only, creating a wireframe-like cloud."""
+    """Sample only the mesh edges to produce a point cloud that resembles a wireframe."""
     if obj.mesh is None:
         raise ValueError("Edge sampling requires a mesh")
 
@@ -161,10 +161,10 @@ def apply_post_transform_sampling(
     surface_density: float = _DENSE_SURFACE_DENSITY,
     edge_fraction: float = _DENSE_EDGE_FRACTION,
 ) -> MathObject:
-    """Sample the mesh surface and edges, combining into a single dense cloud.
+    """Combine samples from the mesh surface and edges into one dense point cloud.
 
-    Splits the sample budget: (1 - edge_fraction) for surface samples,
-    edge_fraction for edge samples.  The two are merged into one cloud.
+    Allocates (1 - edge_fraction) of the sample budget to the surface
+    and edge_fraction to the edges.
     """
     if obj.mesh is None:
         raise ValueError("Post-transform sampling requires a mesh")
@@ -177,8 +177,8 @@ def apply_post_transform_sampling(
     edge_cloud = _sample_mesh_edges(obj, edge_budget)
 
     combined_points = np.concatenate([surface_cloud.points, edge_cloud.points], axis=0)
-    # Surface normals exist; edge points have none — use NaN sentinel
-    # so downstream code can detect and skip invalid normals.
+    # Edge points have no normals. When surface normals are present, use NaN
+    # for edge normals so downstream code can detect and skip them.
     if surface_cloud.normals is not None:
         edge_normals = np.full_like(edge_cloud.points, np.nan)
         combined_normals = np.concatenate([surface_cloud.normals, edge_normals], axis=0)

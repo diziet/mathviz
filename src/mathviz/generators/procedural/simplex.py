@@ -78,7 +78,7 @@ def evaluate_2d_grid(
 ) -> np.ndarray:
     """Evaluate 2D simplex noise on a grid.
 
-    Returns a (resolution, resolution) float64 array with values in ~[-1, 1].
+    Returns a (resolution, resolution) float64 array with values approximately in [-1, 1].
     """
     perm = _build_perm_table(seed)
     xs = np.linspace(x_range[0], x_range[1], resolution)
@@ -103,8 +103,8 @@ def evaluate_2d_grid_octaves(
 ) -> np.ndarray:
     """Evaluate multi-octave 2D simplex noise on a grid.
 
-    Sums multiple octaves with increasing frequency and decreasing amplitude
-    for fractal-like detail. Returns (resolution, resolution) float64 array.
+    Sums octaves of increasing frequency and decreasing amplitude to add
+    fractal-like detail. Returns a (resolution, resolution) float64 array.
     """
     field = np.zeros((resolution, resolution), dtype=np.float64)
     amplitude = 1.0

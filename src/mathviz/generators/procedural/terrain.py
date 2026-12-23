@@ -72,7 +72,7 @@ def _compute_terrain_field(
     pixel_resolution: int,
     seed: int,
 ) -> np.ndarray:
-    """Generate a multi-octave noise terrain heightmap."""
+    """Generate a terrain heightmap from multiple octaves of noise."""
     extent = base_frequency
     field = evaluate_2d_grid_octaves(
         resolution=pixel_resolution,
@@ -83,7 +83,7 @@ def _compute_terrain_field(
         persistence=persistence,
         lacunarity=lacunarity,
     )
-    # Shift to non-negative range and scale
+    # Shift the field to a non-negative range and scale the heights.
     field_range = float(field.max()) - float(field.min())
     if field_range < 1e-12:
         logger.warning(
@@ -96,10 +96,10 @@ def _compute_terrain_field(
 
 @register
 class TerrainGenerator(GeneratorBase):
-    """Multi-octave simplex noise terrain heightmap.
+    """Generate a terrain heightmap from multiple octaves of simplex noise.
 
-    Uses fractal Brownian motion with configurable octaves. Output is a
-    scalar field for HEIGHTMAP_RELIEF.
+    Uses fractal Brownian motion with a configurable number of octaves.
+    Returns a scalar field for HEIGHTMAP_RELIEF.
     """
 
     name = "terrain"
@@ -127,7 +127,7 @@ class TerrainGenerator(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate a multi-octave terrain scalar field."""
+        """Generate a scalar field for terrain from multiple octaves of noise."""
         merged = self.get_default_params()
         if params:
             merged.update(params)
@@ -171,5 +171,5 @@ class TerrainGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return HEIGHTMAP_RELIEF as default representation."""
+        """Return HEIGHTMAP_RELIEF as the default representation."""
         return RepresentationConfig(type=RepresentationType.HEIGHTMAP_RELIEF)
