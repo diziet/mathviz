@@ -22,7 +22,7 @@ class TestBuildBannerMiddleware:
         assert resp.status_code == 200
 
     def test_returns_json_with_required_fields(self, client: TestClient) -> None:
-        """Response contains sha, branch, server_started, repo_url."""
+        """The response contains sha, branch, server_started, and repo_url."""
         data = client.get("/buildbanner.json").json()
         assert "sha" in data
         assert "branch" in data
@@ -30,36 +30,36 @@ class TestBuildBannerMiddleware:
         assert "repo_url" in data
 
     def test_extras_include_app_name(self, client: TestClient) -> None:
-        """Extras callback adds app_name field."""
+        """The extras callback adds the app_name field."""
         data = client.get("/buildbanner.json").json()
         assert data.get("app_name") == "MathViz"
 
     def test_extras_include_generators(self, client: TestClient) -> None:
-        """Extras callback adds generators count."""
+        """The extras callback adds the generator count in the generators field."""
         data = client.get("/buildbanner.json").json()
         assert isinstance(data.get("generators"), int)
         assert data["generators"] >= 0
 
     def test_content_type_is_json(self, client: TestClient) -> None:
-        """Response Content-Type is application/json."""
+        """The response Content-Type is application/json."""
         resp = client.get("/buildbanner.json")
         assert "application/json" in resp.headers["content-type"]
 
 
 class TestCustomBuildBannerRemoved:
-    """Verify the custom build_banner.py module no longer exists."""
+    """The custom build_banner.py module no longer exists."""
 
     def test_custom_module_not_importable(self) -> None:
-        """Custom build_banner.py cannot be imported."""
+        """Importing the custom build_banner.py module raises ImportError."""
         with pytest.raises(ImportError):
             importlib.import_module("mathviz.preview.build_banner")
 
 
 class TestBannerRendersInBrowser:
-    """Verify the HTML page includes the buildbanner script tag."""
+    """The HTML page includes the buildbanner script tag."""
 
     def test_index_includes_buildbanner_script(self, client: TestClient) -> None:
-        """The viewer page includes a script tag for buildbanner.js with the JSON endpoint."""
+        """The script tag for buildbanner.js on the viewer page specifies the JSON endpoint."""
         resp = client.get("/")
         assert resp.status_code == 200
         html = resp.text
