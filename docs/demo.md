@@ -1,9 +1,9 @@
 # Static Demo Site
 
 `mathviz export-demo` builds a self-contained static site that shows generators
-in an interactive 3D gallery. The output is a directory of HTML, JS, geometry
-files (GLB/PLY), thumbnails, and a `manifest.json`. The directory can be
-deployed to Cloudflare Pages or any other static hosting provider.
+in an interactive 3D gallery. The output directory contains HTML, JS, geometry
+files (GLB/PLY), thumbnails, and `manifest.json`. You can deploy the directory
+to Cloudflare Pages or any other static hosting provider.
 
 ## Building the demo
 
@@ -11,8 +11,8 @@ deployed to Cloudflare Pages or any other static hosting provider.
 mathviz export-demo
 ```
 
-The command runs the pipeline for a curated list of 15 generators, exports
-their geometry and thumbnails, and writes the site to `dist/`.
+The command runs the pipeline for 15 selected generators, exports their
+geometry and thumbnails, and writes the site to `dist/`.
 
 ### Options
 
