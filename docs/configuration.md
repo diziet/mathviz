@@ -1,7 +1,7 @@
 # Configuration
 
-MathViz merges configuration values from several layers. A value in a higher
-layer overrides the same value in a lower layer.
+MathViz merges configuration values from several layers. For each key, the value
+in the highest-priority layer that sets the key takes precedence.
 
 ## Precedence
 
@@ -10,11 +10,11 @@ From lowest to highest priority:
 1. **Built-in defaults** — hardcoded in the source
 2. **Project config** — `mathviz.toml` in the working directory
 3. **Per-object config** — TOML file passed via `--config`
-4. **Sampling profile** — merged into per-object config layer
+4. **Sampling profile** — merged into the per-object config layer
 5. **CLI flags** — `--seed`, `--width`, `--height`, `--depth`, `--param`
 
-Nested sections such as `[container]` are deep-merged: a layer overrides only
-the keys it sets.
+MathViz deep-merges nested sections such as `[container]`. Each layer overrides
+only the keys it sets.
 
 ## Project Config (mathviz.toml)
 
@@ -50,8 +50,8 @@ seed = 42
 mathviz generate lorenz --config block_config.toml --output lorenz.ply
 ```
 
-The per-object config has the same format as the project config. Its values
-override the project config.
+The per-object config uses the same format as the project config. Its values
+override the corresponding values in the project config.
 
 ## Sampling Profiles
 
@@ -179,10 +179,10 @@ MathViz reads these environment variables:
 | `PYVISTA_OFF_SCREEN` | (unset) | Set to `true` for headless rendering without a display (see [rendering.md](rendering.md)) |
 
 ~~Environment variables are checked at startup.~~ MathViz reads
-`MATHVIZ_SNAPSHOTS_DIR` for each snapshot operation, and
+`MATHVIZ_SNAPSHOTS_DIR` for each snapshot operation. It reads
 `MATHVIZ_GENERATION_TIMEOUT` for each generation or batch that has no
-per-request timeout. Neither is read once at startup (checked 2026-09-23). An
-invalid `MATHVIZ_GENERATION_TIMEOUT` logs a warning, and the default applies.
+per-request timeout. MathViz reads neither variable just once at startup (checked 2026-09-23).
+If `MATHVIZ_GENERATION_TIMEOUT` is invalid, MathViz logs a warning and uses the default.
 
 ```bash
 # Example: custom snapshot directory and longer timeout
@@ -198,7 +198,7 @@ export MATHVIZ_GENERATION_TIMEOUT=600
 mathviz schema schemas/
 ```
 
-It writes one schema file each for Container, PlacementPolicy, SamplerConfig,
-RepresentationConfig and EngravingProfile, plus a parameter schema for each
+The command writes one schema file each for Container, PlacementPolicy, SamplerConfig,
+RepresentationConfig and EngravingProfile. It also writes a parameter schema for each
 generator that defines one. Editors can use these files to autocomplete and
 validate TOML config files.
