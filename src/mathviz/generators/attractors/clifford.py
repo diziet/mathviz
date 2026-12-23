@@ -51,7 +51,7 @@ def _iterate_clifford(
 
 @register
 class CliffordGenerator(GeneratorBase):
-    """Clifford attractor iterated map generator."""
+    """Generate the Clifford attractor by iterating the map."""
 
     name = "clifford"
     aliases = ("clifford_attractor",)

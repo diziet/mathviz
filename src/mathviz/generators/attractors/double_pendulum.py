@@ -28,7 +28,7 @@ import numpy as np
 from mathviz.core.generator import register
 from mathviz.generators.attractors._base import AttractorGeneratorBase
 
-# Params that set the start state (θ₁, θ₂, ω₁, ω₂), in state-vector order.
+# The initial state parameters follow the state vector order (θ₁, θ₂, ω₁, ω₂).
 _INITIAL_STATE_PARAMS = ("theta1", "theta2", "omega1", "omega2")
 
 
@@ -46,7 +46,7 @@ def _validate_positive(name: str, value: float) -> None:
 
 @register
 class DoublePendulumGenerator(AttractorGeneratorBase):
-    """Double pendulum chaotic dynamical system generator."""
+    """Generate chaotic trajectories for a double pendulum."""
 
     name = "double_pendulum"
     aliases = ("double_pendulum_attractor",)
@@ -78,7 +78,7 @@ class DoublePendulumGenerator(AttractorGeneratorBase):
             _validate_finite(name, float(params[name]))
 
     def _get_initial_condition(self, params: dict[str, Any]) -> np.ndarray:
-        """Return the start state (θ₁, θ₂, ω₁, ω₂) from the initial-state params."""
+        """Return the initial state (θ₁, θ₂, ω₁, ω₂) from the supplied parameters."""
         return np.array([float(params[name]) for name in _INITIAL_STATE_PARAMS])
 
     def _rhs(
