@@ -1,4 +1,4 @@
-"""Tests for strange attractor generators: Clifford, Dequan Li, Sprott."""
+"""Tests for the Clifford, Dequan Li, and Sprott strange attractor generators."""
 
 import numpy as np
 import pytest
@@ -30,7 +30,7 @@ def _clean_registry():
 
 
 def test_clifford_produces_point_cloud_with_expected_count() -> None:
-    """Clifford attractor produces a point cloud with expected number of points."""
+    """The Clifford generator produces a point cloud with the requested number of points."""
     gen = CliffordGenerator()
     obj = gen.generate(num_points=_TEST_POINTS)
     assert obj.point_cloud is not None
@@ -66,7 +66,7 @@ def test_clifford_bounding_box_finite() -> None:
     assert np.all(np.isfinite(min_c))
     assert np.all(np.isfinite(max_c))
     extents = max_c - min_c
-    # x and y should have nonzero extent; z is scaled iteration index
+    # The x and y extents should be nonzero. The z coordinate is the scaled iteration index.
     assert extents[0] > 0
     assert extents[1] > 0
 
@@ -79,14 +79,14 @@ def test_clifford_no_nan() -> None:
 
 
 def test_clifford_default_representation_sparse_shell() -> None:
-    """Clifford defaults to SPARSE_SHELL representation."""
+    """The default Clifford representation is SPARSE_SHELL."""
     gen = CliffordGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.SPARSE_SHELL
 
 
 def test_clifford_rejects_too_few_points() -> None:
-    """Clifford raises ValueError for num_points below minimum."""
+    """Clifford raises ValueError when num_points is below the minimum."""
     gen = CliffordGenerator()
     with pytest.raises(ValueError, match="num_points must be"):
         gen.generate(num_points=10)
@@ -102,12 +102,12 @@ def test_dequan_li_produces_curve_with_many_points() -> None:
     gen = DequanLiGenerator()
     obj = gen.generate(integration_steps=_TEST_STEPS)
     assert obj.curves is not None
-    # 1050 steps - 1000 transient = 50 points expected
+    # Of the 1050 steps, 1000 are transient, so the curve should have 50 points.
     assert len(obj.curves[0].points) > 10
 
 
 def test_dequan_li_default_params_bounded() -> None:
-    """Dequan Li default params produce a bounded (non-diverging) trajectory."""
+    """The default Dequan Li parameters produce a bounded trajectory."""
     gen = DequanLiGenerator()
     obj = gen.generate(integration_steps=_TEST_STEPS)
     assert obj.bounding_box is not None
@@ -128,7 +128,7 @@ def test_dequan_li_no_nan() -> None:
 
 
 def test_dequan_li_deterministic() -> None:
-    """Dequan Li is deterministic given seed."""
+    """The same seed produces identical Dequan Li trajectories."""
     gen = DequanLiGenerator()
     obj1 = gen.generate(seed=42, integration_steps=_TEST_STEPS)
     obj2 = gen.generate(seed=42, integration_steps=_TEST_STEPS)
@@ -146,14 +146,14 @@ def test_dequan_li_varies_with_seed() -> None:
 
 
 def test_dequan_li_default_representation_tube() -> None:
-    """Dequan Li defaults to TUBE representation."""
+    """The default Dequan Li representation is TUBE."""
     gen = DequanLiGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.TUBE
 
 
 def test_dequan_li_validates_params() -> None:
-    """Dequan Li rejects a negative a with ValueError."""
+    """Dequan Li raises ValueError when the parameter a is negative."""
     gen = DequanLiGenerator()
     with pytest.raises(ValueError, match="a must be positive"):
         gen.generate(params={"a": -1.0}, integration_steps=_TEST_STEPS)
@@ -197,14 +197,14 @@ def test_sprott_each_variant_produces_distinct_trajectory() -> None:
 
 
 def test_sprott_default_is_sprott_a() -> None:
-    """Sprott defaults to sprott_a system."""
+    """The default Sprott system is sprott_a."""
     gen = SprottGenerator()
     defaults = gen.get_default_params()
     assert defaults["system"] == "sprott_a"
 
 
 def test_sprott_rejects_unknown_system() -> None:
-    """Sprott raises ValueError for unknown system name."""
+    """Sprott raises ValueError when the system name is unknown."""
     gen = SprottGenerator()
     with pytest.raises(ValueError, match="Unknown Sprott system"):
         gen.generate(
@@ -213,7 +213,7 @@ def test_sprott_rejects_unknown_system() -> None:
 
 
 def test_sprott_deterministic() -> None:
-    """Sprott is deterministic given seed and system."""
+    """The same seed and system produce identical Sprott trajectories."""
     gen = SprottGenerator()
     obj1 = gen.generate(
         params={"system": "sprott_b"}, seed=42, integration_steps=_TEST_STEPS,
@@ -253,7 +253,7 @@ def test_sprott_bounded_trajectories() -> None:
 
 
 def test_sprott_default_representation_tube() -> None:
-    """Sprott defaults to TUBE representation."""
+    """The default Sprott representation is TUBE."""
     gen = SprottGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.TUBE

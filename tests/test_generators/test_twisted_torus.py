@@ -24,21 +24,21 @@ def _clean_registry():
 
 @pytest.fixture()
 def default_obj():
-    """Generate twisted torus with default parameters at low resolution."""
+    """Generate a low-resolution twisted torus with the default parameters."""
     gen = TwistedTorusGenerator()
     return gen.generate(grid_resolution=32)
 
 
 @pytest.fixture()
 def twist_zero_obj():
-    """Generate twist=0 torus (standard torus) at low resolution."""
+    """Generate a low-resolution standard torus with twist=0."""
     gen = TwistedTorusGenerator()
     return gen.generate(params={"twist": 0}, grid_resolution=32)
 
 
 @pytest.fixture()
 def twist_one_obj():
-    """Generate twist=1 torus (Möbius-torus) at low resolution."""
+    """Generate a low-resolution Möbius-torus with twist=1."""
     gen = TwistedTorusGenerator()
     return gen.generate(params={"twist": 1}, grid_resolution=32)
 
@@ -57,7 +57,7 @@ def test_twist_zero_produces_valid_mesh(twist_zero_obj) -> None:
 
 
 def test_twist_zero_is_orientable(twist_zero_obj) -> None:
-    """twist=0 surface is orientable (standard torus)."""
+    """With twist=0, the standard torus is orientable."""
     tm = trimesh.Trimesh(
         vertices=twist_zero_obj.mesh.vertices,
         faces=twist_zero_obj.mesh.faces,
@@ -67,7 +67,7 @@ def test_twist_zero_is_orientable(twist_zero_obj) -> None:
 
 
 def test_twist_zero_geometry_matches_standard_torus() -> None:
-    """twist=0 vertices span a z range of 2 * minor_radius (0.6) +/- 0.01."""
+    """With twist=0, the vertices span a z range of 2 * minor_radius (0.6) +/- 0.01."""
     gen = TwistedTorusGenerator()
     obj = gen.generate(
         params={"twist": 0, "major_radius": 1.0, "minor_radius": 0.3},
@@ -75,7 +75,7 @@ def test_twist_zero_geometry_matches_standard_torus() -> None:
     )
     verts = obj.mesh.vertices
 
-    # For a standard torus, z range should be [-minor_radius, minor_radius]
+    # For a standard torus, the z coordinates should span [-minor_radius, minor_radius].
     z_range = verts[:, 2].max() - verts[:, 2].min()
     assert abs(z_range - 2 * 0.3) < 0.01
 
@@ -93,7 +93,7 @@ def test_twist_one_produces_valid_mesh(twist_one_obj) -> None:
 
 
 def test_twist_one_is_non_orientable(twist_one_obj) -> None:
-    """twist=1 surface is non-orientable (Möbius-torus)."""
+    """With twist=1, the Möbius-torus is non-orientable."""
     tm = trimesh.Trimesh(
         vertices=twist_one_obj.mesh.vertices,
         faces=twist_one_obj.mesh.faces,
@@ -148,12 +148,12 @@ def test_odd_twist_is_non_orientable() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Registers and renders successfully
+# Registration and rendering
 # ---------------------------------------------------------------------------
 
 
 def test_registered_and_discoverable() -> None:
-    """Generator is discoverable via the registry by name."""
+    """The registry returns the generator by name."""
     found = get_generator("twisted_torus")
     assert found is TwistedTorusGenerator
 
@@ -166,7 +166,7 @@ def test_default_representation_surface_shell() -> None:
 
 
 def test_metadata_recorded(default_obj) -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object records the generator name, category, and parameters."""
     assert default_obj.generator_name == "twisted_torus"
     assert default_obj.category == "parametric"
     assert isinstance(default_obj.parameters, dict)
@@ -176,14 +176,14 @@ def test_metadata_recorded(default_obj) -> None:
 
 
 def test_seed_recorded() -> None:
-    """Seed is recorded in MathObject."""
+    """MathObject records the seed."""
     gen = TwistedTorusGenerator()
     obj = gen.generate(seed=777, grid_resolution=16)
     assert obj.seed == 777
 
 
 def test_determinism() -> None:
-    """Same seed and params produce identical geometry."""
+    """The same seed and parameters produce identical geometry."""
     gen = TwistedTorusGenerator()
     obj1 = gen.generate(seed=42, grid_resolution=16)
     obj2 = gen.generate(seed=42, grid_resolution=16)
@@ -223,21 +223,21 @@ def test_vertices_within_bounding_box(default_obj) -> None:
 
 
 def test_negative_major_radius_raises() -> None:
-    """Negative major_radius raises ValueError."""
+    """The generator raises ValueError when major_radius is negative."""
     gen = TwistedTorusGenerator()
     with pytest.raises(ValueError, match="major_radius"):
         gen.generate(params={"major_radius": -1.0})
 
 
 def test_negative_minor_radius_raises() -> None:
-    """Negative minor_radius raises ValueError."""
+    """The generator raises ValueError when minor_radius is negative."""
     gen = TwistedTorusGenerator()
     with pytest.raises(ValueError, match="minor_radius"):
         gen.generate(params={"minor_radius": -0.1})
 
 
 def test_negative_twist_raises() -> None:
-    """Negative twist raises ValueError."""
+    """The generator raises ValueError when twist is negative."""
     gen = TwistedTorusGenerator()
     with pytest.raises(ValueError, match="twist"):
         gen.generate(params={"twist": -1})
