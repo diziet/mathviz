@@ -9,7 +9,7 @@ from mathviz.pipeline.sampler import SamplerConfig, SamplingMethod, sample
 
 
 def _make_cube_mesh(size: float = 10.0) -> Mesh:
-    """Create a watertight cube mesh centered at origin."""
+    """Create a watertight cube mesh centered at the origin."""
     tm = trimesh.primitives.Box(extents=(size, size, size))
     return Mesh(
         vertices=np.array(tm.vertices, dtype=np.float64),
@@ -18,7 +18,7 @@ def _make_cube_mesh(size: float = 10.0) -> Mesh:
 
 
 def _make_sphere_mesh(radius: float = 5.0) -> Mesh:
-    """Create a watertight sphere mesh centered at origin."""
+    """Create a watertight sphere mesh centered at the origin."""
     tm = trimesh.primitives.Sphere(radius=radius, subdivisions=3)
     return Mesh(
         vertices=np.array(tm.vertices, dtype=np.float64),
@@ -32,7 +32,7 @@ def _make_math_object(mesh: Mesh) -> MathObject:
 
 
 class TestVolumeFillCube:
-    """Volume fill of a cube produces points only inside the cube."""
+    """Volume fill produces points only inside the cube."""
 
     def test_all_points_inside_cube(self) -> None:
         size = 10.0
@@ -64,7 +64,7 @@ class TestVolumeFillCube:
 
 
 class TestSkipExisting:
-    """Sampler skips when point_cloud already exists and no resampling flag."""
+    """The sampler skips sampling when point_cloud exists and the resampling flag is unset."""
 
     def test_skip_when_cloud_exists(self) -> None:
         existing_cloud = PointCloud(
@@ -127,8 +127,8 @@ class TestDensityScaling:
 
 
 class TestNumPointsAccuracy:
-    """Requesting N points gives N within 10% for random surface sampling,
-    and 50-100% of N for uniform surface sampling."""
+    """Random surface sampling returns a point count within 10% of the requested N.
+    Uniform surface sampling returns 50-100% of N."""
 
     @pytest.mark.parametrize("target", [100, 500, 1000])
     def test_random_surface_num_points(self, target: int) -> None:
@@ -154,7 +154,7 @@ class TestNumPointsAccuracy:
         )
         result = sample(obj, config)
         actual = len(result.point_cloud.points)
-        # sample_surface_even may return fewer points due to rejection
+        # sample_surface_even may reject points and return fewer than requested.
         assert actual <= target
         assert actual > target * 0.5, f"Expected >50% of {target}, got {actual}"
 

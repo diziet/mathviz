@@ -10,7 +10,7 @@ from mathviz.pipeline.representation_strategy import apply, get_default
 
 
 def _make_cube_mesh() -> Mesh:
-    """Create a simple cube mesh for testing."""
+    """Create a cube mesh."""
     vertices = np.array([
         [0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0],
         [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1],
@@ -27,14 +27,14 @@ def _make_cube_mesh() -> Mesh:
 
 
 def _make_helix_curve() -> Curve:
-    """Create a helix curve for testing."""
+    """Create a helical curve."""
     t = np.linspace(0, 4 * np.pi, 100)
     points = np.column_stack([np.cos(t), np.sin(t), t / (4 * np.pi)])
     return Curve(points=points.astype(np.float64), closed=False)
 
 
 def _make_circle_curve() -> Curve:
-    """Create a closed circle curve for testing."""
+    """Create a closed circular curve."""
     t = np.linspace(0, 2 * np.pi, 50, endpoint=False)
     points = np.column_stack([np.cos(t), np.sin(t), np.zeros_like(t)])
     return Curve(points=points.astype(np.float64), closed=True)
@@ -44,7 +44,7 @@ class TestSurfaceShell:
     """SURFACE_SHELL representation tests."""
 
     def test_mesh_passthrough(self) -> None:
-        """SURFACE_SHELL on a mesh input returns MathObject with mesh intact."""
+        """SURFACE_SHELL returns a MathObject with the input mesh unchanged."""
         mesh = _make_cube_mesh()
         obj = MathObject(mesh=mesh, generator_name="torus")
         config = RepresentationConfig(type=RepresentationType.SURFACE_SHELL)
@@ -66,7 +66,7 @@ class TestSurfaceShell:
         assert result.representation == "surface_shell"
 
     def test_no_mesh_raises(self) -> None:
-        """SURFACE_SHELL on input without mesh raises ValueError."""
+        """SURFACE_SHELL raises ValueError when the input has no mesh."""
         curve = _make_helix_curve()
         obj = MathObject(curves=[curve], generator_name="test")
         config = RepresentationConfig(type=RepresentationType.SURFACE_SHELL)
@@ -79,7 +79,7 @@ class TestRawPointCloud:
     """RAW_POINT_CLOUD representation tests."""
 
     def test_curve_to_point_cloud(self) -> None:
-        """RAW_POINT_CLOUD on a curve input produces a PointCloud from curve points."""
+        """RAW_POINT_CLOUD creates a PointCloud from the input curve's points."""
         curve = _make_helix_curve()
         obj = MathObject(curves=[curve], generator_name="lorenz")
         config = RepresentationConfig(type=RepresentationType.RAW_POINT_CLOUD)
@@ -104,7 +104,7 @@ class TestRawPointCloud:
         assert len(result.point_cloud.points) == expected_count
 
     def test_no_curves_raises(self) -> None:
-        """RAW_POINT_CLOUD on input without curves raises ValueError."""
+        """RAW_POINT_CLOUD raises ValueError when the input has no curves."""
         mesh = _make_cube_mesh()
         obj = MathObject(mesh=mesh, generator_name="test")
         config = RepresentationConfig(type=RepresentationType.RAW_POINT_CLOUD)
@@ -113,7 +113,7 @@ class TestRawPointCloud:
             apply(obj, config)
 
     def test_sets_representation_field(self) -> None:
-        """Applying RAW_POINT_CLOUD sets representation field."""
+        """RAW_POINT_CLOUD sets the representation field."""
         obj = MathObject(curves=[_make_helix_curve()], generator_name="test")
         config = RepresentationConfig(type=RepresentationType.RAW_POINT_CLOUD)
         result = apply(obj, config)
@@ -190,7 +190,7 @@ class TestHeightmapRelief:
         assert z_values.max() == pytest.approx(1.0, abs=1e-10)
 
     def test_no_scalar_field_raises(self) -> None:
-        """HEIGHTMAP_RELIEF without scalar_field raises ValueError."""
+        """HEIGHTMAP_RELIEF raises ValueError when the input has no scalar_field."""
         mesh = _make_cube_mesh()
         obj = MathObject(mesh=mesh, generator_name="test")
         config = RepresentationConfig(type=RepresentationType.HEIGHTMAP_RELIEF)
@@ -215,7 +215,7 @@ class TestHeightmapRelief:
 
 
 def _make_watertight_cube_mesh(size: float = 1.0) -> Mesh:
-    """Create a watertight cube mesh using trimesh for correct winding."""
+    """Use trimesh to create a watertight cube mesh with correctly wound faces."""
     box = trimesh.creation.box(extents=[size, size, size])
     return Mesh(
         vertices=np.asarray(box.vertices, dtype=np.float64),
@@ -236,7 +236,7 @@ class TestVolumeFill:
     """VOLUME_FILL representation tests."""
 
     def test_fills_interior_of_watertight_cube(self) -> None:
-        """VOLUME_FILL on a watertight cube fills interior (points inside, none outside)."""
+        """VOLUME_FILL generates points inside a watertight cube and none outside."""
         mesh = _make_watertight_cube_mesh(size=2.0)
         obj = MathObject(mesh=mesh, generator_name="test")
         config = RepresentationConfig(
@@ -250,7 +250,7 @@ class TestVolumeFill:
         points = result.point_cloud.points
         assert len(points) > 0
 
-        # Coarse check: the cube spans [-1, 1]^3, and this allows 0.5 of slack.
+        # The cube spans [-1, 1]^3. This coarse check allows 0.5 beyond each bound.
         assert np.all(points >= -1.0 - 0.5)
         assert np.all(points <= 1.0 + 0.5)
 
@@ -260,7 +260,7 @@ class TestVolumeFill:
         assert np.all(inside), f"{np.sum(~inside)} points outside mesh"
 
     def test_non_watertight_mesh_raises(self) -> None:
-        """VOLUME_FILL on a non-watertight mesh raises ValueError."""
+        """VOLUME_FILL raises ValueError when the mesh is not watertight."""
         mesh = _make_open_mesh()
         obj = MathObject(mesh=mesh, generator_name="test")
         config = RepresentationConfig(type=RepresentationType.VOLUME_FILL)
@@ -303,7 +303,7 @@ class TestSliceStack:
         assert len(unique_z) >= 4, f"Expected ~5 layers, got {len(unique_z)}"
 
     def test_no_mesh_raises(self) -> None:
-        """SLICE_STACK without a mesh raises ValueError."""
+        """SLICE_STACK raises ValueError when the input has no mesh."""
         curve = _make_helix_curve()
         obj = MathObject(curves=[curve], generator_name="test")
         config = RepresentationConfig(type=RepresentationType.SLICE_STACK)
@@ -343,7 +343,7 @@ class TestWireframe:
         assert len(result.mesh.faces) > 0
 
     def test_vertex_count_scales_with_edges_and_sides(self) -> None:
-        """WIREFRAME vertex count scales with edge count * tube_sides."""
+        """The WIREFRAME vertex count scales with the number of edges times tube_sides."""
         mesh = _make_cube_mesh()
         obj = MathObject(mesh=mesh, generator_name="test")
         tube_sides = 8
@@ -355,9 +355,9 @@ class TestWireframe:
 
         result = apply(obj, config)
 
-        # A cube has 12 faces -> 18 unique edges
-        # Each edge (2-point open curve) gets tube_sides ring verts per point
-        # plus 2 cap center verts = 2*sides + 2 verts per edge
+        # The cube mesh has 12 triangular faces and 18 unique edges.
+        # Each edge is an open curve with 2 points. Each point has tube_sides ring vertices.
+        # The 2 cap centers bring the total to 2*sides + 2 vertices per edge.
         tm_cube = trimesh.Trimesh(
             vertices=mesh.vertices, faces=mesh.faces, process=False
         )
@@ -368,7 +368,7 @@ class TestWireframe:
         assert len(result.mesh.vertices) == expected_total
 
     def test_no_mesh_raises(self) -> None:
-        """WIREFRAME without a mesh raises ValueError."""
+        """WIREFRAME raises ValueError when the input has no mesh."""
         curve = _make_helix_curve()
         obj = MathObject(curves=[curve], generator_name="test")
         config = RepresentationConfig(type=RepresentationType.WIREFRAME)
@@ -387,7 +387,7 @@ class TestWireframe:
 
 
 class TestGetDefault:
-    """Test get_default() generator name mapping."""
+    """Test how get_default() maps generator names to configurations."""
 
     def test_known_generator(self) -> None:
         """Known generator returns mapped config."""
@@ -407,7 +407,7 @@ class TestGetDefault:
 
 
 class TestCandidatesMode:
-    """Test candidates mode stub."""
+    """Test the stub for candidates mode."""
 
     def test_candidates_raises_not_implemented(self) -> None:
         """candidates=True raises NotImplementedError."""

@@ -20,7 +20,7 @@ from mathviz.pipeline.timer import PipelineTimer
 
 
 def _make_cube_mesh() -> Mesh:
-    """Create a simple cube mesh centered at origin."""
+    """Create a cube mesh centered at the origin."""
     vertices = np.array(
         [
             [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
@@ -57,7 +57,7 @@ def _default_placement() -> PlacementPolicy:
 
 @pytest.fixture(autouse=True)
 def _clean_registry() -> None:
-    """Clear and suppress registry auto-discovery for each test."""
+    """Clear the registry and disable automatic discovery before each test."""
     clear_registry(suppress_discovery=True)
 
 
@@ -122,10 +122,10 @@ def run_cube() -> Callable[..., PipelineResult]:
 
 
 class TestPipelineTimer:
-    """Test PipelineTimer context manager."""
+    """Test the PipelineTimer context manager."""
 
     def test_records_stage_timing(self) -> None:
-        """Timer records wall-clock time for each stage."""
+        """PipelineTimer records wall-clock time for each stage."""
         timer = PipelineTimer()
         with timer.stage("generate"):
             _ = sum(range(1000))
@@ -134,7 +134,7 @@ class TestPipelineTimer:
         assert timings["generate"] >= 0.0
 
     def test_multiple_stages(self) -> None:
-        """Timer records timing for multiple stages independently."""
+        """PipelineTimer records a separate time for each stage."""
         timer = PipelineTimer()
         with timer.stage("a"):
             pass
@@ -145,7 +145,7 @@ class TestPipelineTimer:
         assert "b" in timings
 
     def test_timings_returns_copy(self) -> None:
-        """Timings property returns a copy, not a reference."""
+        """The timings property returns a new copy on each access."""
         timer = PipelineTimer()
         with timer.stage("x"):
             pass
@@ -155,14 +155,14 @@ class TestPipelineTimer:
         assert t1 == t2
 
     def test_duplicate_stage_overwrites(self) -> None:
-        """A repeated stage name does not raise and still has a float timing."""
+        """PipelineTimer accepts a repeated stage name and still records the time as a float."""
         timer = PipelineTimer()
         with timer.stage("a"):
             pass
         assert "a" in timer.timings
         with timer.stage("a"):
             _ = sum(range(10000))
-        # A repeated stage name does not raise.
+        # PipelineTimer accepts a repeated stage name.
         assert "a" in timer.timings
         assert isinstance(timer.timings["a"], float)
 
@@ -195,7 +195,7 @@ class TestPipelineRunner:
     def test_pipeline_skips_sampling_when_no_config(
         self, run_cube: Callable[..., PipelineResult]
     ) -> None:
-        """Pipeline with no sampling config skips sampling stage."""
+        """The pipeline skips the sampling stage when no sampling configuration is provided."""
         result = run_cube(
             representation_config=RepresentationConfig(
                 type=RepresentationType.SURFACE_SHELL,
@@ -205,7 +205,7 @@ class TestPipelineRunner:
         assert result.math_object.mesh is not None
 
     def test_validate_or_raise_fires_between_stages(self) -> None:
-        """A generator with no geometry makes run() raise ValueError ("no geometry")."""
+        """run() raises ValueError with "no geometry" when the generator returns no geometry."""
         register(_EmptyGenerator)
         with pytest.raises(ValueError, match="no geometry"):
             run(
@@ -217,7 +217,7 @@ class TestPipelineRunner:
     def test_timing_has_entries_for_ran_stages_only(
         self, run_cube: Callable[..., PipelineResult]
     ) -> None:
-        """Timing dict has entries for every stage that ran, none for skipped."""
+        """The timing dictionary includes every stage that ran and excludes skipped stages."""
         result = run_cube(
             representation_config=RepresentationConfig(
                 type=RepresentationType.SURFACE_SHELL,
@@ -233,13 +233,13 @@ class TestPipelineRunner:
     def test_pipeline_result_includes_math_object_and_validation(
         self, run_cube: Callable[..., PipelineResult]
     ) -> None:
-        """Pipeline result includes final MathObject and ValidationResult."""
+        """The pipeline result includes the final MathObject and ValidationResult."""
         result = run_cube()
         assert isinstance(result.math_object, MathObject)
         assert isinstance(result.validation, ValidationResult)
 
     def test_pipeline_accepts_generator_instance(self) -> None:
-        """Pipeline accepts a GeneratorBase instance, not just a name."""
+        """The pipeline accepts a GeneratorBase instance or a generator name."""
         gen = _CubeGenerator()
         result = run(
             gen,
@@ -251,7 +251,7 @@ class TestPipelineRunner:
     def test_pipeline_uses_default_representation_when_none(
         self, run_cube: Callable[..., PipelineResult]
     ) -> None:
-        """Without a representation_config, the represent stage still runs."""
+        """The represent stage runs even when representation_config is omitted."""
         result = run_cube()
         assert result.math_object is not None
         assert "represent" in result.timings
@@ -259,7 +259,7 @@ class TestPipelineRunner:
     def test_export_path_in_result(
         self, run_cube: Callable[..., PipelineResult], tmp_path: Any
     ) -> None:
-        """Export path is included in PipelineResult."""
+        """PipelineResult includes the export path."""
         out = tmp_path / "output.stl"
         result = run_cube(
             representation_config=RepresentationConfig(
