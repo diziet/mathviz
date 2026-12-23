@@ -21,7 +21,7 @@ class TestExportDemoHelp:
     """Verify --help output for export-demo."""
 
     def test_help_shows_all_flags(self) -> None:
-        """mathviz export-demo --help shows --generators, --output, --profile."""
+        """mathviz export-demo --help shows --generators, --output, and --profile."""
         result = runner.invoke(app, ["export-demo", "--help"])
         assert result.exit_code == 0
         assert "--generators" in result.output
@@ -58,7 +58,7 @@ class TestExportDemoRun:
     def test_passes_generators_to_build(
         self, mock_build: object, tmp_path: Path
     ) -> None:
-        """Generator spec is forwarded to build_demo."""
+        """export-demo passes the --generators value to build_demo."""
         out = tmp_path / "demo-out"
         runner.invoke(
             app,
@@ -70,7 +70,7 @@ class TestExportDemoRun:
     def test_passes_profile_to_build(
         self, mock_build: object, tmp_path: Path
     ) -> None:
-        """Profile flag is forwarded to build_demo."""
+        """export-demo passes the --profile value to build_demo."""
         out = tmp_path / "demo-out"
         runner.invoke(
             app,
@@ -85,7 +85,7 @@ class TestExportDemoRun:
 
     @patch("mathviz.cli_demo.build_demo", return_value=_OK_RESULT)
     def test_default_generators(self, mock_build: object, tmp_path: Path) -> None:
-        """Default generators list has 15 names, including lorenz."""
+        """The default generator list contains 15 names, including lorenz."""
         out = tmp_path / "demo-out"
         runner.invoke(app, ["export-demo", "--output", str(out)])
         call_args = mock_build.call_args
@@ -98,7 +98,7 @@ class TestExportDemoRun:
     def test_exit_code_1_on_zero_generators(
         self, mock_build: object, tmp_path: Path
     ) -> None:
-        """Exit code 1 when no generators succeed."""
+        """export-demo exits with code 1 when no generators succeed."""
         out = tmp_path / "demo-out"
         result = runner.invoke(
             app, ["export-demo", "--generators", "lorenz", "--output", str(out)]
@@ -125,7 +125,7 @@ class TestExportDemoRun:
 
 
 class TestExportDemoOutputStructure:
-    """Verify end-to-end output directory structure with mocked pipeline."""
+    """Verify the output directory structure end to end with a mocked pipeline."""
 
     @patch("mathviz.demo_builder._copy_static_assets")
     @patch("mathviz.demo_builder.validate_generator_names", return_value=[])

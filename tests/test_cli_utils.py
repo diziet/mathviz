@@ -37,10 +37,10 @@ def _create_ply_cloud(path: Path, num_points: int = 100) -> None:
 
 
 class TestConvertCommand:
-    """Test convert command."""
+    """Test the convert command."""
 
     def test_convert_stl_to_obj(self, tmp_path: Path) -> None:
-        """mathviz convert STL to OBJ writes an OBJ file with vertex lines."""
+        """When converting STL to OBJ, mathviz convert writes an OBJ file with vertex lines."""
         stl_path = tmp_path / "input.stl"
         obj_path = tmp_path / "output.obj"
         _create_stl(stl_path)
@@ -80,7 +80,7 @@ class TestConvertCommand:
         assert "mesh" in result.output.lower() or "error" in result.output.lower()
 
     def test_convert_stl_to_stl(self, tmp_path: Path) -> None:
-        """Converting STL to STL exits 0 and writes the output file."""
+        """When converting STL to STL, convert exits with code 0 and writes the output file."""
         stl_in = tmp_path / "input.stl"
         stl_out = tmp_path / "output.stl"
         _create_stl(stl_in)
@@ -98,7 +98,7 @@ class TestConvertCommand:
 
 
 class TestSampleCommand:
-    """Test sample command."""
+    """Test the sample command."""
 
     def test_sample_stl_to_ply(self, tmp_path: Path) -> None:
         """mathviz sample on an STL produces a PLY point cloud."""
@@ -117,7 +117,7 @@ class TestSampleCommand:
         assert "element vertex" in content
 
     def test_sample_with_density(self, tmp_path: Path) -> None:
-        """sample with --density 0.5 exits 0 and writes the PLY file."""
+        """With --density 0.5, sample exits with code 0 and writes the PLY file."""
         stl_path = tmp_path / "input.stl"
         ply_path = tmp_path / "output.ply"
         _create_stl(stl_path)
@@ -141,7 +141,7 @@ class TestSampleCommand:
 
 
 class TestTransformCommand:
-    """Test transform command."""
+    """Test the transform command."""
 
     def test_transform_fits_within_container(self, tmp_path: Path) -> None:
         """mathviz transform fits geometry within specified container dimensions."""
@@ -163,7 +163,7 @@ class TestTransformCommand:
         loaded = trimesh.load(str(out_path), process=False)
         bounds = loaded.bounds  # (2, 3) array
         size = bounds[1] - bounds[0]
-        # The size is checked against the full container dimensions
+        # Compare the mesh size with the full container dimensions.
         assert size[0] <= 50.0 + 0.01
         assert size[1] <= 50.0 + 0.01
         assert size[2] <= 20.0 + 0.01
@@ -182,7 +182,7 @@ class TestTransformCommand:
 
 
 class TestSchemaCommand:
-    """Test schema generation command."""
+    """Test the schema generation command."""
 
     def test_schema_produces_valid_json(self, tmp_path: Path) -> None:
         """Schema generation writes five model schemas as JSON with properties or type."""
@@ -192,7 +192,7 @@ class TestSchemaCommand:
         assert result.exit_code == 0, result.output
         assert schema_dir.exists()
 
-        # Check that expected schema files exist and are valid JSON
+        # Check that each expected schema file exists and contains valid JSON.
         expected = ["Container.json", "PlacementPolicy.json", "SamplerConfig.json",
                     "RepresentationConfig.json", "EngravingProfile.json"]
         for fname in expected:
@@ -215,7 +215,7 @@ class TestSchemaCommand:
                 assert isinstance(schema, dict)
 
     def test_schema_container_has_expected_fields(self, tmp_path: Path) -> None:
-        """Container schema includes width_mm, height_mm, depth_mm."""
+        """The Container schema includes width_mm, height_mm, and depth_mm."""
         schema_dir = tmp_path / "schemas"
         runner.invoke(app, ["schema", str(schema_dir)])
 
