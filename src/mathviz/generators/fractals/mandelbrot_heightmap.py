@@ -1,9 +1,9 @@
 """Mandelbrot set heightmap generator.
 
-Computes the Mandelbrot escape-time iteration count on a 2D grid and stores
-it as a scalar field. The HEIGHTMAP_RELIEF representation extrudes this into
-a 3D relief surface. The iteration is vectorized NumPy and needs no numba
-for pixel_resolution up to ~512.
+The generator computes the Mandelbrot escape-time iteration count at each
+point on a 2D grid and stores the counts as a scalar field. HEIGHTMAP_RELIEF
+extrudes the field into a 3D relief surface. The vectorized NumPy iteration
+needs no Numba for pixel_resolution up to ~512.
 """
 
 import logging
@@ -46,15 +46,15 @@ def _apply_smoothing(
     escaped: np.ndarray,
     max_iterations: int,
 ) -> np.ndarray:
-    """Apply smooth iteration count to escaped points."""
+    """Smooth the iteration counts for points that escaped."""
     smooth = iteration_count.copy()
     esc = escaped & (iteration_count > 0)
     abs_z = np.abs(z[esc])
-    # Continuous (smooth) iteration count: subtract fractional escape
+    # Subtract the fractional escape term to get a continuous iteration count.
     log2_abs = np.log2(np.maximum(abs_z, 1e-300))
     smooth[esc] = iteration_count[esc] - np.log2(np.maximum(log2_abs, 1e-300))
-    # Clamp to non-negative: smoothing can undershoot for points escaping
-    # on iteration 1 with large |z| (e.g. at low zoom levels).
+    # Clamp negative counts to zero. Smoothing can produce negative counts when
+    # points escape on iteration 1 with large |z|, for example at low zoom levels.
     return np.maximum(smooth, 0.0)
 
 
@@ -150,5 +150,5 @@ class MandelbrotHeightmapGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return HEIGHTMAP_RELIEF as default representation."""
+        """Return HEIGHTMAP_RELIEF as the default representation."""
         return RepresentationConfig(type=RepresentationType.HEIGHTMAP_RELIEF)
