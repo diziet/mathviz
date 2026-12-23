@@ -108,7 +108,7 @@ MathViz includes 89 generators across 12 categories. Each generator produces a d
 
 ## Attractors
 
-These generators compute strange attractor trajectories by integrating dynamical systems.
+Strange attractor trajectories computed by integrating dynamical systems.
 
 ### aizawa
 
@@ -159,7 +159,7 @@ Seed behavior: **seed-dependent**
 
 Chen double-scroll strange attractor trajectory
 
-The Chen attractor is a three-parameter ODE system that produces a double-scroll shape. It is closely related to the Lorenz system but has different symmetry properties.
+The Chen attractor is a three-parameter ODE system that produces a double-scroll shape. It is closely related to the Lorenz system but with different symmetry properties.
 
 Aliases: `chen_attractor`
 
@@ -278,7 +278,7 @@ Seed behavior: **seed-dependent**
 
 Double pendulum chaotic trajectory (4D phase space → 3D)
 
-A double pendulum has a second pendulum attached to the end of the first. This simple arrangement produces complex chaotic motion. The generator projects the 4D phase space (two angles and two angular velocities) into 3D.
+A double pendulum is a pendulum with another pendulum attached to its end. Despite simple construction, it exhibits rich chaotic motion. The 4D phase space (two angles, two angular velocities) is projected to 3D.
 
 Aliases: `double_pendulum_attractor`
 
@@ -324,7 +324,7 @@ Performance: Integration time scales linearly with integration_steps
 
 Halvorsen three-winged strange attractor trajectory
 
-The Halvorsen attractor is a single-parameter system that produces a three-winged shape with cyclic symmetry. Each wing spirals outward before folding back toward the center.
+The Halvorsen attractor is a single-parameter system producing a three-winged shape with cyclic symmetry. Each wing spirals outward before folding back toward the center.
 
 Aliases: `halvorsen_attractor`
 
@@ -446,7 +446,7 @@ Seed behavior: **seed-dependent**
 
 Sprott minimal chaotic flows (multiple variants)
 
-Sprott's minimal chaotic flows are a family of simple 3D ODE systems. Each system uses the fewest possible terms to produce chaos. The variants (sprott_a through sprott_s) have distinct topologies.
+Sprott's minimal chaotic flows are a family of simple 3D ODE systems, each with the fewest possible terms to produce chaos. Different variants (sprott_a through sprott_s) have distinct topologies.
 
 Aliases: `sprott_attractor`
 
@@ -484,7 +484,7 @@ Seed behavior: **seed-dependent**
 
 Thomas cyclically symmetric strange attractor trajectory
 
-The Thomas attractor is a cyclically symmetric system with a single dissipation parameter b. As b decreases, the system passes from fixed points through limit cycles to chaotic behavior.
+The Thomas attractor is a cyclically symmetric system with a single dissipation parameter b. As b decreases the system transitions from fixed points through limit cycles to chaotic behavior.
 
 Aliases: `thomas_attractor`
 
@@ -526,7 +526,7 @@ Seed behavior: **seed-dependent**
 
 Heart-shaped cardioid curve extended to 3D
 
-A point on a circle traces a heart-shaped curve called a cardioid as the circle rolls around a fixed circle of equal radius. The generator extends the curve into 3D with a configurable z-height.
+A cardioid is a heart-shaped curve traced by a point on a circle rolling around a fixed circle of equal radius. Here it is extended into 3D with a configurable z-height.
 
 Recommended representation: **tube**
 
@@ -562,7 +562,7 @@ Seed behavior: **deterministic**
 
 Golden-ratio spiral with exponential radius growth
 
-The radius of this spiral grows exponentially with the golden ratio φ ≈ 1.618. This spiral occurs in sunflower seed heads, nautilus shells, and galaxy arms.
+A golden-ratio spiral whose radius grows exponentially with the golden ratio φ ≈ 1.618. It is the spiral found in sunflower seed heads, nautilus shells, and galaxy arms.
 
 Aliases: `golden_spiral`
 
@@ -601,7 +601,7 @@ Seed behavior: **deterministic**
 
 3D Hilbert space-filling curve visiting every grid cell
 
-The 3D Hilbert curve is a space-filling curve that visits every cell in an N×N×N grid exactly once. At higher orders, the curve fills space more densely and forms a complex self-similar pattern.
+The 3D Hilbert curve is a space-filling curve that visits every cell in an N×N×N grid exactly once. Higher orders fill space more densely, producing a complex self-similar labyrinth.
 
 Aliases: `hilbert_curve_3d`
 
@@ -609,7 +609,7 @@ Recommended representation: **tube**
 
 Seed behavior: **deterministic**
 
-Performance: The curve has 8^order vertices. At order 5, it has 32768 vertices.
+Performance: Vertex count is 8^order; order 5 = 32768 vertices
 
 **Parameters:**
 
@@ -635,7 +635,7 @@ Performance: The curve has 8^order vertices. At order 5, it has 32768 vertices.
 
 3D Lissajous curve with configurable frequencies and phases
 
-A point traces a 3D Lissajous curve when its x, y, and z coordinates oscillate sinusoidally at different frequencies and phases. Integer frequency ratios produce closed curves.
+A 3D Lissajous curve is the trajectory of a point whose x, y, z coordinates oscillate sinusoidally at different frequencies and phases. Integer frequency ratios produce closed curves.
 
 Recommended representation: **tube**
 
@@ -676,7 +676,7 @@ Seed behavior: **deterministic**
 
 Logarithmic spiral with exponential radius growth
 
-The radius of a logarithmic (equiangular) spiral grows exponentially. A rising z component extends the spiral into 3D. Logarithmic spirals are common in nature, from shells to hurricanes.
+A logarithmic (equiangular) spiral whose radius grows exponentially, extended into 3D with a rising z component. Appears widely in nature from shells to hurricanes.
 
 Recommended representation: **tube**
 
@@ -718,7 +718,7 @@ Generators that read external data files to produce geometry.
 
 Extrude GeoJSON polygons into 3D building meshes
 
-Reads building footprint polygons from GeoJSON and extrudes them vertically to create a 3D cityscape. A property field or a configurable default sets the height.
+Reads GeoJSON building footprint polygons and extrudes them vertically to create a 3D cityscape. Height comes from a property field or a configurable default.
 
 Recommended representation: **surface_shell**
 
@@ -734,7 +734,7 @@ Seed behavior: **deterministic**
 
 **Example configurations:**
 
-- Default extrusion height of 1.0 unit
+- Default extrusion with 1.0 unit height
   ```bash
   mathviz generate building_extrude --param default_height=1.0 --param height_property=height --output building_extrude.ply
   ```
@@ -745,7 +745,7 @@ Seed behavior: **deterministic**
 
 Heightmap relief from image or GeoTIFF file
 
-Converts a grayscale image or GeoTIFF raster into a 3D relief surface. The generator maps pixel brightness directly to z-height to create a terrain-like mesh from any image.
+Converts a grayscale image or GeoTIFF raster into a 3D relief surface. Pixel brightness maps directly to z-height, producing terrain-like meshes from any image.
 
 Aliases: `heightmap_image`
 
@@ -778,7 +778,7 @@ Seed behavior: **deterministic**
 
 3D waveform visualization from WAV audio file
 
-Reads a WAV audio file and generates a 3D ribbon that shows the amplitude envelope over time. The generator smooths the waveform and extrudes it along a path.
+Reads a WAV audio file and generates a 3D ribbon representing the amplitude envelope over time. The waveform is smoothed and extruded along a path.
 
 Aliases: `audio_waveform`
 
@@ -817,7 +817,7 @@ Self-similar structures from recursive or escape-time algorithms.
 
 3D Apollonian gasket via recursive Soddy sphere packing
 
-The 3D Apollonian gasket fills space with tangent spheres using recursive Soddy sphere packing. Each generation adds spheres in the gaps between existing spheres to form a fractal foam.
+The 3D Apollonian gasket fills space with tangent spheres using recursive Soddy sphere packing. Each generation fits new spheres into the interstices of existing ones, creating a fractal foam.
 
 Aliases: `apollonian_gasket_3d`
 
@@ -857,7 +857,7 @@ Performance: Sphere count grows exponentially with max_depth
 
 Burning Ship escape-time heightmap for 3D relief engraving
 
-The Burning Ship fractal uses absolute-value versions of the Mandelbrot iteration. The resulting shape resembles a burning galleon. The generator renders the fractal as a heightmap with escape-time values as z-height.
+The Burning Ship fractal uses absolute-value versions of the Mandelbrot iteration, producing a shape reminiscent of a burning galleon. Rendered as a heightmap with escape-time values as z-height.
 
 Recommended representation: **heightmap_relief**
 
@@ -896,7 +896,7 @@ Seed behavior: **deterministic**
 
 2D cross-section through a Mandelbulb for heightmap relief
 
-The generator takes a 2D cross-section through a 3D Mandelbulb and uses the escape-time values to create a heightmap. Different slice positions and axes reveal different internal symmetries of the fractal.
+Takes a 2D cross-section through a 3D Mandelbulb, producing a heightmap of escape-time values. Different slice positions and axes reveal different internal symmetries of the fractal.
 
 Aliases: `fractal_cross_section`
 
@@ -977,7 +977,7 @@ Performance: O(num_points) — linear in iteration count
 
 3D Julia set fractal with numba-JIT escape-time kernel
 
-The 3D Julia set extends the classical complex Julia set into three dimensions using a triplex number iteration. The resulting fractal has a bulbous, coral-like shape.
+The 3D Julia set extends the classical complex Julia set into three dimensions using a triplex number iteration. The resulting fractal has bulbous, coral-like morphology.
 
 Aliases: `julia_3d`
 
@@ -1021,7 +1021,7 @@ Performance: O(N³) in voxel_resolution
 
 Koch snowflake curve extruded or revolved into 3D
 
-The generator builds the Koch snowflake, a classic fractal curve, by recursively adding triangular bumps to each edge. It creates a 3D shape by extruding the curve or revolving it around its center.
+The Koch snowflake is a classic fractal curve built by recursively adding triangular bumps to each edge. Here it is extended to 3D by extrusion or revolution around its center.
 
 Aliases: `koch_snowflake_3d`
 
@@ -1054,7 +1054,7 @@ Seed behavior: **deterministic**
 
 Mandelbrot escape-time heightmap for 3D relief engraving
 
-The generator renders the Mandelbrot set boundary as a 3D heightmap. It maps the escape iteration count to z-height. Smooth coloring uses fractional escape values to produce continuous terrain.
+The Mandelbrot set boundary rendered as a 3D heightmap where escape iteration count maps to z-height. Smooth coloring via fractional escape produces continuous terrain.
 
 Recommended representation: **heightmap_relief**
 
@@ -1094,7 +1094,7 @@ Seed behavior: **deterministic**
 
 Mandelbulb 3D fractal with numba-JIT escape-time kernel
 
-The Mandelbulb is the best-known 3D generalization of the Mandelbrot set. It uses a power formula in spherical coordinates. The power parameter controls the number of bulbs. A power of 8 produces the classic shape.
+The Mandelbulb is the best-known 3D generalization of the Mandelbrot set, using a spherical coordinate power formula. The power parameter controls the number of bulbs — power 8 is the classic shape.
 
 Recommended representation: **sparse_shell**
 
@@ -1137,7 +1137,7 @@ Performance: O(N³) in voxel_resolution — 128³ ≈ 2M voxels
 
 Menger sponge fractal via recursive cube subdivision
 
-The generator builds the Menger sponge by recursively removing the center and face-centers of each cube. Each level multiplies the cube count by 20. The resulting fractal has Hausdorff dimension ≈ 2.727 in the limit.
+The Menger sponge is built by recursively removing the center and face-centers of each cube. Each level multiplies the cube count by 20, converging to a fractal of Hausdorff dimension ≈ 2.727.
 
 Aliases: `menger`
 
@@ -1145,7 +1145,7 @@ Recommended representation: **surface_shell**
 
 Seed behavior: **deterministic**
 
-Performance: The cube count is 20^level. Level 4 has 160,000 cubes.
+Performance: Cube count is 20^level; level 4 = 160,000 cubes
 
 **Parameters:**
 
@@ -1171,7 +1171,7 @@ Performance: The cube count is 20^level. Level 4 has 160,000 cubes.
 
 Quaternion Julia set — 4D fractal sliced to 3D
 
-The generator uses quaternion multiplication to extend Julia fractals to four dimensions. It then takes a 3D slice of the quaternion Julia set. The four c-components control the shape.
+The quaternion Julia set extends Julia fractals to four dimensions using quaternion multiplication, then slices back to 3D. The four c-components control the shape's morphology.
 
 Aliases: `qjulia`
 
@@ -1225,7 +1225,7 @@ Recommended representation: **surface_shell**
 
 Seed behavior: **deterministic**
 
-Performance: The tetrahedron count is 4^level. Level 7 has 16,384 tetrahedra.
+Performance: Tetrahedron count is 4^level; level 7 = 16,384
 
 **Parameters:**
 
@@ -1255,7 +1255,7 @@ Geometric primitives and constructions.
 
 Involute gear: mechanical gear tooth profiles extruded as spur or helical gear solids
 
-The generator uses mechanical parameters to create an involute spur or helical gear. The tooth profile follows the involute of a circle, the standard form used in mechanical engineering.
+An involute spur or helical gear generated from mechanical parameters. The tooth profile follows the involute of a circle, the standard form used in mechanical engineering.
 
 Recommended representation: **surface_shell**
 
@@ -1289,7 +1289,7 @@ Seed behavior: **deterministic**
 
 Parametric surface from user-supplied f(u,v) expressions
 
-User-supplied mathematical expressions for x(u,v), y(u,v), and z(u,v) define the parametric surface. The expressions can use standard math functions such as sin, cos, and exp. The default surface is a torus.
+A parametric surface defined by user-supplied mathematical expressions for x(u,v), y(u,v), z(u,v). Supports standard math functions like sin, cos, exp. Defaults to a torus shape.
 
 Recommended representation: **surface_shell**
 
@@ -1326,7 +1326,7 @@ Seed behavior: **deterministic**
 
 Geodesic sphere: triangulated sphere at various subdivision frequencies, with optional dual (Goldberg) polyhedron mode
 
-The generator creates a geodesic sphere by subdividing an icosahedron and projecting the vertices onto a sphere. A higher subdivision frequency produces a more uniform triangulation. Dual mode produces a Goldberg polyhedron.
+A geodesic sphere created by subdividing an icosahedron and projecting vertices onto a sphere. Higher frequency produces more uniform triangulation. Dual mode produces a Goldberg polyhedron.
 
 Recommended representation: **surface_shell**
 
@@ -1357,7 +1357,7 @@ Seed behavior: **deterministic**
 
 3D Voronoi cell boundaries as wireframe edges
 
-The generator computes a 3D Voronoi diagram from random seed points. It outputs the edges of the Voronoi cells as a wireframe that shows how the cells divide space.
+3D Voronoi diagram computed from random seed points. The output is the wireframe edges of the Voronoi cells, revealing the spatial partitioning structure.
 
 Recommended representation: **wireframe**
 
@@ -1426,7 +1426,7 @@ Seed behavior: **seed-dependent**
 
 Weaire-Phelan foam: optimal equal-volume space partition
 
-The Kelvin problem asks how to divide space into cells of equal volume while minimizing surface area. The Weaire-Phelan structure is the best known solution. It uses two types of cells, dodecahedra and tetrakaidecahedra.
+The Weaire-Phelan structure is the best known solution to the Kelvin problem of partitioning space into equal-volume cells with minimal surface area. It uses two cell types: dodecahedra and tetrakaidecahedra.
 
 Recommended representation: **tube**
 
@@ -1456,7 +1456,7 @@ Surfaces defined by implicit equations, extracted via marching cubes.
 
 Genus-2 surface via smooth blending of two overlapping tori
 
-The generator uses marching cubes to extract an implicit surface of genus 2 from a polynomial implicit function. The surface has two holes and resembles a pretzel or a figure-eight.
+An implicit surface of genus 2 (a surface with two holes), extracted via marching cubes from a polynomial implicit function. The shape resembles a pretzel or figure-eight.
 
 Recommended representation: **surface_shell**
 
@@ -1595,7 +1595,7 @@ Mathematical knots and linked structures rendered as tube meshes.
 
 Three mutually linked rings — removing any one frees the other two
 
-The three rings are interlocked, but no two are directly linked. Cutting any one ring frees the other two. The rings are a classic example in knot theory and topology.
+Three mutually interlocked rings where no two are directly linked — cutting any one ring frees the other two. A classic example from knot theory and topology.
 
 Recommended representation: **tube**
 
@@ -1627,7 +1627,7 @@ Seed behavior: **deterministic**
 
 Chain of interlocking torus links with alternating orientation
 
-Each torus-shaped link passes through the next, as in a physical chain.
+A chain of interlocked torus-shaped links, like a physical chain. Each link passes through the next, creating a linked sequence.
 
 Recommended representation: **tube**
 
@@ -1687,7 +1687,7 @@ No additional parameters.
 
 Figure-eight knot with crossing number 4
 
-The figure-eight knot (4₁) is the simplest non-torus prime knot. It has four crossings and resembles the digit 8 viewed at an angle.
+The figure-eight knot (4₁) is the simplest non-torus prime knot, with four crossings. Its shape traces a path reminiscent of the digit 8 viewed at an angle.
 
 Recommended representation: **tube**
 
@@ -1755,7 +1755,7 @@ Seed behavior: **deterministic**
 
 Pretzel knot with p left-hand and q right-hand twists
 
-The torus knot has configurable winding numbers (p, q). When p > q, the knot takes a wider pretzel-like shape with multiple lobes around the torus.
+A torus knot with configurable (p, q) winding numbers. Setting p > q creates wider pretzel-like shapes with multiple lobes wrapping around the torus.
 
 Recommended representation: **tube**
 
@@ -1827,7 +1827,7 @@ Seed behavior: **deterministic**
 
 Torus knot curve with configurable (p, q) winding numbers
 
-A torus knot winds p times around a torus while circling q times through the hole. The (2,3) torus knot is the trefoil, and the (2,5) torus knot is the cinquefoil. When p and q are coprime, the knot always has a single component.
+A torus knot winds p times around a torus while circling q times through the hole. The (2,3) torus knot is the trefoil; (2,5) is the cinquefoil. Coprime p,q always produce a single-component knot.
 
 Aliases: `trefoil`, `cinquefoil`
 
@@ -1869,9 +1869,9 @@ Seed behavior: **deterministic**
 
 ![trefoil_on_torus](images/generators/trefoil_on_torus.png)
 
-(2,3) torus knot on a wireframe torus
+(2,3) torus knot with wireframe torus surface showing how the knot sits on the torus
 
-The wireframe shows how the (2,3) trefoil lies on the surface of a torus. This is why the trefoil is called a "torus knot."
+The (2,3) trefoil knot displayed on its embedding torus, with the torus surface shown as a wireframe. This illustrates why it is called a "torus knot."
 
 Recommended representation: **tube**
 
@@ -1908,7 +1908,7 @@ Visualizations of number-theoretic patterns.
 
 Digits of mathematical constants as 3D point heights
 
-Each digit of a mathematical constant (π, e, φ, etc.) sets the z-coordinate of a point in a 3D sequence. The sequence shows whether the digits form a visible pattern.
+Digits of mathematical constants (π, e, φ, etc.) encoded as a 3D point sequence where each digit's value becomes the z-height. Reveals patterns (or their absence) in digit sequences.
 
 Aliases: `digits`
 
@@ -1984,7 +1984,7 @@ Seed behavior: **deterministic**
 
 Sacks spiral — primes on an Archimedean spiral
 
-The Sacks spiral places integers on an Archimedean spiral. Perfect squares lie in the cardinal directions. Raising prime numbers along the z-axis shows diagonal patterns in their distribution.
+The Sacks spiral places integers on an Archimedean spiral with perfect squares at the cardinal directions. Prime numbers are elevated in z, revealing diagonal patterns in prime distribution.
 
 Aliases: `sacks`
 
@@ -2018,7 +2018,7 @@ Seed behavior: **deterministic**
 
 Ulam spiral with primes elevated in z
 
-The Ulam spiral arranges integers in a square spiral and raises primes along the z-axis. The diagonal lines of primes correspond to quadratic polynomials that produce many primes.
+The Ulam spiral arranges integers in a square spiral and elevates primes in z. Diagonal lines of primes emerge, corresponding to prime-rich quadratic polynomials.
 
 Aliases: `ulam`
 
@@ -2094,7 +2094,7 @@ Seed behavior: **deterministic**
 
 Boy surface (RP² immersion) with triple self-intersection
 
-Boy's surface is a non-orientable immersion of the real projective plane RP² in 3D. It has a single triple self-intersection point and 3-fold symmetry.
+Boy's surface is a non-orientable surface — an immersion of the real projective plane RP² in 3D. It has a single triple self-intersection point and 3-fold symmetry.
 
 Recommended representation: **surface_shell**
 
@@ -2126,7 +2126,7 @@ Seed behavior: **deterministic**
 
 Calabi-Yau manifold cross-section — crystalline flower-like string theory shape from z1^n + z2^n = 1 in C²
 
-Calabi-Yau manifolds are compact spaces used in string theory. The equation z₁ⁿ + z₂ⁿ = 1 in C² defines a cross-section with n-fold symmetry and a crystalline, flower-like shape.
+A cross-section of a Calabi-Yau manifold, the compact spaces from string theory. Defined by z₁ⁿ + z₂ⁿ = 1 in C², producing crystalline flower-like shapes with n-fold symmetry.
 
 Aliases: `calabi_yau_manifold`
 
@@ -2266,9 +2266,9 @@ Seed behavior: **deterministic**
 
 ![dna_helix](images/generators/dna_helix.png)
 
-DNA double helix with base-pair rungs
+DNA double helix with twin helices and base pair rungs
 
-Base-pair rungs connect the two intertwined backbone curves of the DNA double helix. Parameters control the pitch, radius, and number of base pairs per turn.
+A DNA double helix with two intertwined backbone curves and connecting base-pair rungs. Parameters control the pitch, radius, and number of base pairs per turn.
 
 Aliases: `dna`, `double_helix`
 
@@ -2306,7 +2306,7 @@ Seed behavior: **deterministic**
 
 ![dupin_cyclide](images/generators/dupin_cyclide.png)
 
-Dupin cyclide — a generalization of the torus, cylinder, and cone in inversive geometry
+Dupin cyclide — inversive geometry shape generalizing torus, cylinder, and cone
 
 A Dupin cyclide is a surface that generalizes torus, cylinder, and cone shapes through inversive geometry. It is an envelope of a one-parameter family of spheres.
 
@@ -2348,7 +2348,7 @@ Seed behavior: **deterministic**
 
 Enneper minimal surface with configurable range and order
 
-Enneper's minimal surface intersects itself and has zero mean curvature. Higher orders produce more complex saddle-like shapes with additional lobes.
+Enneper's minimal surface is a self-intersecting surface with zero mean curvature. Higher orders produce more complex saddle-like shapes with additional lobes.
 
 Recommended representation: **surface_shell**
 
@@ -2453,9 +2453,9 @@ Seed behavior: **deterministic**
 
 ![linked_tori](images/generators/linked_tori.png)
 
-Chain of interlocking tori
+Chain of interlocking tori, like links in a chain
 
-Each torus in the chain passes through the next.
+Multiple tori arranged in an interlocking chain, like links of a chain. Each torus passes through the next, creating a linked topological structure.
 
 Recommended representation: **surface_shell**
 
@@ -2493,7 +2493,7 @@ Seed behavior: **deterministic**
 
 Tubular surface around a Lissajous knot curve
 
-A tube surrounds a 3D Lissajous curve. The curve’s frequencies and phases control the tube’s knot-like topology.
+A tubular surface wrapped around a 3D Lissajous curve. The frequencies and phases of the underlying curve control the knot-like topology of the resulting tube.
 
 Recommended representation: **surface_shell**
 
@@ -2534,7 +2534,7 @@ Seed behavior: **deterministic**
 
 Möbius strip with configurable radius and width
 
-A Möbius strip is a non-orientable surface with one side and one boundary curve. To form one, give a rectangular strip a half-twist and join the ends.
+The Möbius strip is a non-orientable surface with only one side and one boundary curve, formed by giving a rectangular strip a half-twist and joining the ends.
 
 Recommended representation: **surface_shell**
 
@@ -2568,9 +2568,9 @@ Seed behavior: **deterministic**
 
 ![mobius_trefoil](images/generators/mobius_trefoil.png)
 
-Non-orientable Möbius strip in the shape of a trefoil knot
+Möbius strip twisted into a trefoil knot shape, combining non-orientability with knot topology
 
-The centerline of this non-orientable Möbius strip follows a trefoil knot instead of a circle.
+A Möbius strip whose centerline follows a trefoil knot instead of a circle. This combines the non-orientability of the Möbius strip with the knotted topology of the trefoil.
 
 Recommended representation: **surface_shell**
 
@@ -2606,7 +2606,7 @@ Seed behavior: **deterministic**
 
 Self-intersecting non-orientable surface with tetrahedral symmetry
 
-Steiner's Roman surface is a self-intersecting immersion of RP² in 3D with tetrahedral symmetry. Its three lines of self-intersection meet at a triple point.
+Steiner's Roman surface is a self-intersecting immersion of RP² in 3D with tetrahedral symmetry. It has three lines of self-intersection meeting at a triple point.
 
 Aliases: `steiner_surface`
 
@@ -2640,7 +2640,7 @@ Seed behavior: **deterministic**
 
 Rhodonea (rose) curve revolved into 3D, producing flower-like petal patterns via r = cos(k1·θ)·cos(k2·φ) on a sphere
 
-The radius of a sphere varies according to r = cos(k₁θ)·cos(k₂φ). This produces a 3D petal pattern based on a rhodonea (rose) curve.
+A rhodonea (rose) curve pattern applied to a sphere, where the radius modulation r = cos(k₁θ)·cos(k₂φ) creates flower-like petal arrangements in 3D.
 
 Recommended representation: **surface_shell**
 
@@ -2708,7 +2708,7 @@ Seed behavior: **deterministic**
 
 ![shell_spiral](images/generators/shell_spiral.png)
 
-Nautilus-like shell formed by a logarithmic spiral with an exponentially expanding cross-section
+Logarithmic spiral with exponentially expanding cross-section, producing a nautilus-like seashell form
 
 A logarithmic spiral with an exponentially expanding cross-section, producing a nautilus-like seashell form. Growth rate and opening rate control the shell proportions.
 
@@ -2749,7 +2749,7 @@ Seed behavior: **deterministic**
 
 Sphere modulated by spherical harmonics
 
-Real spherical harmonics Y_l^m modulate the radius of a sphere. The quantum numbers l and m control the angular frequency and symmetry of the surface deformation.
+A sphere whose radius is modulated by real spherical harmonics Y_l^m. The l and m quantum numbers control the angular frequency and symmetry of the surface deformation.
 
 Recommended representation: **surface_shell**
 
@@ -2830,7 +2830,7 @@ Seed behavior: **deterministic**
 
 Parametric torus surface with configurable radii
 
-A torus is the product of two circles. It has a donut shape and is the simplest non-trivial surface of revolution. The major radius measures the distance from the center of the torus to the center of the tube. The minor radius determines the tube’s thickness.
+The torus is the product of two circles — a donut shape defined by its major radius (center to tube center) and minor radius (tube thickness). The simplest non-trivial surface of revolution.
 
 Recommended representation: **surface_shell**
 
@@ -2868,9 +2868,9 @@ Seed behavior: **deterministic**
 
 ![twisted_torus](images/generators/twisted_torus.png)
 
-The torus cross-section rotates by N half-twists around the loop. twist=1 produces a Möbius-torus.
+Torus with cross-section rotating N half-twists around the loop; twist=1 produces a Möbius-torus
 
-The cross-section of the torus rotates by N half-twists around the loop. twist=1 produces a single-sided Möbius-torus. twist=2 produces a torus with one full twist. Higher values produce braided forms.
+A torus whose cross-section rotates by N half-twists as it goes around the loop. twist=1 gives a Möbius-torus (single-sided); twist=2 gives a full-twist torus; higher values create braided forms.
 
 Recommended representation: **surface_shell**
 
@@ -2909,9 +2909,9 @@ Physics simulations and field visualizations.
 
 ![electron_orbital](images/generators/electron_orbital.png)
 
-Isosurface of electron probability density in a hydrogen atom orbital
+Hydrogen atom electron orbital probability density isosurface
 
-The isosurface shows the electron probability density |ψ|² in a hydrogen atom for quantum numbers (n, l, m). Different orbitals produce spherical, dumbbell-shaped, and clover-shaped surfaces.
+Isosurface of the hydrogen atom electron probability density |ψ|² for quantum numbers (n, l, m). Different orbitals produce spherical, dumbbell, and clover-shaped surfaces.
 
 Aliases: `hydrogen_orbital`
 
@@ -2953,7 +2953,7 @@ Performance: O(N³) in voxel_resolution
 
 Warped coordinate grid showing spacetime curvature around a point mass via Schwarzschild deflection
 
-Schwarzschild spacetime curvature around a point mass warps the coordinate grid. The grid lines bend near the mass to illustrate gravitational lensing in general relativity.
+A coordinate grid warped by Schwarzschild spacetime curvature around a point mass. Grid lines bend near the mass, illustrating gravitational lensing from general relativity.
 
 Aliases: `grav_lens`, `spacetime_grid`
 
@@ -2992,7 +2992,7 @@ Seed behavior: **deterministic**
 
 Elliptical orbit from classical orbital elements
 
-The generator computes an elliptical orbit from classical Keplerian orbital elements. The semi-major axis and eccentricity define the orbit’s shape. Inclination tilts the orbit out of the xy-plane.
+An elliptical orbit computed from classical Keplerian orbital elements. The semi-major axis and eccentricity define the orbit shape; inclination tilts it out of the xy-plane.
 
 Recommended representation: **tube**
 
@@ -3029,7 +3029,7 @@ Seed behavior: **deterministic**
 
 3D magnetic field lines for dipole and quadrupole configurations
 
-The generator traces 3D magnetic field lines for a dipole or quadrupole. It integrates the field direction from seed points distributed around the origin.
+3D magnetic field lines for dipole or quadrupole configurations. Lines are traced by integrating the field direction from seed points distributed around the origin.
 
 Aliases: `mag_field`
 
@@ -3068,7 +3068,7 @@ Seed behavior: **deterministic**
 
 Gravitational N-body simulation with seed-based initial conditions
 
-The N bodies interact through Newtonian gravity. The simulation uses the seed to generate initial positions and velocities that produce unique chaotic trajectories.
+Gravitational N-body simulation where bodies interact via Newtonian gravity. Initial positions and velocities are generated from the seed, producing unique chaotic trajectories.
 
 Aliases: `n_body`
 
@@ -3108,7 +3108,7 @@ Performance: O(N² × integration_steps) where N is num_bodies
 
 Solar system orbits and planet positions at a given epoch
 
-The generator uses Keplerian elements to compute the orbits and positions of the eight planets in the solar system at a given Julian date. It shows each planet and its orbital path.
+Solar system planet orbits and positions computed from Keplerian elements at a given Julian date epoch. Shows the eight planets and their orbital paths.
 
 Aliases: `solar_system`
 
@@ -3139,9 +3139,9 @@ Seed behavior: **deterministic**
 
 ![wave_interference](images/generators/wave_interference.png)
 
-Isosurface extracted from a 3D standing wave interference pattern produced by multiple point sources
+3D standing wave interference pattern from multiple point sources with isosurface extraction
 
-Spherical waves from multiple point sources interfere to form a standing wave pattern. The isosurface of the combined waves shows complex nodal patterns.
+Standing wave interference pattern from multiple point sources. The superposition of spherical waves creates an isosurface with complex nodal patterns.
 
 Aliases: `wave_pattern`, `interference`
 
@@ -3223,7 +3223,7 @@ Seed behavior: **seed-dependent**
 
 Seed-controlled simplex noise heightmap surface
 
-The generator uses simplex noise to create a heightmap surface. The frequency controls the scale of the features. height_scale controls the vertical exaggeration.
+A heightmap surface generated from simplex noise. The frequency controls the scale of features and height_scale controls the vertical exaggeration.
 
 Aliases: `simplex_surface`
 
@@ -3261,7 +3261,7 @@ Seed behavior: **seed-dependent**
 
 Aperiodic Penrose P3 rhombus tiling extruded as 3D relief
 
-The generator extrudes an aperiodic Penrose P3 tiling into 3D. The fat and thin rhombuses form a pattern with 5-fold symmetry.
+A Penrose P3 aperiodic tiling extruded into 3D. The tiling uses fat and thin rhombuses arranged with 5-fold symmetry, defying periodic repetition.
 
 Aliases: `penrose_tiling`, `penrose`
 
@@ -3294,7 +3294,7 @@ Seed behavior: **deterministic**
 
 Gray-Scott reaction-diffusion on curved surface meshes
 
-The Gray-Scott reaction-diffusion simulation produces spots, stripes, or labyrinthine chemical patterns on a curved surface mesh. The generator then uses these patterns to displace the surface and give it texture.
+Gray-Scott reaction-diffusion simulation on a curved surface mesh. Chemical patterns (spots, stripes, labyrinthine) form on the surface, then displace it to create textured geometry.
 
 Aliases: `reaction_diffusion_surface`
 
@@ -3337,9 +3337,9 @@ Performance: O(iterations × grid_resolution²)
 
 ![reaction_diffusion](images/generators/reaction_diffusion.png)
 
-Gray-Scott reaction-diffusion pattern as a heightmap
+Gray-Scott reaction-diffusion pattern as heightmap
 
-The generator simulates Gray-Scott reaction-diffusion on a flat grid and renders the result as a heightmap. The feed and kill rates determine whether the pattern forms spots, stripes, or labyrinthine structures.
+Gray-Scott reaction-diffusion simulation on a flat grid, rendered as a heightmap. Feed and kill rates control the pattern type: spots, stripes, or labyrinthine structures.
 
 Aliases: `gray_scott`
 
@@ -3382,7 +3382,7 @@ Performance: O(timesteps × grid_size²)
 
 ![terrain](images/generators/terrain.png)
 
-Terrain heightmap generated from multi-octave simplex noise
+Multi-octave simplex noise terrain heightmap
 
 Multi-octave simplex noise terrain using fractal Brownian motion. Multiple noise layers at different frequencies and amplitudes are summed to produce realistic mountainous terrain.
 
