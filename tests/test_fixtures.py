@@ -1,8 +1,8 @@
-"""End-to-end fixture tests comparing regenerated outputs against reference files.
+"""End-to-end tests compare regenerated output with reference files.
 
-Each test regenerates a generator at the same seed and low resolution used
-to create the reference fixtures, then compares vertex/point counts,
-bounding boxes, and metadata fields against the stored reference.
+Each test runs a generator with the same seed and low resolution used
+to create the reference fixtures. It compares the vertex or point count,
+bounding box, and metadata fields with the stored reference.
 """
 
 import json
@@ -38,8 +38,8 @@ REFERENCE_SUMMARY_PATH = FIXTURES_DIR / "reference_summary.json"
 VERTEX_COUNT_TOLERANCE = 0.01  # ±1%
 BOUNDING_BOX_EPSILON = 1e-6
 
-# The Lorenz fixture integrates a chaotic system over t = 0..100, and scipy's DOP853
-# steps call numpy's BLAS, so the bounding box depends on the BLAS build.
+# The Lorenz fixture integrates a chaotic system over t = 0..100. SciPy's DOP853
+# steps call NumPy's BLAS, so the bounding box depends on the BLAS build.
 _LORENZ_BBOX_XFAIL_REASON = (
     "Open question: regenerate the lorenz reference, or change the lorenz fixture so its "
     "bounding box does not depend on BLAS rounding. Measured 2026-09-23: min_corner[0] is "
@@ -48,7 +48,7 @@ _LORENZ_BBOX_XFAIL_REASON = (
     "Accelerate produced it is not verified."
 )
 
-# Skip entire module if reference fixtures haven't been generated
+# Skip the entire module if the reference fixtures have not been generated.
 if not REFERENCE_SUMMARY_PATH.exists():
     pytest.skip(
         "reference fixtures not generated — run fixtures/generate_fixtures.py first",
@@ -83,12 +83,12 @@ def _run_generator(name: str, seed: int = SEED) -> Any:
     )
 
 
-# Module-level cache: run each generator once, reuse across all tests.
+# The module caches each generator's result so all tests share one run.
 _RESULT_CACHE: dict[str, Any] = {}
 
 
 def _get_cached_result(name: str) -> Any:
-    """Return cached pipeline result, running the generator on first access."""
+    """Return the cached pipeline result. Run the generator on first access."""
     if name not in _RESULT_CACHE:
         _RESULT_CACHE[name] = _run_generator(name)
     return _RESULT_CACHE[name]
@@ -105,7 +105,7 @@ def _get_geometry_count(result: Any) -> int:
 
 
 def _get_ref_count(ref: dict) -> int:
-    """Return vertex_count or point_count from reference."""
+    """Return vertex_count or point_count from the reference."""
     if "vertex_count" in ref:
         return ref["vertex_count"]
     return ref["point_count"]
@@ -118,10 +118,10 @@ def generator_name(request: pytest.FixtureRequest) -> str:
 
 
 class TestFixtureVertexCount:
-    """Verify regenerated geometry matches reference vertex/point counts."""
+    """Check the regenerated vertex or point count against the reference count."""
 
     def test_count_within_tolerance(self, generator_name: str) -> None:
-        """Regenerated vertex/point count is within ±1% of reference."""
+        """The regenerated vertex or point count is within ±1% of the reference count."""
         ref = REFERENCE[generator_name]
         result = _get_cached_result(generator_name)
         actual_count = _get_geometry_count(result)
@@ -135,12 +135,12 @@ class TestFixtureVertexCount:
 
 
 class TestFixtureBoundingBox:
-    """Verify regenerated bounding boxes match reference within epsilon."""
+    """Check that regenerated bounding boxes match the reference boxes within epsilon."""
 
     def test_bounding_box_within_epsilon(
         self, generator_name: str, request: pytest.FixtureRequest
     ) -> None:
-        """Regenerated bounding box matches reference within ε."""
+        """The regenerated bounding box matches the reference box within ε."""
         if generator_name == "lorenz":
             request.applymarker(
                 pytest.mark.xfail(reason=_LORENZ_BBOX_XFAIL_REASON, strict=False)
@@ -174,28 +174,28 @@ class TestFixtureMetadata:
     """Verify metadata fields match exactly across regenerations."""
 
     def test_generator_name_matches(self, generator_name: str) -> None:
-        """Regenerated generator_name matches reference exactly."""
+        """The regenerated generator_name matches the reference value exactly."""
         ref = REFERENCE[generator_name]
         result = _get_cached_result(generator_name)
         assert result.math_object.generator_name == ref["generator_name"]
 
     def test_seed_matches(self, generator_name: str) -> None:
-        """Regenerated seed matches reference exactly."""
+        """The regenerated seed matches the reference seed exactly."""
         ref = REFERENCE[generator_name]
         result = _get_cached_result(generator_name)
         assert result.math_object.seed == ref["seed"]
 
 
 class TestFixtureSanity:
-    """Checks that lorenz at another seed does not match the reference bounding box."""
+    """With a different seed, lorenz produces a different bounding box from the reference."""
 
     def test_wrong_seed_produces_mismatch(self) -> None:
-        """Lorenz at seed 99 has a min_corner that differs from the reference's.
+        """With seed 99, Lorenz produces a min_corner that differs from the reference value.
 
-        The lorenz generator uses seed to perturb the initial condition
-        (see LorenzGenerator.generate: rng.normal(scale=1e-3, size=3)),
-        so different seeds produce divergent trajectories and different
-        bounding boxes.
+        The lorenz generator uses seed to perturb the initial condition.
+        LorenzGenerator.generate calls rng.normal(scale=1e-3, size=3).
+        Different seeds therefore produce divergent trajectories and
+        different bounding boxes.
         """
         ref = REFERENCE["lorenz"]
         result_wrong_seed = _run_generator("lorenz", seed=99)
