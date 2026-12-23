@@ -1,1 +1,1 @@
-"""Data-driven generators that consume external data files."""
+"""Data-driven generators that read external data files."""

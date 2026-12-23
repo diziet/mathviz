@@ -30,7 +30,7 @@ def _build_envelope_mesh(
     scale: float,
     height: float,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Build a triangle mesh from the parabolic envelope ruled surface."""
+    """Build a triangle mesh of the ruled surface that forms the parabolic envelope."""
     s_values = np.linspace(0.0, 1.0, line_count)
     t_values = np.linspace(0.0, 1.0, segments_per_line)
     S, T = np.meshgrid(s_values, t_values, indexing="ij")
