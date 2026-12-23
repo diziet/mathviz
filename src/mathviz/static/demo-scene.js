@@ -34,7 +34,7 @@ const state = {
   exporting: false, exportCancelled: false,
   colormapActive: false, colormapMetric: 'height', colormapGradient: 'viridis',
 };
-/* Expose for export cancel button */
+/* Expose state so the cancel button can stop an export. */
 window._demoState = state;
 
 /* ── Scene setup ── */
@@ -182,7 +182,7 @@ function animate() {
 }
 animate();
 
-/* ── Load manifest and init ── */
+/* ── Load the manifest and initialize the demo ── */
 async function init() {
   const selector = document.getElementById('viz-selector');
   const galleryPanel = document.getElementById('gallery-panel');
@@ -234,7 +234,7 @@ async function init() {
       display.loadVisualization(item.display_name || item.name, paths.mesh, paths.cloud);
     });
 
-    /* Deep-link via ?name= query param, or select first item */
+    /* Select the item named by ?name= or the first item if the name is missing or unknown. */
     const queryName = getQueryParamName();
     if (!queryName || !gallery.selectByName(queryName)) {
       gallery.selectByName(items[0].name);

@@ -31,7 +31,7 @@ const PLY_TYPE_READERS = {
   'float64': (dv, o) => dv.getFloat64(o, true),
 };
 
-/** Parse binary little-endian PLY buffer. */
+/** Parse a binary little-endian PLY buffer. */
 export function parseBinaryPLY(buffer) {
   const headerEnd = _findHeaderEnd(buffer);
   if (headerEnd < 0) return null;
@@ -85,13 +85,13 @@ export function parseBinaryPLY(buffer) {
   return {positions, vertexCount};
 }
 
-/** Compute adaptive point size based on scene extent. */
+/** Scale the point size by the scene extent. */
 export function computeAdaptivePointSize(sliderValue, extent) {
   const e = extent !== undefined ? extent : 1;
   return e * sliderValue * 0.03;
 }
 
-/** Compute max extent from a geometry's bounding box. */
+/** Compute the largest dimension of a geometry's bounding box. */
 export function getGeometryExtent(geometry) {
   geometry.computeBoundingBox();
   const box = geometry.boundingBox;

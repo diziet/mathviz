@@ -54,7 +54,7 @@ function _createCrystalPointsMaterial(state) {
   });
 }
 
-/** Set up bloom post-processing composer. */
+/** Set up the post-processing composer for bloom. */
 function _setupCrystalComposer(renderer, scene, camera, container) {
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
@@ -212,7 +212,7 @@ function _getGradientStops(state) {
   return COLORMAP_GRADIENTS[state.colormapGradient] || COLORMAP_GRADIENTS.viridis;
 }
 
-/** Compute metric values for vertices. */
+/** Compute the selected metric for each vertex. */
 function _computeMetricValues(posArray, count, state) {
   const values = new Float32Array(count);
   const metric = state.colormapMetric;
@@ -263,7 +263,7 @@ function _normalizeValues(values) {
   return values;
 }
 
-/** Build vertex colors array from position data. */
+/** Build an array of vertex colors from vertex positions. */
 export function buildVertexColors(posArray, count, state) {
   const values = _computeMetricValues(posArray, count, state);
   const stops = _getGradientStops(state);
@@ -312,7 +312,7 @@ export function exitColorMapMode(state) {
   document.getElementById('colormap-controls').style.display = 'none';
 }
 
-/** Update color map on all visible objects. */
+/** Update the color map on all visible objects when color map mode is active. */
 export function updateColorMap(state, scene) {
   if (!state.colormapActive) return;
   _applyColorMapToScene(state, scene);
