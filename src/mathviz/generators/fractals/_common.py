@@ -15,13 +15,13 @@ MIN_PIXEL_RESOLUTION = 4
 MIN_MAX_ITERATIONS = 1
 MIN_POWER = 2.0
 
-# Isolevel for escape-time boundary extraction via marching cubes.
-# The kernel returns 0.0 for points inside the set and integer >= 1
-# for escaped points. An isolevel of 0.5 extracts the boundary between
-# inside (0) and first-escape (1) regions.
+# The kernel returns 0.0 for points inside the set and an integer >= 1
+# for points that escape. Marching cubes uses an isolevel of 0.5 to
+# extract the boundary between points inside the set (0) and points
+# that escape on the first iteration (1).
 ESCAPE_ISOLEVEL = 0.5
 
-# Maximum allowed absolute value for Julia c parameters to prevent
+# Limit the absolute value of each Julia c parameter to prevent
 # floating-point overflow in the iteration kernel.
 MAX_C_MAGNITUDE = 10.0
 
@@ -78,7 +78,7 @@ def validate_quaternion_c_params(
 
 
 def validate_escape_radius(escape_radius: float) -> None:
-    """Validate escape radius is positive."""
+    """Check that the escape radius is positive."""
     if escape_radius <= 0:
         raise ValueError(f"escape_radius must be positive, got {escape_radius}")
 

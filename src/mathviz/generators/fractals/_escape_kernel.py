@@ -16,8 +16,8 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-# Runtime check: True when numba JIT compilation is enabled.
-# Reflects NUMBA_DISABLE_JIT env var and numba configuration.
+# True when Numba JIT compilation is enabled at runtime. The value
+# reflects the NUMBA_DISABLE_JIT environment variable and Numba configuration.
 NUMBA_JIT_ACTIVE: bool = not numba.config.DISABLE_JIT
 
 _BAILOUT_SQ = 256.0 * 256.0
@@ -34,11 +34,11 @@ def _iterate_voxel(
     max_iterations: int,
     power: float,
 ) -> float:
-    """Evaluate a single voxel for escape-time iteration.
+    """Compute the escape time for one voxel.
 
-    Shared by Mandelbulb (where c = starting point) and Julia 3D
-    (where c is a fixed parameter). Returns iteration count at escape,
-    or 0.0 if the point did not escape.
+    Mandelbulb uses the starting point as c. Julia 3D uses a fixed c.
+    Return the iteration count at which the point escapes, or 0.0 if
+    the point does not escape.
     """
     x, y, z = x0, y0, z0
     for i in range(max_iterations):
@@ -67,12 +67,12 @@ def mandelbulb_escape_field(
     max_iterations: int,
     power: float,
 ) -> np.ndarray:
-    """Evaluate Mandelbulb escape-time on a 3D voxel grid.
+    """Compute Mandelbulb escape times on a 3D voxel grid.
 
-    For the Mandelbulb, each voxel's position is used as both the starting
-    point and the c parameter (c = position). Returns a 3D float64 array
-    where 0.0 means inside the set and positive values are escape iteration
-    counts.
+    Each voxel's position serves as both the starting point and the c
+    parameter (c = position). The result is a 3D float64 array. A value
+    of 0.0 means the point is inside the set. Positive values give the
+    iteration count at which each point escaped.
     """
     nx = xs.shape[0]
     ny = ys.shape[0]
@@ -104,10 +104,10 @@ def _iterate_quaternion(
     max_iterations: int,
     escape_radius_sq: float,
 ) -> float:
-    """Evaluate a single quaternion Julia iteration.
+    """Compute the escape time for one quaternion Julia point.
 
-    Iterates q → q² + c in quaternion space. Returns iteration count
-    (1-based) at escape, or 0.0 if the point did not escape.
+    Iterate q → q² + c in quaternion space. Return the 1-based iteration
+    count at escape, or 0.0 if the point does not escape.
     """
     a, b, c, d = q0, q1, q2, q3
     for i in range(max_iterations):
@@ -136,10 +136,10 @@ def quaternion_julia_escape_field(
     c_j: float,
     c_k: float,
 ) -> np.ndarray:
-    """Evaluate quaternion Julia escape-time on a 3D voxel grid.
+    """Compute quaternion Julia escape times on a 3D voxel grid.
 
-    Each voxel (x, y, z) maps to quaternion (x, y, z, slice_w). The 4th
-    component is fixed, giving a 3D slice of the 4D fractal.
+    Each voxel (x, y, z) maps to the quaternion (x, y, z, slice_w).
+    Fixing the 4th component gives a 3D slice of the 4D fractal.
     """
     nx = xs.shape[0]
     ny = ys.shape[0]
