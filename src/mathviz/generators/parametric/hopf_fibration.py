@@ -1,7 +1,7 @@
 """Hopf fibration generator.
 
-Maps points on S² to great circles on S³, then projects to R³ via
-stereographic projection. The fibers form nested tori of linked rings.
+The generator maps points on S² to great circles on S³, then projects the circles
+stereographically to R³. The fibers form nested tori of linked rings.
 """
 
 import logging
@@ -57,10 +57,10 @@ def _validate_params(
 def _base_circle_points(
     num_circles: int, num_fibers: int,
 ) -> list[tuple[float, float, float]]:
-    """Generate base points on S² organized along latitude circles.
+    """Generate base points along circles of latitude on S².
 
-    Each circle is at a different polar angle (latitude), with fibers
-    distributed uniformly around the azimuth.
+    Each circle has a different polar angle. The fibers are evenly spaced
+    in azimuth around each circle.
     """
     points = []
     for circle_idx in range(num_circles):
@@ -83,11 +83,11 @@ def _hopf_fiber(
 ) -> np.ndarray:
     """Compute one Hopf fiber as a closed curve in R³.
 
-    Given a point (base_x, base_y, base_z) on S², compute the
-    corresponding great circle on S³ and project via stereographic
-    projection to R³.
+    For the point (base_x, base_y, base_z) on S², compute the corresponding
+    great circle on S³. Use stereographic projection to map the circle
+    to R³.
     """
-    # Convert S² point to spherical half-angles for the Hopf map
+    # Convert the point on S² to spherical half-angles for the Hopf map.
     theta = np.arccos(np.clip(base_z, -1.0, 1.0))
     phi = np.arctan2(base_y, base_x)
 
@@ -97,8 +97,8 @@ def _hopf_fiber(
 
     t = np.linspace(0.0, 2.0 * np.pi, fiber_points, endpoint=False)
 
-    # Points on S³: (w, x, y, z) parameterized by t
-    # The Hopf map fiber over (base_x, base_y, base_z) is:
+    # The points (w, x, y, z) on S³ form the Hopf fiber over (base_x, base_y, base_z).
+    # t parameterizes the fiber.
     w = cos_ht * np.cos(t)
     x = cos_ht * np.sin(t)
     y = sin_ht * np.cos(t + phi)
@@ -107,7 +107,7 @@ def _hopf_fiber(
     # Stereographic projection from S³ to R³
     pw, px, py, pz = projection_point
     denom = pz - z
-    # Avoid division by zero near the projection pole (preserve sign)
+    # Preserve the denominator's sign when avoiding division by zero near the projection pole.
     safe_denom = np.where(
         np.abs(denom) < 1e-12, np.copysign(1e-12, denom), denom,
     )
@@ -152,7 +152,7 @@ class HopfFibrationGenerator(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate Hopf fibration as closed curves."""
+        """Generate the Hopf fibration as closed curves."""
         merged = self.get_default_params()
         if params:
             merged.update(params)
@@ -202,7 +202,7 @@ class HopfFibrationGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return the recommended representation for Hopf fibration."""
+        """Return the recommended representation for the Hopf fibration."""
         return RepresentationConfig(
             type=RepresentationType.TUBE,
             tube_radius=0.02,

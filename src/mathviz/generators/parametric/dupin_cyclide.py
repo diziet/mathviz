@@ -38,9 +38,9 @@ def _evaluate_cyclide(
     c: float,
     d: float,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Evaluate the Dupin cyclide parametric surface f(u, v) -> (x, y, z).
+    """Evaluate the parametric surface of the Dupin cyclide f(u, v) -> (x, y, z).
 
-    u, v are 2D arrays from meshgrid, both in [0, 2*pi).
+    u and v are 2D arrays from meshgrid with values in [0, 2*pi).
     """
     cos_u = np.cos(u)
     sin_u = np.sin(u)
@@ -59,7 +59,7 @@ def _evaluate_cyclide(
 def _validate_params(
     a: float, b: float, c: float, d: float, grid_resolution: int,
 ) -> None:
-    """Validate Dupin cyclide parameters, raising ValueError if invalid."""
+    """Raise ValueError if any Dupin cyclide parameter is invalid."""
     if a <= 0:
         raise ValueError(f"a must be positive, got {a}")
     if b <= 0:
@@ -86,7 +86,7 @@ def _generate_cyclide_mesh(
     d: float,
     grid_resolution: int,
 ) -> Mesh:
-    """Build a triangle mesh for a Dupin cyclide from parametric evaluation."""
+    """Evaluate the parametric equations to build a triangle mesh for a Dupin cyclide."""
     n = grid_resolution
     u_vals = np.linspace(0, 2 * np.pi, n, endpoint=False)
     v_vals = np.linspace(0, 2 * np.pi, n, endpoint=False)
@@ -170,8 +170,8 @@ class DupinCyclideGenerator(GeneratorBase):
     def get_param_ranges(self) -> dict[str, dict[str, float]]:
         """Return exploration ranges for cyclide parameters.
 
-        c must be strictly less than a. The range for c is capped
-        below a's minimum to avoid invalid combinations in parameter sweeps.
+        c must be strictly less than a. The maximum c is below the minimum a
+        so parameter sweeps avoid invalid combinations.
         """
         return {
             "a": {"min": 0.5, "max": 3.0, "step": 0.1},

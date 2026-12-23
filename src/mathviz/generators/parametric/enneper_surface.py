@@ -1,7 +1,7 @@
-"""Enneper surface parametric generator.
+"""Parametric generator for the Enneper surface.
 
-The Enneper surface is a classical minimal surface with self-intersections
-at large parameter ranges. The mesh is open in both u and v (not watertight).
+The classical Enneper minimal surface intersects itself over large parameter
+ranges. The mesh is open in both u and v, so it is not watertight.
 """
 
 import logging
@@ -58,7 +58,7 @@ def _validate_params(
 
 
 def _compute_bounding_box(param_range: float, order: int) -> BoundingBox:
-    """Compute bounding box from mesh vertices extent estimate."""
+    """Compute the bounding box from the estimated extents of the mesh vertices."""
     r = param_range
     n = order
     exp = 2 * n + 1
@@ -74,7 +74,7 @@ def _compute_bounding_box(param_range: float, order: int) -> BoundingBox:
 def _generate_enneper_mesh(
     param_range: float, order: int, grid_resolution: int,
 ) -> Mesh:
-    """Build triangle mesh for the Enneper surface."""
+    """Build a triangle mesh for the Enneper surface."""
     n = grid_resolution
     u_vals = np.linspace(-param_range, param_range, n)
     v_vals = np.linspace(-param_range, param_range, n)
