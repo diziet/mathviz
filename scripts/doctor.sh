@@ -17,7 +17,7 @@ failures=0
 ok()   { echo "doctor: ✓ $1"; }
 fail() { echo "doctor: ✗ $1" >&2; echo "         fix: $2" >&2; failures=$((failures + 1)); }
 
-# 1. Tools on PATH: uv provisions the venv; git and gh are used by the merge path.
+# 1. Check for tools on PATH. uv sets up the venv. Merges use git and gh.
 if command -v "$UV" >/dev/null 2>&1; then
   ok "uv $("$UV" --version | awk '{print $2}') at $(command -v "$UV")"
 else
@@ -31,7 +31,7 @@ for tool in git gh; do
   fi
 done
 
-# 2. The venv's python is the pinned minor version.
+# 2. Check that the venv uses the pinned Python minor version.
 if [ -x "$VENV/bin/python" ]; then
   actual="$("$VENV/bin/python" -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
   if [ "$actual" = "$PYTHON_VERSION" ]; then
@@ -43,8 +43,8 @@ else
   fail "$VENV/bin/python missing" "make venv"
 fi
 
-# 3. The venv's ruff is the pinned version. The version alone is not enough: the path must be
-# this worktree's venv, not a ruff found elsewhere on PATH.
+# 3. Check the pinned ruff version in this worktree's venv. A matching version
+# elsewhere on PATH does not satisfy the check.
 if [ -x "$VENV/bin/ruff" ]; then
   actual="$("$VENV/bin/ruff" --version | awk '{print $2}')"
   if [ "$actual" = "$RUFF_VERSION" ]; then
@@ -56,8 +56,8 @@ else
   fail "$VENV/bin/ruff missing" "make venv"
 fi
 
-# 4. The editable install points at this worktree. Reads package metadata only; does not
-# import mathviz.
+# 4. Check that the editable install points to this worktree. The check reads only
+# package metadata and does not import mathviz.
 if [ -x "$VENV/bin/python" ]; then
   origin="$("$VENV/bin/python" - <<'PY' 2>/dev/null || true
 import json
