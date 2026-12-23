@@ -27,7 +27,7 @@ def gasket() -> Apollonian3DGenerator:
     return Apollonian3DGenerator()
 
 
-# Low depth for test speed
+# Limit recursion depth to speed up the tests.
 _TEST_MAX_DEPTH = 2
 
 
@@ -78,7 +78,7 @@ def test_deeper_recursion_produces_more_spheres(
 def test_spheres_non_overlapping(
     gasket: Apollonian3DGenerator,
 ) -> None:
-    """All sphere pairs have centers separated by at least sum of radii."""
+    """The distance between each pair of sphere centers is at least the sum of their radii."""
     obj = gasket.generate(params={"max_depth": _TEST_MAX_DEPTH})
     centers = np.array(obj.parameters["_sphere_centers"])
     radii = obj.parameters["_sphere_radii"]
@@ -154,7 +154,7 @@ def test_default_representation(
 def test_metadata_recorded(
     gasket: Apollonian3DGenerator,
 ) -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object records the generator name, category, and parameters."""
     obj = gasket.generate(params={"max_depth": _TEST_MAX_DEPTH})
     assert obj.generator_name == "apollonian_3d"
     assert obj.category == "fractals"
@@ -165,7 +165,7 @@ def test_metadata_recorded(
 def test_seed_recorded(
     gasket: Apollonian3DGenerator,
 ) -> None:
-    """Seed is recorded in the MathObject."""
+    """The MathObject records the seed."""
     obj = gasket.generate(seed=999, params={"max_depth": 1})
     assert obj.seed == 999
 
@@ -178,7 +178,7 @@ def test_seed_recorded(
 def test_determinism(
     gasket: Apollonian3DGenerator,
 ) -> None:
-    """Same seed + params produces identical output."""
+    """The same seed and parameters produce identical output."""
     obj1 = gasket.generate(seed=42, params={"max_depth": _TEST_MAX_DEPTH})
     obj2 = gasket.generate(seed=42, params={"max_depth": _TEST_MAX_DEPTH})
 
@@ -206,7 +206,7 @@ def test_different_seeds_differ(
 def test_bounding_box_set(
     gasket: Apollonian3DGenerator,
 ) -> None:
-    """Bounding box is populated after generation."""
+    """The generated object has a bounding box."""
     obj = gasket.generate(params={"max_depth": _TEST_MAX_DEPTH})
     assert obj.bounding_box is not None
 
@@ -219,7 +219,7 @@ def test_bounding_box_set(
 def test_negative_max_depth_raises(
     gasket: Apollonian3DGenerator,
 ) -> None:
-    """Negative max_depth raises ValueError."""
+    """generate() raises ValueError when max_depth is negative."""
     with pytest.raises(ValueError, match="max_depth must be >= 0"):
         gasket.generate(params={"max_depth": -1})
 
@@ -227,7 +227,7 @@ def test_negative_max_depth_raises(
 def test_excessive_max_depth_raises(
     gasket: Apollonian3DGenerator,
 ) -> None:
-    """max_depth above limit raises ValueError."""
+    """generate() raises ValueError when max_depth exceeds the limit."""
     with pytest.raises(ValueError, match="max_depth must be <= 8"):
         gasket.generate(params={"max_depth": 9})
 
@@ -235,7 +235,7 @@ def test_excessive_max_depth_raises(
 def test_tiny_min_radius_raises(
     gasket: Apollonian3DGenerator,
 ) -> None:
-    """min_radius below floor raises ValueError."""
+    """generate() raises ValueError when min_radius is below the minimum."""
     with pytest.raises(ValueError, match="min_radius must be >="):
         gasket.generate(params={"min_radius": 1e-12})
 
@@ -243,7 +243,7 @@ def test_tiny_min_radius_raises(
 def test_excessive_icosphere_subdivisions_raises(
     gasket: Apollonian3DGenerator,
 ) -> None:
-    """icosphere_subdivisions above limit raises ValueError."""
+    """generate() raises ValueError when icosphere_subdivisions exceeds the limit."""
     with pytest.raises(ValueError, match="icosphere_subdivisions must be <="):
         gasket.generate(
             params={"max_depth": 0}, icosphere_subdivisions=10,
@@ -253,7 +253,7 @@ def test_excessive_icosphere_subdivisions_raises(
 def test_negative_icosphere_subdivisions_raises(
     gasket: Apollonian3DGenerator,
 ) -> None:
-    """Negative icosphere_subdivisions raises ValueError."""
+    """generate() raises ValueError when icosphere_subdivisions is negative."""
     with pytest.raises(ValueError, match="icosphere_subdivisions must be >= 0"):
         gasket.generate(
             params={"max_depth": 0}, icosphere_subdivisions=-1,
@@ -261,7 +261,7 @@ def test_negative_icosphere_subdivisions_raises(
 
 
 # ---------------------------------------------------------------------------
-# Zero depth produces only initial 4 spheres
+# Zero depth produces only the 4 initial spheres
 # ---------------------------------------------------------------------------
 
 
@@ -283,7 +283,7 @@ def test_zero_depth_produces_initial_spheres(
 def test_larger_min_radius_fewer_spheres(
     gasket: Apollonian3DGenerator,
 ) -> None:
-    """Larger min_radius prunes more spheres, producing fewer total."""
+    """Increasing min_radius prunes more spheres and reduces the total sphere count."""
     obj_fine = gasket.generate(
         params={"max_depth": 3, "min_radius": 0.01},
     )

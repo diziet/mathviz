@@ -33,13 +33,13 @@ class _AccessTrackingDict(dict):
         return super().__getitem__(key)
 
     def __contains__(self, key: object) -> bool:
-        """Track key access via `in` operator."""
+        """Record string keys checked with the `in` operator."""
         if isinstance(key, str):
             self.accessed_keys.add(key)
         return super().__contains__(key)
 
     def __iter__(self):
-        """Track all keys on iteration."""
+        """Record all keys when iteration starts."""
         self.accessed_keys.update(super().keys())
         return super().__iter__()
 
@@ -65,7 +65,7 @@ class _AccessTrackingDict(dict):
 
 
 def _check_no_nan_inf(arr: np.ndarray, label: str) -> None:
-    """Assert array has no NaN or inf values."""
+    """Assert that the array contains no NaN or inf values."""
     assert not np.any(np.isnan(arr)), f"{label} contains NaN values"
     assert not np.any(np.isinf(arr)), f"{label} contains inf values"
 
@@ -73,7 +73,7 @@ def _check_no_nan_inf(arr: np.ndarray, label: str) -> None:
 @pytest.mark.slow
 @pytest.mark.parametrize("generator_name", _generator_names())
 def test_generator_full_pipeline(generator_name: str) -> None:
-    """Run a generator through the full pipeline and validate output."""
+    """Run a generator through the full pipeline and validate its output."""
     container = Container.with_uniform_margin()
     placement = PlacementPolicy()
 
@@ -86,7 +86,7 @@ def test_generator_full_pipeline(generator_name: str) -> None:
 
     obj = result.math_object
 
-    # Must have at least one geometry type
+    # The generated object must contain at least one geometry type.
     has_mesh = obj.mesh is not None
     has_point_cloud = obj.point_cloud is not None
     has_curves = obj.curves is not None and len(obj.curves) > 0
@@ -133,13 +133,13 @@ def test_generator_default_params_consistency(generator_name: str) -> None:
     if not default_params:
         return  # No params to check
 
-    # Replace get_default_params with one that returns a tracking dict. Generators
-    # call `merged = self.get_default_params()` and read from `merged`, so the
-    # tracking must happen here, not through the params argument. Each call returns
-    # a fresh copy, because some generators pop() keys from `merged`; all copies
-    # share one accessed_keys set. generate() does not receive container or
-    # placement, which belong to the pipeline, so only generation parameters are
-    # covered.
+    # Replace get_default_params with a function that returns a tracking dict.
+    # Generators call `merged = self.get_default_params()` and read from `merged`.
+    # Tracking the params argument would miss those reads.
+    # Each call returns a fresh copy because some generators pop() keys from
+    # `merged`. All copies share one accessed_keys set.
+    # This test covers only generation parameters. The pipeline uses container
+    # and placement but does not pass them to generate().
     shared_keys: set[str] = set()
 
     def _tracking_defaults() -> _AccessTrackingDict:
