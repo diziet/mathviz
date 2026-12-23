@@ -15,7 +15,7 @@ from mathviz.pipeline.runner import ExportConfig, run
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and re-register torus for each test."""
+    """Reset the registry and re-register TorusGenerator for each test."""
     clear_registry(suppress_discovery=True)
     register(TorusGenerator)
     yield
@@ -34,7 +34,7 @@ def torus() -> TorusGenerator:
 
 
 def test_default_torus_watertight(torus: TorusGenerator) -> None:
-    """Default torus produces a watertight mesh."""
+    """The torus generator produces a watertight mesh with the default parameters."""
     obj = torus.generate()
     obj.validate_or_raise()
 
@@ -53,7 +53,7 @@ def test_default_torus_watertight(torus: TorusGenerator) -> None:
 
 
 def test_face_count_matches_grid_resolution(torus: TorusGenerator) -> None:
-    """Mesh face count equals 2 * N^2 for an N x N grid."""
+    """An N x N grid produces a mesh with 2 * N^2 faces."""
     for resolution in (16, 32, 64):
         obj = torus.generate(grid_resolution=resolution)
         expected_faces = 2 * resolution * resolution
@@ -65,7 +65,7 @@ def test_face_count_matches_grid_resolution(torus: TorusGenerator) -> None:
 
 
 def test_vertex_count_matches_grid_resolution(torus: TorusGenerator) -> None:
-    """Vertex count equals N^2 for an N x N grid (no duplicated boundary)."""
+    """An N x N grid produces N^2 vertices. The generator does not duplicate boundary vertices."""
     resolution = 32
     obj = torus.generate(grid_resolution=resolution)
     assert obj.mesh is not None
@@ -73,7 +73,7 @@ def test_vertex_count_matches_grid_resolution(torus: TorusGenerator) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Bounding box is roughly ±(R+r) in x/y and ±r in z
+# The bounding box extends to roughly ±(R+r) in x and y and ±r in z
 # ---------------------------------------------------------------------------
 
 
@@ -114,12 +114,12 @@ def test_actual_vertices_within_bounding_box(torus: TorusGenerator) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Determinism: same seed produces identical output
+# The same seed produces identical output
 # ---------------------------------------------------------------------------
 
 
 def test_determinism_with_seed(torus: TorusGenerator) -> None:
-    """Same seed produces identical geometry (torus is deterministic)."""
+    """The torus generator produces identical geometry for the same seed."""
     obj1 = torus.generate(seed=123)
     obj2 = torus.generate(seed=123)
 
@@ -131,7 +131,7 @@ def test_determinism_with_seed(torus: TorusGenerator) -> None:
 
 
 def test_seed_recorded_in_math_object(torus: TorusGenerator) -> None:
-    """Seed is recorded in the MathObject even for deterministic generators."""
+    """Even deterministic generators store the seed in the MathObject."""
     obj = torus.generate(seed=999)
     assert obj.seed == 999
 
@@ -142,7 +142,7 @@ def test_seed_recorded_in_math_object(torus: TorusGenerator) -> None:
 
 
 def test_full_pipeline_stl_roundtrip(tmp_path: Path) -> None:
-    """Full pipeline produces a valid STL that can be reimported."""
+    """The full pipeline exports a valid STL file that can be reimported."""
     out_path = tmp_path / "torus.stl"
 
     result = run(
@@ -193,7 +193,7 @@ def test_low_resolution_valid(torus: TorusGenerator) -> None:
 
 
 def test_torus_registered_and_discoverable() -> None:
-    """Torus generator is discoverable via the registry."""
+    """The registry returns TorusGenerator for "torus"."""
     gen_cls = get_generator("torus")
     assert gen_cls is TorusGenerator
 
@@ -231,7 +231,7 @@ def test_custom_radii(torus: TorusGenerator) -> None:
 
 
 def test_metadata_recorded(torus: TorusGenerator) -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object records the generator name, category, and parameters."""
     obj = torus.generate()
     assert obj.generator_name == "torus"
     assert obj.category == "parametric"
@@ -245,25 +245,25 @@ def test_metadata_recorded(torus: TorusGenerator) -> None:
 
 
 def test_negative_major_radius_raises(torus: TorusGenerator) -> None:
-    """Negative major_radius raises ValueError."""
+    """The generator raises ValueError when major_radius is negative."""
     with pytest.raises(ValueError, match="major_radius must be positive"):
         torus.generate(params={"major_radius": -1.0})
 
 
 def test_zero_major_radius_raises(torus: TorusGenerator) -> None:
-    """Zero major_radius raises ValueError."""
+    """The generator raises ValueError when major_radius is zero."""
     with pytest.raises(ValueError, match="major_radius must be positive"):
         torus.generate(params={"major_radius": 0.0})
 
 
 def test_negative_minor_radius_raises(torus: TorusGenerator) -> None:
-    """Negative minor_radius raises ValueError."""
+    """The generator raises ValueError when minor_radius is negative."""
     with pytest.raises(ValueError, match="minor_radius must be positive"):
         torus.generate(params={"minor_radius": -0.5})
 
 
 def test_zero_minor_radius_raises(torus: TorusGenerator) -> None:
-    """Zero minor_radius raises ValueError."""
+    """The generator raises ValueError when minor_radius is zero."""
     with pytest.raises(ValueError, match="minor_radius must be positive"):
         torus.generate(params={"minor_radius": 0.0})
 
@@ -287,12 +287,12 @@ def test_grid_resolution_below_minimum_raises(torus: TorusGenerator) -> None:
 
 
 def test_grid_resolution_zero_raises(torus: TorusGenerator) -> None:
-    """grid_resolution of 0 raises ValueError."""
+    """The generator raises ValueError when grid_resolution is 0."""
     with pytest.raises(ValueError, match="grid_resolution must be >= 3"):
         torus.generate(grid_resolution=0)
 
 
 def test_grid_resolution_negative_raises(torus: TorusGenerator) -> None:
-    """Negative grid_resolution raises ValueError."""
+    """The generator raises ValueError when grid_resolution is negative."""
     with pytest.raises(ValueError, match="grid_resolution must be >= 3"):
         torus.generate(grid_resolution=-5)
