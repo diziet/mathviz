@@ -1,6 +1,6 @@
-"""Tests for generator browser keyboard navigation (Task 125).
+"""Tests for keyboard navigation in the generator browser (Task 125).
 
-Each test checks for substrings in the preview HTML; no script runs.
+Each test checks for substrings in the preview HTML. No test runs a script.
 """
 
 from collections.abc import Generator
@@ -24,7 +24,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> Generator[None, None, None]:
-    """Register torus if missing; reset the cache before and after the test."""
+    """Register torus if the registry lacks it. Reset the cache before and after the test."""
     _ensure_torus_registered()
     reset_cache()
     yield
@@ -39,7 +39,7 @@ def client() -> TestClient:
 
 @pytest.fixture
 def preview_html(client: TestClient) -> str:
-    """Fetch preview HTML for assertion tests."""
+    """Fetch the preview HTML for the tests to check."""
     resp = client.get("/")
     assert resp.status_code == 200
     return resp.text
@@ -49,7 +49,7 @@ class TestCmdKOpens:
     """Cmd+K opens the browser modal."""
 
     def test_cmd_k_handler_present(self, preview_html: str) -> None:
-        """Preview HTML contains metaKey or ctrlKey, and openBrowser."""
+        """Preview HTML contains openBrowser and at least one of metaKey or ctrlKey."""
         assert "metaKey" in preview_html or "ctrlKey" in preview_html
         assert "openBrowser" in preview_html
 
@@ -98,7 +98,7 @@ class TestTwoDigitInput:
         assert "browserDigitBuffer" in preview_html
 
     def test_digit_timeout_configured(self, preview_html: str) -> None:
-        """Preview HTML contains DIGIT_TIMEOUT_MS, and 500 somewhere on the page."""
+        """Preview HTML contains both DIGIT_TIMEOUT_MS and 500."""
         assert "DIGIT_TIMEOUT_MS" in preview_html
         assert "500" in preview_html
 
@@ -121,8 +121,8 @@ class TestTwoDigitInput:
     ) -> None:
         """Preview HTML has at least 5 occurrences of resetDigitBuffer()."""
         count = preview_html.count("resetDigitBuffer()")
-        # Called in openBrowser, closeBrowser, browserGoBack, showCategoryGenerators,
-        # and twice in handleBrowserDigit.
+        # openBrowser, closeBrowser, browserGoBack, and showCategoryGenerators call
+        # resetDigitBuffer(). handleBrowserDigit calls it twice.
         assert count >= 5
 
 
@@ -144,16 +144,16 @@ class TestArrowKeyNavigation:
 
     def test_arrow_wrapping(self, preview_html: str) -> None:
         """Preview HTML contains % cards.length."""
-        # ArrowRight wraps: (idx + 1) % cards.length
+        # ArrowRight uses (idx + 1) % cards.length to wrap from the last card to the first.
         assert "% cards.length" in preview_html
 
 
 class TestEnterActivation:
-    """Enter opens focused category or loads focused generator."""
+    """Enter opens the focused category or loads the focused generator."""
 
     def test_enter_activates_focused(self, preview_html: str) -> None:
-        """Preview HTML compares e.key with 'Enter' and contains activateBrowserItem and
-        browserFocusedIndex."""
+        """Preview HTML compares e.key with 'Enter'. It also contains activateBrowserItem
+        and browserFocusedIndex."""
         assert "e.key === 'Enter'" in preview_html or "key==='Enter'" in preview_html
         assert "activateBrowserItem" in preview_html
         assert "browserFocusedIndex" in preview_html
@@ -180,7 +180,7 @@ class TestEscapeNavigation:
 
 
 class TestBackspaceNavigation:
-    """Backspace goes back from category detail to category grid."""
+    """Backspace returns from category detail to the category grid."""
 
     def test_backspace_goes_back(self, preview_html: str) -> None:
         """Preview HTML contains Backspace and browserGoBack."""
@@ -193,10 +193,10 @@ class TestBackspaceNavigation:
 
 
 class TestSearchInputBypass:
-    """Keyboard navigation does not trigger while search input is focused."""
+    """Keyboard navigation is disabled while the search input has focus."""
 
     def test_search_focus_check(self, preview_html: str) -> None:
-        """Shortcuts check if search input is active element."""
+        """Keyboard shortcuts check whether the search input is the active element."""
         assert "document.activeElement === browserSearch" in preview_html
 
     def test_backspace_skips_when_search_focused(
@@ -207,7 +207,7 @@ class TestSearchInputBypass:
 
 
 class TestFocusIndicator:
-    """Focus indicator is visible on the currently highlighted card."""
+    """The focus indicator appears on the highlighted card."""
 
     def test_focus_class_in_css(self, preview_html: str) -> None:
         """Preview HTML contains browser-focused and box-shadow."""
