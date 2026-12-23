@@ -1,7 +1,7 @@
-"""Linked tori generator — two or more interlocking torus shapes.
+"""Generate a chain of two or more interlocking tori.
 
-Each torus in the chain passes through its neighbor, like links in a chain.
-Odd-indexed tori are rotated 90° so they interlock with their neighbors.
+Each torus passes through its neighbor.
+The generator rotates odd-indexed tori 90° so they interlock with their neighbors.
 """
 
 import logging
@@ -63,7 +63,7 @@ def _generate_single_torus(
     minor_radius: float,
     grid_resolution: int,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Generate vertices and faces for a single torus at the origin in XY plane."""
+    """Generate vertices and faces for one torus centered at the origin in the XY plane."""
     n = grid_resolution
     u_vals = np.linspace(0, 2 * np.pi, n, endpoint=False)
     v_vals = np.linspace(0, 2 * np.pi, n, endpoint=False)
@@ -106,7 +106,7 @@ def _build_linked_tori_mesh(
     for i in range(num_tori):
         verts = base_verts.copy()
 
-        # Rotate odd-indexed tori 90° around X to interlock
+        # Rotate odd-indexed tori 90° around the X axis so they interlock with their neighbors.
         if i % 2 == 1:
             verts = _rotate_vertices_x_90(verts)
 
@@ -124,7 +124,7 @@ def _build_linked_tori_mesh(
 
 @register
 class LinkedToriGenerator(GeneratorBase):
-    """Generator for linked tori — interlocking torus chain."""
+    """Generate a chain of interlocking tori."""
 
     name = "linked_tori"
     category = "parametric"
@@ -159,7 +159,7 @@ class LinkedToriGenerator(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate a linked tori mesh."""
+        """Generate a mesh of linked tori."""
         merged = self.get_default_params()
         if params:
             merged.update(params)
