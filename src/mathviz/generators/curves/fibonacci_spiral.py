@@ -29,7 +29,7 @@ def _compute_fibonacci_spiral_points(
     turns: float, height: float, scale: float, num_points: int
 ) -> np.ndarray:
     """Compute points on a 3D Fibonacci (golden) spiral."""
-    # Growth rate derived from golden ratio: one full turn scales by phi
+    # Each full turn multiplies the radius by the golden ratio phi.
     growth_rate = np.log(_GOLDEN_RATIO) / (2.0 * np.pi)
     theta = np.linspace(0.0, 2.0 * np.pi * turns, num_points)
 

@@ -100,7 +100,7 @@ class CardioidGenerator(GeneratorBase):
 
         points = _compute_cardioid_points(radius, height, curve_points)
 
-        # Cardioid is a closed curve over [0, 2*pi)
+        # The cardioid closes over [0, 2*pi).
         curve = Curve(points=points, closed=True)
         bbox = BoundingBox.from_points(points)
 
