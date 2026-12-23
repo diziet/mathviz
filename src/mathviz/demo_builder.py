@@ -1,7 +1,7 @@
-"""Demo site builder: the importable entry point behind the export-demo command.
+"""Importable entry point for the export-demo command.
 
-:func:`build_demo` runs the static demo build. It resolves the generators, runs
-the pipeline, exports the assets and writes the manifest.
+:func:`build_demo` builds the static demo site. It resolves the generators,
+runs the pipeline, exports the assets, and writes the manifest.
 """
 
 import json
@@ -45,13 +45,13 @@ def resolve_generator_names(spec: str) -> list[str]:
 
 
 def validate_generator_names(names: list[str]) -> list[str]:
-    """Validate generator names against the registry, returning unknown names."""
+    """Return the generator names that are missing from the registry."""
     known = {m.name for m in list_generators()}
     return [n for n in names if n not in known]
 
 
 def load_presets_file(path: Path | None = None) -> dict[str, Any]:
-    """Load demo_presets.json, returning empty dict if missing or invalid."""
+    """Load demo_presets.json. If the file is missing or invalid, return an empty dict."""
     presets_path = path or PRESETS_PATH
     if not presets_path.is_file():
         return {}
@@ -81,15 +81,15 @@ def resolve_demo_preset(
     presets: dict[str, Any],
     use_presets: bool = True,
 ) -> tuple[dict[str, Any] | None, int]:
-    """Resolve params and seed for a generator with 3-tier fallback.
+    """Resolve params and seed for a generator using 3 sources in order of precedence.
 
-    Precedence (when use_presets=True):
-    1. Snapshot on disk (newest for the generator)
-    2. demo_presets.json entry
+    When use_presets=True, use the first available source:
+    1. The generator's newest snapshot on disk
+    2. The generator's entry in demo_presets.json
     3. Generator defaults (params=None, seed=42)
 
-    When use_presets=False, always returns generator defaults.
-    Returns (params, seed) where params=None means use generator defaults.
+    When use_presets=False, always return the generator defaults.
+    Return (params, seed). If params=None, the generator uses its default parameters.
     """
     if not use_presets:
         return None, DEFAULT_SEED
@@ -111,7 +111,7 @@ def resolve_demo_preset(
 
 
 def _build_resolved_config(profile_name: str) -> Any:
-    """Load a sampling profile and resolve into pipeline config."""
+    """Load a sampling profile and use it to resolve the pipeline configuration."""
     profile_cfg = load_sampling_profile(profile_name)
     return resolve_config(object_config=profile_cfg)
 
@@ -123,7 +123,7 @@ def _export_generator(
     params: dict[str, Any] | None,
     seed: int,
 ) -> dict[str, Any]:
-    """Run pipeline and export mesh.glb, cloud.ply, thumbnail.png for one generator."""
+    """Run the pipeline for one generator and export mesh.glb, cloud.ply, and thumbnail.png."""
     meta: GeneratorMeta = get_generator_meta(name)
     result = run_pipeline(
         meta.name,
@@ -166,7 +166,7 @@ def _build_manifest_entry(
     params: dict[str, Any] | None,
     seed: int,
 ) -> dict[str, Any]:
-    """Build a manifest entry dict for a generator, omitting missing assets."""
+    """Build a dict for the generator's manifest entry. Omit missing assets."""
     entry: dict[str, Any] = {
         "name": meta.name,
         "category": meta.category,
@@ -191,7 +191,7 @@ def _build_manifest_entry(
 
 
 def _cleanup_partial_data(data_dir: Path) -> None:
-    """Remove a partially-created generator data directory."""
+    """Remove the generator's partially created data directory."""
     if data_dir.is_dir():
         shutil.rmtree(data_dir)
         logger.info("Cleaned up partial data directory: %s", data_dir)
@@ -232,7 +232,7 @@ def build_demo(
     profile: str,
     use_presets: bool = True,
 ) -> DemoBuildResult:
-    """Build the full demo site. Returns a DemoBuildResult with outcome details."""
+    """Build the full demo site and return a DemoBuildResult with the build outcome."""
     output_dir.mkdir(parents=True, exist_ok=True)
     names = resolve_generator_names(generator_spec)
 

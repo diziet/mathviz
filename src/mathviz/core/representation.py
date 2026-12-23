@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class RepresentationType(str, Enum):
-    """How raw geometry should be realized for engraving."""
+    """How to represent raw geometry for engraving."""
 
     SURFACE_SHELL = "surface_shell"
     TUBE = "tube"
@@ -23,8 +23,8 @@ class RepresentationType(str, Enum):
 class RepresentationConfig(BaseModel):
     """Configuration for how geometry is represented for engraving."""
 
-    # Reject unknown keys, so a misspelled TOML key such as tube_radious is an error
-    # instead of a silent default.
+    # Reject unknown keys so a misspelled TOML key such as tube_radious
+    # raises an error instead of leaving the default value in effect.
     model_config = ConfigDict(extra="forbid")
 
     type: RepresentationType
