@@ -1,9 +1,9 @@
-"""Wave interference pattern generator.
+"""Generate 3D standing wave interference patterns.
 
-Generates 3D standing wave interference patterns from multiple point sources.
-Computes the superposition of spherical waves sin(k*r - ωt) / r at each
-point in a 3D voxel grid, then extracts an isosurface at a threshold
-amplitude via marching cubes.
+The generator sums the spherical waves sin(k*r - ωt) / r from multiple
+point sources at each point in a 3D voxel grid. It then uses marching
+cubes to extract an isosurface where the amplitude equals the
+specified threshold.
 """
 
 import logging
@@ -94,7 +94,7 @@ def _place_sources(
 
     jitter = rng.uniform(-0.1 * source_spacing, 0.1 * source_spacing,
                          size=base.shape)
-    jitter[:, 2] = 0.0  # keep sources on z=0 plane
+    jitter[:, 2] = 0.0  # Keep the sources on the z=0 plane.
     return base + jitter
 
 
@@ -105,7 +105,7 @@ def _compute_wave_field(
     voxel_resolution: int,
     grid_extent: float,
 ) -> tuple[np.ndarray, SpatialBounds]:
-    """Compute superposition of spherical waves on a 3D grid."""
+    """Compute the superposition of spherical waves on a 3D grid."""
     k = 2 * np.pi / wavelength
     omega = 2 * np.pi / wavelength  # wave speed = 1
 
@@ -170,7 +170,7 @@ class WaveInterferenceGenerator(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate a wave interference isosurface mesh."""
+        """Generate a mesh of the wave interference isosurface."""
         merged = self.get_default_params()
         if params:
             merged.update(params)
@@ -204,7 +204,7 @@ class WaveInterferenceGenerator(GeneratorBase):
             sources, wavelength, time, voxel_resolution, grid_extent,
         )
 
-        # Normalize field for consistent iso_level interpretation
+        # Normalize the field so iso_level is relative to the peak absolute amplitude.
         max_abs = max(float(field.max()), float(-field.min()))
         if max_abs > 0:
             field /= max_abs
@@ -232,5 +232,5 @@ class WaveInterferenceGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return SURFACE_SHELL as default representation."""
+        """Return SURFACE_SHELL as the default representation."""
         return RepresentationConfig(type=RepresentationType.SURFACE_SHELL)
