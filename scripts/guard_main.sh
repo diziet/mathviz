@@ -29,10 +29,10 @@ guard_main_push() {
   done
 }
 
-# reference-transaction: $1 is prepared|committed|aborted; stdin has <old> <new> <ref> lines.
-# Refusing in the `prepared` phase is what aborts the transaction (a `committed` refusal is too
-# late: the ref has already moved). refs/heads/main may only move to a commit origin/main
-# contains; origin/main updated in the same transaction (git fetch origin main:main) counts.
+# For reference-transaction, $1 is prepared|committed|aborted. Each stdin line contains <old> <new> <ref>.
+# Refuse during `prepared` to abort the transaction. By `committed`, the ref has already moved.
+# refs/heads/main may move only to a commit that origin/main contains. Use the updated origin/main
+# if the same transaction updates it (git fetch origin main:main).
 guard_main_ff() {
   local state="$1" old new ref main_old="" main_new="" remote_new=""
   [ "$state" = "prepared" ] || return 0
@@ -47,7 +47,7 @@ guard_main_ff() {
   [ "$main_old" = "$main_new" ] && return 0
   if [ -z "$remote_new" ]; then
     remote_new="$(git rev-parse --quiet --verify refs/remotes/origin/main 2>/dev/null || true)"
-    [ -n "$remote_new" ] || return 0                  # no origin/main yet: fail open
+    [ -n "$remote_new" ] || return 0                  # Fail open if origin/main does not exist yet.
   fi
   if [ "$main_new" != "$remote_new" ] \
      && ! git merge-base --is-ancestor "$main_new" "$remote_new" 2>/dev/null; then
@@ -92,10 +92,10 @@ precommit_doc_facts() {
   done <<< "$(printf '%s\n' "$output" | sed -n 's/^doc_facts: rewrote //p')"
 }
 
-# Apply ruff's safe fixes to staged .py files that have no unstaged edits and re-stage them,
-# then lint the staged set (blocking). A file with unstaged edits is linted but not fixed, so the
-# hook never stages edits the author did not stage. The repo does not run `ruff format`, so this
-# step does not format. Skips with one line when the worktree has no venv.
+# Apply ruff's safe fixes to staged .py files with no unstaged edits and stage them again.
+# Lint all staged .py files and block the commit if lint fails. Skip fixes for files with unstaged
+# edits so the hook cannot stage those edits. The repo does not run `ruff format`, so the hook
+# skips formatting. If the worktree has no venv, print one line and skip the check.
 precommit_ruff() {
   local root ruff staged file
   root="$(git rev-parse --show-toplevel)"
@@ -109,7 +109,7 @@ precommit_ruff() {
   while IFS= read -r file; do
     [ -f "$root/$file" ] || continue
     if git diff --quiet -- "$file"; then
-      # Exit 1 means findings remain; the check below reports them.
+      # Exit code 1 means some findings remain. The check below reports them.
       (cd "$root" && "$ruff" check --fix --quiet "$file" >/dev/null 2>&1) || true
       git add -- "$file"
     else
