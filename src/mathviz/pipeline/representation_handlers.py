@@ -1,9 +1,9 @@
 """Representation handlers for VOLUME_FILL, SLICE_STACK, and WIREFRAME.
 
-Each handler implements one fabrication strategy:
-- VOLUME_FILL: interior point cloud from watertight mesh
-- SLICE_STACK: parallel plane slicing with contour extraction
-- WIREFRAME: edge extraction with tube thickening
+Each handler implements one fabrication strategy.
+- VOLUME_FILL generates a point cloud inside a watertight mesh.
+- SLICE_STACK slices the mesh with parallel planes and extracts contours.
+- WIREFRAME extracts mesh edges and thickens them into tubes.
 """
 
 import logging
@@ -31,7 +31,7 @@ _WIREFRAME_DEFAULT_SIDES = 6
 
 
 def _require_mesh(obj: MathObject, handler_name: str) -> None:
-    """Validate that a MathObject has a mesh, raising ValueError if not."""
+    """Raise ValueError if the MathObject has no mesh."""
     if obj.mesh is None:
         raise ValueError(
             f"{handler_name} requires a mesh input, but MathObject has no mesh"
@@ -62,7 +62,7 @@ def apply_volume_fill(
 
 
 def _fill_volume(tm: trimesh.Trimesh, density: float) -> np.ndarray:
-    """Generate interior points for a watertight mesh via jittered grid."""
+    """Use a jittered grid to generate points inside a watertight mesh."""
     mesh_volume = abs(float(tm.volume))
     target_count = max(1, int(round(density * mesh_volume)))
 
@@ -145,7 +145,7 @@ def _slice_mesh(mesh: Mesh, slice_count: int, axis: str) -> np.ndarray:
 def apply_wireframe(
     obj: MathObject, config: RepresentationConfig
 ) -> MathObject:
-    """Extract mesh edges and thicken into thin tubes."""
+    """Extract mesh edges and thicken them into thin tubes."""
     _require_mesh(obj, "WIREFRAME")
 
     thickness = config.wireframe_thickness or _WIREFRAME_DEFAULT_THICKNESS
@@ -165,7 +165,7 @@ def apply_wireframe(
 
 
 def extract_unique_edges(mesh: Mesh) -> np.ndarray:
-    """Extract unique edges from mesh faces as (E, 2) array."""
+    """Return the unique edges of the mesh faces as an (E, 2) array."""
     faces = mesh.faces
     edges = np.concatenate([
         faces[:, [0, 1]],
@@ -177,7 +177,7 @@ def extract_unique_edges(mesh: Mesh) -> np.ndarray:
 
 
 def _edges_to_curves(vertices: np.ndarray, edges: np.ndarray) -> list[Curve]:
-    """Convert edge pairs into short 2-point Curves."""
+    """Convert each pair of vertex indices into a 2-point Curve."""
     return [
         Curve(points=vertices[edge].astype(np.float64), closed=False)
         for edge in edges
