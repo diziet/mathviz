@@ -1,4 +1,4 @@
-"""CLI config resolution: merge mathviz.toml, --config, --profile and CLI flags."""
+"""Merge CLI configuration from mathviz.toml, --config, --profile and CLI flags."""
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -32,9 +32,9 @@ class ConfigFlags:
 
 
 def resolve_cli_config(flags: ConfigFlags, json_output: bool) -> ResolvedConfig:
-    """Resolve all config layers for a CLI command, exiting with code 2 on a config error.
+    """Resolve all config layers for a CLI command. Exit with code 2 if a config error occurs.
 
-    The returned seed is DEFAULT_SEED when no layer sets one.
+    Return DEFAULT_SEED as the seed if no layer sets one.
     """
     project_cfg = load_project_config()
     object_cfg = (
@@ -64,7 +64,7 @@ def resolve_cli_config(flags: ConfigFlags, json_output: bool) -> ResolvedConfig:
 def _load_safe(
     loader: Callable[..., dict[str, Any]], json_output: bool, *args: Any
 ) -> dict[str, Any]:
-    """Load a config/profile, calling error_exit on FileNotFoundError."""
+    """Load a config or profile. Call error_exit if the loader raises FileNotFoundError."""
     try:
         return loader(*args)
     except FileNotFoundError as exc:
@@ -73,7 +73,7 @@ def _load_safe(
 
 
 def _build_cli_overrides(flags: ConfigFlags) -> dict[str, Any]:
-    """Build CLI override dict from explicitly provided flag values."""
+    """Build a dict of CLI overrides from explicitly supplied flag values."""
     overrides: dict[str, Any] = {}
     if flags.params:
         overrides["params"] = flags.params

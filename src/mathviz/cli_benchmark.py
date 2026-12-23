@@ -1,4 +1,4 @@
-"""CLI benchmark command: run generators through the pipeline and report timings."""
+"""The CLI benchmark command runs generators through the pipeline and reports timings."""
 
 import logging
 import os
@@ -51,7 +51,7 @@ class BenchmarkSuite:
 
 
 def _run_single_generator(generator_name: str, num_runs: int) -> BenchmarkResult:
-    """Run a single generator through the pipeline N times, return averaged timings."""
+    """Run one generator through the pipeline N times and return the average timings."""
     accumulated: dict[str, list[float]] = {}
     total_times: list[float] = []
 
@@ -96,7 +96,7 @@ def _run_single_generator(generator_name: str, num_runs: int) -> BenchmarkResult
 
 
 def _filter_generators(requested: list[str] | None) -> list[str]:
-    """Return generator names to benchmark, validating requested names."""
+    """Validate the requested generator names and return the names to benchmark."""
     all_generators = list_generators()
     known_names = {g.name for g in all_generators}
     for g in all_generators:
@@ -118,7 +118,7 @@ def _filter_generators(requested: list[str] | None) -> list[str]:
 
 
 def _collect_system_info(worker_count: int, runs: int) -> BenchmarkSuite:
-    """Create a BenchmarkSuite with system info populated."""
+    """Create a BenchmarkSuite with system information."""
     return BenchmarkSuite(
         cpu=platform.processor() or platform.machine(),
         python_version=platform.python_version(),
@@ -129,7 +129,7 @@ def _collect_system_info(worker_count: int, runs: int) -> BenchmarkSuite:
 
 
 def _format_time_rich(seconds: float) -> str:
-    """Format a time value with color coding for rich output."""
+    """Format a time in seconds with color coding for Rich output."""
     color = _RICH_COLORS[classify_timing(seconds)]
     formatted = f"{seconds:.3f}s"
     return f"[{color}]{formatted}[/{color}]"
