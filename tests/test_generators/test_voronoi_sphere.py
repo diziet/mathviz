@@ -111,7 +111,7 @@ def test_num_cells_64_more_ridge_curves() -> None:
 
 
 def test_seed_determinism() -> None:
-    """Same seed produces identical output."""
+    """The same seed produces identical output."""
     gen = VoronoiSphereGenerator()
     obj1 = gen.generate(seed=42)
     obj2 = gen.generate(seed=42)
@@ -142,7 +142,7 @@ def test_different_seeds_differ() -> None:
 
 
 def test_cell_style_ridges_only() -> None:
-    """ridges_only style produces curves for representation layer."""
+    """The ridges_only style produces curves for the representation layer."""
     gen = VoronoiSphereGenerator()
     obj = gen.generate(
         params={"num_cells": 12, "cell_style": "ridges_only"}, seed=42,
@@ -154,7 +154,7 @@ def test_cell_style_ridges_only() -> None:
 
 
 def test_cell_style_cells_only() -> None:
-    """cells_only style produces cell face mesh only."""
+    """The cells_only style produces only a mesh of cell faces."""
     gen = VoronoiSphereGenerator()
     obj = gen.generate(
         params={"num_cells": 12, "cell_style": "cells_only"}, seed=42,
@@ -166,7 +166,7 @@ def test_cell_style_cells_only() -> None:
 
 
 def test_cell_style_both() -> None:
-    """both style produces mesh and curves together."""
+    """The both style produces a mesh and curves."""
     gen = VoronoiSphereGenerator()
     obj = gen.generate(
         params={"num_cells": 12, "cell_style": "both"}, seed=42,
@@ -198,7 +198,7 @@ def test_cell_style_changes_geometry() -> None:
 
 
 def test_edge_height_zero_flat_sphere() -> None:
-    """edge_height=0 produces ridges at sphere surface level."""
+    """With edge_height=0, the ridges lie on the sphere's surface."""
     gen = VoronoiSphereGenerator()
     obj = gen.generate(
         params={"num_cells": 12, "edge_height": 0.0, "cell_style": "ridges_only"},
@@ -207,7 +207,7 @@ def test_edge_height_zero_flat_sphere() -> None:
     obj.validate_or_raise()
     assert obj.curves is not None
 
-    # All curve points should be at exactly the sphere radius (1.0 default)
+    # Each curve point should lie exactly one sphere radius (1.0 by default) from the centre.
     all_pts = np.concatenate([c.points for c in obj.curves])
     distances = np.linalg.norm(all_pts, axis=1)
     np.testing.assert_allclose(distances, 1.0, atol=1e-10)
@@ -219,7 +219,7 @@ def test_edge_height_zero_flat_sphere() -> None:
 
 
 def test_arc_resolution_changes_point_count() -> None:
-    """Custom arc_resolution changes the number of points per curve."""
+    """Changing arc_resolution changes the number of points per curve."""
     gen = VoronoiSphereGenerator()
     obj_low = gen.generate(params={"num_cells": 12}, seed=42, arc_resolution=4)
     obj_high = gen.generate(params={"num_cells": 12}, seed=42, arc_resolution=32)
@@ -243,7 +243,7 @@ def test_registration() -> None:
 
 
 def test_default_representation() -> None:
-    """Default representation is TUBE."""
+    """The default representation is TUBE."""
     gen = VoronoiSphereGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.TUBE
@@ -255,28 +255,28 @@ def test_default_representation() -> None:
 
 
 def test_min_cells_validation() -> None:
-    """Rejects num_cells=2 with ValueError."""
+    """generate raises ValueError when num_cells=2."""
     gen = VoronoiSphereGenerator()
     with pytest.raises(ValueError, match="num_cells must be"):
         gen.generate(params={"num_cells": 2})
 
 
 def test_invalid_cell_style() -> None:
-    """Rejects invalid cell_style value."""
+    """generate raises ValueError for an invalid cell_style."""
     gen = VoronoiSphereGenerator()
     with pytest.raises(ValueError, match="cell_style must be"):
         gen.generate(params={"cell_style": "invalid"})
 
 
 def test_negative_radius() -> None:
-    """Rejects negative radius."""
+    """generate raises ValueError for a negative radius."""
     gen = VoronoiSphereGenerator()
     with pytest.raises(ValueError, match="radius must be positive"):
         gen.generate(params={"radius": -1.0})
 
 
 def test_edge_width_zero_with_ridges_rejected() -> None:
-    """edge_width=0 with ridge styles is rejected."""
+    """generate rejects edge_width=0 when the style draws ridges."""
     gen = VoronoiSphereGenerator()
     with pytest.raises(ValueError, match="edge_width must be > 0"):
         gen.generate(params={"edge_width": 0.0, "cell_style": "ridges_only"})

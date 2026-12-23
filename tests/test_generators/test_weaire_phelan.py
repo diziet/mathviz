@@ -13,7 +13,7 @@ from mathviz.generators.geometry.weaire_phelan import (
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry for each test."""
+    """Reset the registry for each test."""
     clear_registry(suppress_discovery=True)
     register(WeairePhelanGenerator)
     yield
@@ -59,7 +59,7 @@ def test_expected_cell_count_scales_cubically() -> None:
 
 
 def test_edge_mode_produces_curves() -> None:
-    """edge_only=True produces curves, not mesh."""
+    """With edge_only=True, the generator produces curves and no mesh."""
     gen = WeairePhelanGenerator()
     obj = gen.generate(params={"cells_per_axis": 1, "edge_only": True})
     obj.validate_or_raise()
@@ -74,7 +74,7 @@ def test_edge_mode_produces_curves() -> None:
 
 
 def test_face_mode_produces_mesh() -> None:
-    """edge_only=False produces mesh, not curves."""
+    """With edge_only=False, the generator produces a mesh and no curves."""
     gen = WeairePhelanGenerator()
     obj = gen.generate(params={"cells_per_axis": 1, "edge_only": False})
     obj.validate_or_raise()
@@ -105,7 +105,7 @@ def test_more_cells_produces_more_geometry() -> None:
 
 
 def test_generator_name_and_category() -> None:
-    """Output has generator_name "weaire_phelan" and category "geometry"."""
+    """The output has generator_name "weaire_phelan" and category "geometry"."""
     gen = WeairePhelanGenerator()
     obj = gen.generate(params={"cells_per_axis": 1})
     assert obj.generator_name == "weaire_phelan"
@@ -113,7 +113,7 @@ def test_generator_name_and_category() -> None:
 
 
 def test_bounding_box_present() -> None:
-    """Output has a bounding box."""
+    """The output has a bounding box."""
     gen = WeairePhelanGenerator()
     obj = gen.generate(params={"cells_per_axis": 1})
     assert obj.bounding_box is not None
@@ -122,7 +122,7 @@ def test_bounding_box_present() -> None:
 
 
 def test_deterministic_output() -> None:
-    """Same parameters produce identical output."""
+    """The same parameters produce identical output."""
     gen = WeairePhelanGenerator()
     obj1 = gen.generate(params={"cells_per_axis": 1, "edge_only": True})
     obj2 = gen.generate(params={"cells_per_axis": 1, "edge_only": True})
@@ -135,7 +135,7 @@ def test_deterministic_output() -> None:
 
 
 def test_different_seeds_produce_identical_output() -> None:
-    """Structure is purely deterministic — seed has no effect."""
+    """The structure is deterministic. Changing the seed has no effect."""
     gen = WeairePhelanGenerator()
     obj1 = gen.generate(params={"cells_per_axis": 1, "edge_only": True}, seed=1)
     obj2 = gen.generate(params={"cells_per_axis": 1, "edge_only": True}, seed=99)
@@ -159,7 +159,7 @@ def test_registration() -> None:
 
 
 def test_default_representation_is_tube() -> None:
-    """Default representation is TUBE for wireframe edges."""
+    """The default representation for wireframe edges is TUBE."""
     gen = WeairePhelanGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.TUBE
@@ -178,14 +178,14 @@ def test_cells_per_axis_zero_rejected() -> None:
 
 
 def test_cells_per_axis_negative_rejected() -> None:
-    """Negative cells_per_axis raises ValueError."""
+    """generate raises ValueError when cells_per_axis is negative."""
     gen = WeairePhelanGenerator()
     with pytest.raises(ValueError, match="cells_per_axis must be >= 1"):
         gen.generate(params={"cells_per_axis": -1})
 
 
 def test_cells_per_axis_too_large_rejected() -> None:
-    """cells_per_axis above upper bound raises ValueError."""
+    """generate raises ValueError when cells_per_axis exceeds the upper bound."""
     gen = WeairePhelanGenerator()
     with pytest.raises(ValueError, match="cells_per_axis must be <= 20"):
         gen.generate(params={"cells_per_axis": 21})
@@ -197,7 +197,7 @@ def test_cells_per_axis_too_large_rejected() -> None:
 
 
 def test_default_params() -> None:
-    """Default params are cells_per_axis=2, edge_only=True."""
+    """The default parameters are cells_per_axis=2 and edge_only=True."""
     gen = WeairePhelanGenerator()
     defaults = gen.get_default_params()
     assert defaults["cells_per_axis"] == 2
