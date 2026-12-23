@@ -1,9 +1,9 @@
 """Sacks spiral generator.
 
-Integers are placed on an Archimedean spiral where each integer n is at
-angle sqrt(n) * 2π and radius sqrt(n). Prime numbers are marked with
-elevated z-values and higher intensity weights.
-Default representation: WEIGHTED_CLOUD.
+The generator places each integer n on an Archimedean spiral at
+angle sqrt(n) * 2π and radius sqrt(n). Points for prime numbers have
+higher z-coordinates and higher intensity weights than points for nonprimes.
+The default representation is WEIGHTED_CLOUD.
 """
 
 import logging
