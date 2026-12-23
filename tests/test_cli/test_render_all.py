@@ -20,7 +20,7 @@ runner = CliRunner()
 def _make_success_result(
     generator_name: str, view: str, output_dir: str,
 ) -> RenderResult:
-    """Create a successful RenderResult that writes a fake PNG file."""
+    """Write a fake PNG file and return a successful RenderResult."""
     gen_dir = Path(output_dir) / generator_name
     gen_dir.mkdir(parents=True, exist_ok=True)
     output_path = gen_dir / f"{generator_name}_{view}.png"
@@ -68,7 +68,7 @@ def _invoke_render_all(
     output_subdir: str = "renders",
     workers: int = 1,
 ) -> tuple[object, Path]:
-    """Invoke render-all command with common defaults, return (result, output_dir)."""
+    """Run render-all with common defaults and return (result, output_dir)."""
     output_dir = tmp_path / output_subdir
     args = ["render-all", "--output-dir", str(output_dir), "--workers", str(workers)]
     if generators:
@@ -80,7 +80,7 @@ def _invoke_render_all(
 
 
 class TestRenderAllCreatesFiles:
-    """Test that render-all creates expected output files."""
+    """Test that render-all creates the expected output files."""
 
     @patch("mathviz.cli_render_batch._render_single_job", _mock_render_single_job)
     def test_creates_files_for_specified_generators(self, tmp_path: Path) -> None:
@@ -96,7 +96,7 @@ class TestRenderAllCreatesFiles:
     def test_output_directory_has_one_subdir_per_generator(
         self, tmp_path: Path,
     ) -> None:
-        """Output directory structure has one subdirectory per generator."""
+        """The output directory contains one subdirectory per generator."""
         result, output_dir = _invoke_render_all(
             tmp_path, generators="lorenz,torus", views="top",
         )
@@ -131,7 +131,7 @@ class TestRenderAllCreatesFiles:
 
 
 class TestRenderAllErrorHandling:
-    """Test error handling in render-all command."""
+    """Test error handling in the render-all command."""
 
     @patch(
         "mathviz.cli_render_batch._render_single_job",
@@ -144,7 +144,7 @@ class TestRenderAllErrorHandling:
     def test_failed_generators_in_summary_not_raised(
         self, _mock_filter: object, tmp_path: Path,
     ) -> None:
-        """Failed generators are reported in the summary, not raised."""
+        """render-all lists failed generators in the summary without raising an exception."""
         result, output_dir = _invoke_render_all(
             tmp_path, generators="lorenz,broken_gen",
         )
@@ -163,7 +163,7 @@ class TestViewAliasIntegration:
     def test_side_alias_resolves_to_right_in_filename(
         self, tmp_path: Path,
     ) -> None:
-        """--views side creates file with resolved name 'right', not alias 'side'."""
+        """With --views side, render-all resolves the alias 'side' to 'right' in the filename."""
         result, output_dir = _invoke_render_all(tmp_path, views="side")
         assert result.exit_code == 0
         # The mock creates files using the view name it receives.
@@ -221,7 +221,7 @@ class TestValidateViews:
 
 
 class TestBuildJobs:
-    """Test job building from generators x views."""
+    """Test job creation for each combination of generator and view."""
 
     def test_cartesian_product(self) -> None:
         """Jobs are the cartesian product of generators and views."""
