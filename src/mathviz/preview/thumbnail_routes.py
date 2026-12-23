@@ -81,7 +81,7 @@ def get_generator_thumbnail(
 def get_all_thumbnails(
     view_mode: str = Query(default="vertex"),
 ) -> dict[str, str]:
-    """Return a map of generator_name -> thumbnail_url for all generators."""
+    """Return a mapping from generator_name to thumbnail_url for all generators."""
     _validate_view_mode(view_mode)
     return get_all_thumbnail_urls(view_mode)
 
