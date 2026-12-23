@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Auto-generate docs/generators.md from the generator registry.
+"""Generate docs/generators.md from the generator registry.
 
-Introspects every registered generator for defaults, parameter ranges,
-resolution params, and representation type.  Merges manual descriptions
+Read each registered generator's defaults, parameter ranges, resolution
+parameters and representation type. Add the manually written descriptions
 and example configurations from docs/generator_notes.yaml.
 
 Usage:
@@ -34,7 +34,7 @@ NOTES_PATH = DOCS_DIR / "generator_notes.yaml"
 OUTPUT_PATH = DOCS_DIR / "generators.md"
 IMAGES_DIR = Path("images/generators")
 
-# Display names for categories (used as h2 headings).
+# Use category display names as h2 headings.
 CATEGORY_HEADINGS: dict[str, str] = {
     "attractors": "Attractors",
     "curves": "Curves",
@@ -80,7 +80,7 @@ CATEGORY_BLURBS: dict[str, str] = {
 
 
 def _load_notes() -> dict[str, Any]:
-    """Load manual notes YAML, returning empty dict on missing file."""
+    """Load the manual notes from YAML. Return an empty dict if the file is missing."""
     if not NOTES_PATH.is_file():
         logger.warning("Notes file not found at %s", NOTES_PATH)
         return {}
@@ -103,7 +103,7 @@ def _python_type_name(value: Any) -> str:
 
 
 def _format_default(value: Any) -> str:
-    """Format a default value for display in a markdown table."""
+    """Format a default value for display in a Markdown table."""
     if isinstance(value, float):
         formatted = f"{value:.6g}"
         return formatted
@@ -131,7 +131,7 @@ def _format_range(ranges: dict[str, dict[str, float]], param: str) -> str:
 
 
 def _build_toc(categories: list[str], gen_by_cat: dict[str, list[str]]) -> str:
-    """Build a table of contents grouped by category with links."""
+    """Build a table of contents with links grouped by category."""
     lines: list[str] = ["## Table of Contents", ""]
     for cat in categories:
         heading = CATEGORY_HEADINGS.get(cat, cat.replace("_", " ").title())
@@ -147,7 +147,7 @@ def _build_generator_section(
     meta: GeneratorMeta,
     notes: dict[str, Any],
 ) -> str:
-    """Build the markdown section for a single generator."""
+    """Build the Markdown section for one generator."""
     inst = meta.generator_class.create(meta.name)
     params = inst.get_default_params()
     ranges = inst.get_param_ranges()
@@ -272,10 +272,10 @@ def _get_param_description(meta: GeneratorMeta, param_name: str) -> str:
         entry = schema[param_name]
         if isinstance(entry, dict) and "description" in entry:
             return entry["description"]
-    # Check known parameter descriptions (handles case-sensitive names)
+    # Match known parameter names exactly, including case.
     if param_name in _PARAM_DESCRIPTIONS:
         return _PARAM_DESCRIPTIONS[param_name]
-    # Fallback: capitalize and humanize the parameter name
+    # If no description exists, replace underscores with spaces and capitalize the name.
     return param_name.replace("_", " ").capitalize()
 
 
@@ -300,7 +300,7 @@ def generate_docs() -> str:
     total = len(all_generators)
     cat_count = len(sorted_cats)
 
-    # Build name-only map for TOC
+    # Map each category to its generator names for the TOC.
     name_by_cat = {
         cat: [m.name for m in gen_by_cat[cat]] for cat in sorted_cats
     }
