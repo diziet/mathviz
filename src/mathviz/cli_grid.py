@@ -1,4 +1,4 @@
-"""CLI grid commands: manage the installation grid manifest."""
+"""CLI grid commands manage the installation grid manifest."""
 
 import json
 import logging
@@ -35,7 +35,7 @@ def _exit_error(message: str, json_output: bool) -> None:
 
 
 def _load_manifest(path: Path, json_output: bool = False) -> GridManifest:
-    """Load a grid manifest or exit with an error if not found."""
+    """Load the grid manifest. Exit with an error if the file is missing."""
     try:
         return GridManifest.load(path)
     except FileNotFoundError:
@@ -173,7 +173,7 @@ def show_neighbors(
     path: Path = typer.Option(Path("grid.toml"), "--path", help="Manifest file path"),
     json_output: bool = typer.Option(False, "--json", help="Output as JSON"),
 ) -> None:
-    """Show the 8 surrounding blocks for a position."""
+    """Show the 8 blocks surrounding a grid position."""
     manifest = _load_manifest(path, json_output)
     try:
         nbrs = manifest.neighbors(row, col)
@@ -217,7 +217,7 @@ def export_all(
     fmt: Optional[str] = typer.Option(None, "--format", help="Export format"),
     json_output: bool = typer.Option(False, "--json", help="Output as JSON"),
 ) -> None:
-    """Batch export all assigned blocks sequentially."""
+    """Export all assigned blocks one at a time."""
     from mathviz.core.config import load_project_config
 
     manifest = _load_manifest(path, json_output)

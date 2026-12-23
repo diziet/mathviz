@@ -1,4 +1,4 @@
-"""CLI output helpers: JSON serialization and rich terminal formatting."""
+"""CLI helpers serialize output as JSON and format terminal output with Rich."""
 
 import json
 from pathlib import Path
@@ -49,7 +49,7 @@ def result_to_dict(result: PipelineResult, generator_name: str) -> dict[str, Any
 
 
 def print_result_rich(result: PipelineResult, generator_name: str) -> None:
-    """Print pipeline result using rich formatting."""
+    """Print the pipeline result with Rich formatting."""
     obj = result.math_object
     console.print(f"[bold green]Generator:[/bold green] {generator_name}")
     console.print(f"[bold]Seed:[/bold] {obj.seed}")
@@ -66,7 +66,7 @@ def print_result_rich(result: PipelineResult, generator_name: str) -> None:
 
 
 def print_timings_rich(timings: dict[str, float]) -> None:
-    """Print timing table with rich."""
+    """Print a table of timings with Rich."""
     if not timings:
         return
     table = Table(title="Timings")
@@ -80,7 +80,7 @@ def print_timings_rich(timings: dict[str, float]) -> None:
 
 
 def print_validation_rich(result: PipelineResult) -> None:
-    """Print validation results with rich."""
+    """Print validation results with Rich."""
     if not result.validation.checks:
         return
     for check in result.validation.checks:
@@ -97,13 +97,13 @@ def write_report(path: Path, data: dict[str, Any], *, silent: bool = False) -> N
 
 
 def error_exit(message: str, json_output: bool) -> None:
-    """Print error and exit with code 2."""
+    """Print an error message and exit with code 2."""
     from mathviz.cli import EXIT_ERROR
 
     if json_output:
         typer.echo(json.dumps({"error": message}))
     else:
-        # Rich prints a Text without parsing markup or emoji codes, so "tube[radius]" and
-        # ":fire:" in message print as written.
+        # Rich prints Text objects without parsing markup or emoji codes. This preserves
+        # "tube[radius]" and ":fire:" exactly as they appear in message.
         console.print(Text(f"Error: {message}", style="red"))
     raise typer.Exit(code=EXIT_ERROR)
