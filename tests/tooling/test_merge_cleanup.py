@@ -18,7 +18,7 @@ def test_cleanup_preserves_work_added_during_gate(
     capsys: pytest.CaptureFixture[str],
     change: str,
 ) -> None:
-    """A completed merge does not authorize discarding later local work."""
+    """Cleanup must preserve later local work even after the merge succeeds."""
     worktree = tmp_path / "working"
     pr.repo.git("worktree", "add", "-q", str(worktree), "feat/x")
     name = "feature.py" if change == "tracked" else "new-work.txt"
@@ -39,7 +39,7 @@ def test_cleanup_preserves_work_added_during_gate(
 def test_cleanup_refuses_a_locked_worktree(
     pr: test_merge.MergeFixture, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Cleanup is advisory and honors git's worktree protection."""
+    """Cleanup respects git's worktree lock. A cleanup failure does not fail the merge."""
     worktree = tmp_path / "locked"
     pr.repo.git("worktree", "add", "-q", str(worktree), "feat/x")
     pr.repo.git("worktree", "lock", str(worktree))

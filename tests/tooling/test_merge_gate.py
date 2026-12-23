@@ -1,4 +1,4 @@
-"""scripts/merge_gate.preview_merge: the refusal message on a failed git merge."""
+"""Test the refusal message from scripts/merge_gate.preview_merge when git merge fails."""
 
 from __future__ import annotations
 
