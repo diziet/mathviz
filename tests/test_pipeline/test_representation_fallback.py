@@ -19,7 +19,7 @@ from mathviz.pipeline.runner import run
 
 
 def _simple_curve() -> Curve:
-    """Create a simple 3D curve."""
+    """Create a 3D curve along the unit circle in the xy-plane."""
     t = np.linspace(0, 2 * np.pi, 50)
     points = np.column_stack([np.cos(t), np.sin(t), np.zeros_like(t)])
     return Curve(points=points.astype(np.float64))
@@ -35,7 +35,7 @@ def _simple_mesh() -> Mesh:
 
 
 def _simple_cloud() -> PointCloud:
-    """Create a minimal point cloud."""
+    """Create a point cloud with five points."""
     points = np.array([
         [0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 1],
     ], dtype=np.float64)
@@ -50,22 +50,22 @@ class TestNamedGeneratorDefaults:
     for sacks_spiral, and SURFACE_SHELL for torus."""
 
     def test_kepler_orbit_gets_tube(self) -> None:
-        """kepler_orbit (curve) gets TUBE representation by default."""
+        """The default representation for the kepler_orbit curve is TUBE."""
         config = get_default("kepler_orbit")
         assert config.type == RepresentationType.TUBE
 
     def test_cardioid_gets_tube(self) -> None:
-        """cardioid (curve) gets TUBE representation by default."""
+        """The default representation for the cardioid curve is TUBE."""
         config = get_default("cardioid")
         assert config.type == RepresentationType.TUBE
 
     def test_sacks_spiral_gets_sparse_shell(self) -> None:
-        """sacks_spiral (point cloud) gets SPARSE_SHELL by default."""
+        """The default representation for the sacks_spiral point cloud is SPARSE_SHELL."""
         config = get_default("sacks_spiral")
         assert config.type == RepresentationType.SPARSE_SHELL
 
     def test_torus_gets_surface_shell(self) -> None:
-        """torus (mesh) still gets SURFACE_SHELL representation."""
+        """The default representation for the torus mesh remains SURFACE_SHELL."""
         config = get_default("torus")
         assert config.type == RepresentationType.SURFACE_SHELL
 
@@ -118,7 +118,7 @@ class TestGetFallback:
         """Fallback tube_radius for a curve with a diagonal near 2.83 is in (0.01, 0.1)."""
         obj = MathObject(curves=[_simple_curve()], generator_name="test")
         config = _get_fallback(obj)
-        # Curve spans [-1, 1] in x and y → diagonal ≈ 2.83
+        # The curve spans [-1, 1] in x and y, so its bounding box has a diagonal of about 2.83.
         assert 0.01 < config.tube_radius < 0.1
 
 
@@ -126,7 +126,7 @@ class TestGetFallback:
 
 
 class TestGetDefaultWithObj:
-    """get_default falls back to geometry inspection when no entry exists."""
+    """get_default inspects the object's geometry when the generator has no default entry."""
 
     def test_unknown_curve_generator_gets_tube(self) -> None:
         """Unknown generator with curves gets TUBE via fallback."""
@@ -153,14 +153,14 @@ class TestGetDefaultWithObj:
         assert config.type == RepresentationType.SURFACE_SHELL
 
 
-# --- Apply with point-cloud SPARSE_SHELL ---
+# --- Apply SPARSE_SHELL to a point cloud ---
 
 
 class TestApplySparseShellPointCloud:
-    """SPARSE_SHELL works with point-cloud-only inputs (passthrough)."""
+    """SPARSE_SHELL passes the point cloud through when the input contains only a point cloud."""
 
     def test_sparse_shell_passes_through_cloud(self) -> None:
-        """SPARSE_SHELL on a point-cloud-only input keeps a point cloud.
+        """If the input contains only a point cloud, the SPARSE_SHELL result includes a point cloud.
 
         The result's representation is sparse_shell.
         """
@@ -177,10 +177,10 @@ class TestApplySparseShellPointCloud:
 
 
 class TestAllRegisteredGenerators:
-    """Every registered generator can get a representation without error."""
+    """Representation lookup succeeds for every registered generator."""
 
     def test_all_generators_have_representation(self) -> None:
-        """All generators in the registry can resolve a representation config."""
+        """Representation lookup returns a config for every registered generator."""
         generators = list_generators()
         assert len(generators) > 0, "No generators found in registry"
 

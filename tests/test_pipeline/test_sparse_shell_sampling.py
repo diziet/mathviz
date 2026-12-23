@@ -46,7 +46,7 @@ def restore_global_rng() -> Iterator[None]:
 
 
 def test_same_seed_gives_identical_points_and_normals() -> None:
-    """Two samplings of one mesh with the same seed return equal points and normals."""
+    """Sampling the same mesh twice with the same seed returns identical points and normals."""
     first = _sample_box(seed=7)
     second = _sample_box(seed=7)
     np.testing.assert_array_equal(first.points, second.points)
@@ -94,7 +94,7 @@ def test_sample_count_has_minimum_of_ten() -> None:
 
 
 def test_normals_are_outward_face_normals_of_sampled_points() -> None:
-    """Each point on the cube gets the unit normal of the cube face it lies on."""
+    """Each sampled point has the outward unit normal of the cube face it lies on."""
     cloud = _sample_box(seed=7)
     axis = np.argmax(np.abs(cloud.points), axis=1)
     rows = np.arange(len(cloud.points))
