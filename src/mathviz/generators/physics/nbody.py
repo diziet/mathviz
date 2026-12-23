@@ -91,7 +91,7 @@ def _integrate_nbody(
     time_span: float,
     integration_steps: int,
 ) -> np.ndarray:
-    """Integrate the N-body system and return trajectory array."""
+    """Integrate the N-body system and return the trajectory array."""
     num_bodies = len(masses)
     initial_state = np.concatenate([positions.ravel(), velocities.ravel()])
     t_eval = np.linspace(0.0, time_span, integration_steps)
@@ -118,7 +118,7 @@ def _integrate_nbody(
 
 @register
 class NBodyGenerator(GeneratorBase):
-    """N-body gravitational simulation generator."""
+    """Simulate the gravitational interactions of N bodies."""
 
     name = "nbody"
     category = "physics"

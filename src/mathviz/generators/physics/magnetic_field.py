@@ -60,7 +60,7 @@ def _validate_params(
 
 
 def _dipole_field(x: float, y: float, z: float) -> tuple[float, float, float]:
-    """Compute magnetic dipole field at a position."""
+    """Compute the magnetic dipole field at a position."""
     r_sq = x * x + y * y + z * z
     if r_sq < 1e-20:
         return (0.0, 0.0, 0.0)
@@ -69,7 +69,7 @@ def _dipole_field(x: float, y: float, z: float) -> tuple[float, float, float]:
     inv_r3 = inv_r * inv_r * inv_r
     # Dipole moment along z-axis: m = (0, 0, 1)
     # B = (3(m·r_hat)r_hat - m) / r^3
-    m_dot_rhat = z * inv_r  # only z-component of m is nonzero
+    m_dot_rhat = z * inv_r  # only the z-component of m is nonzero
     coeff = 3.0 * m_dot_rhat * inv_r * inv_r3
     return (coeff * x, coeff * y, coeff * z - inv_r3)
 
@@ -77,7 +77,7 @@ def _dipole_field(x: float, y: float, z: float) -> tuple[float, float, float]:
 def _quadrupole_field(
     x: float, y: float, z: float,
 ) -> tuple[float, float, float]:
-    """Compute magnetic quadrupole field as two offset dipoles."""
+    """Compute the magnetic quadrupole field from two offset dipoles."""
     # Two dipoles with opposite moments, offset along z by ±0.5
     ux, uy, uz = _dipole_field(x, y, z - 0.5)
     lx, ly, lz = _dipole_field(x, y, z + 0.5)
@@ -87,7 +87,7 @@ def _quadrupole_field(
 def _field_direction(
     x: float, y: float, z: float, field_type: str,
 ) -> tuple[float, float, float]:
-    """Return normalized field direction at a position."""
+    """Return the normalized field direction at a position."""
     if field_type == "dipole":
         fx, fy, fz = _dipole_field(x, y, z)
     else:
@@ -128,7 +128,7 @@ def _integrate_half_line(
     num_steps: int,
     step: float,
 ) -> np.ndarray:
-    """Integrate field line in one direction from a starting point."""
+    """Integrate a field line in one direction from a starting point."""
     points = np.empty((num_steps, 3), dtype=np.float64)
     max_r_sq = _MAX_RADIUS * _MAX_RADIUS
     for i in range(num_steps):
@@ -152,7 +152,7 @@ def _integrate_field_line(
     forward = _integrate_half_line(sx, sy, sz, field_type, half_steps, step)
     backward = _integrate_half_line(sx, sy, sz, field_type, half_steps, -step)
 
-    # Combine: reversed backward + seed + forward
+    # Reverse the backward points, then append the seed point and the forward points.
     parts = []
     if len(backward) > 0:
         parts.append(backward[::-1])

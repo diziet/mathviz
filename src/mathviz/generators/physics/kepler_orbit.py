@@ -54,7 +54,7 @@ def _compute_orbit_points(
     num_points: int,
 ) -> np.ndarray:
     """Compute points on an elliptical Kepler orbit."""
-    # True anomaly from 0 to 2*pi
+    # Sample the true anomaly in [0, 2*pi).
     theta = np.linspace(0.0, 2.0 * np.pi, num_points, endpoint=False)
 
     # Radius from the focus (polar equation of an ellipse)
@@ -65,7 +65,7 @@ def _compute_orbit_points(
     x = r * np.cos(theta)
     y = r * np.sin(theta)
 
-    # Apply inclination rotation around x-axis
+    # Rotate the orbital plane about the x-axis by the inclination angle.
     cos_i = np.cos(inclination)
     sin_i = np.sin(inclination)
     z = y * sin_i
@@ -103,8 +103,8 @@ class KeplerOrbitGenerator(GeneratorBase):
     ) -> MathObject:
         """Generate a Kepler orbit curve.
 
-        The seed is accepted for interface conformance but does not affect
-        the output. The explicit parameters determine the orbit.
+        The explicit parameters determine the orbit. The method accepts seed
+        to match the interface. Its value does not affect the output.
         """
         merged = self.get_default_params()
         if params:
