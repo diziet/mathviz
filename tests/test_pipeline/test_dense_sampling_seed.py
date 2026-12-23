@@ -21,13 +21,13 @@ _MODES = ("post_transform", "resolution_scaled")
 # A cube of extent 2 has surface area 24. At surface_density 10 it gets 240 surface points.
 _CUBE_SURFACE_POINTS = 240
 _MAX_SAMPLES = 1000
-# post_transform gives 0.3 of max_samples to edge sampling.
+# post_transform allocates 0.3 of max_samples to edge sampling.
 _EDGE_POINTS = 300
 # Seed for NumPy's global RNG. It differs from 42, the seed the old code wrote into that RNG.
 _GLOBAL_RNG_SEED = 2024
 _CONCURRENT_SEEDS = tuple(range(8))
 _CONCURRENT_ROUNDS = 4
-# At surface_density 1000 each call samples 24,000 points, so the threads overlap.
+# With surface_density set to 1000, each call samples 24,000 points so the threads overlap.
 _CONCURRENT_SURFACE_DENSITY = 1000.0
 _PIPELINE_MAX_SAMPLES = 5000
 
@@ -65,7 +65,7 @@ def _sample_object(
 
 
 def _sample_cube(seed: int, mode: str, **kwargs: Any) -> PointCloud:
-    """Sample a cube mesh with the given seed and mode, and return the cloud."""
+    """Sample a cube mesh with the given seed and mode and return the point cloud."""
     result = _sample_object(_cube_object(seed), mode, **kwargs)
     assert result.point_cloud is not None, f"{mode} sampling must set point_cloud"
     return result.point_cloud
@@ -81,7 +81,7 @@ def restore_global_rng() -> Iterator[None]:
 
 @pytest.mark.parametrize("mode", _MODES)
 def test_same_seed_gives_identical_points_and_normals(mode: str) -> None:
-    """Two samplings of one mesh with the same seed return equal points and normals."""
+    """Sampling the same mesh twice with the same seed returns identical points and normals."""
     first = _sample_cube(7, mode)
     second = _sample_cube(7, mode)
     np.testing.assert_array_equal(first.points, second.points)

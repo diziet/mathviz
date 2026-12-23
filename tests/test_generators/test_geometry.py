@@ -15,7 +15,7 @@ from mathviz.generators.parametric.torus import TorusGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry for each test."""
+    """Reset the registry for each test."""
     clear_registry(suppress_discovery=True)
     register(Voronoi3DGenerator)
     register(GenericParametricGenerator)
@@ -62,7 +62,7 @@ def test_voronoi_different_seeds_differ() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Voronoi 3D: edge count grows with seed points
+# More seed points produce more 3D Voronoi edges
 # ---------------------------------------------------------------------------
 
 
@@ -177,7 +177,7 @@ def test_generic_parametric_output_structure() -> None:
 
 
 def test_generic_parametric_default_representation() -> None:
-    """Generic parametric default representation is SURFACE_SHELL."""
+    """The default representation for GenericParametricGenerator is SURFACE_SHELL."""
     gen = GenericParametricGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.SURFACE_SHELL
@@ -203,13 +203,13 @@ def test_generic_parametric_default_representation() -> None:
     "lambda: 1",
 ])
 def test_malicious_expressions_rejected(expr: str) -> None:
-    """Malicious expressions are rejected by AST validation."""
+    """AST validation rejects malicious expressions."""
     with pytest.raises(ValueError, match="Disallowed"):
         validate_expression(expr)
 
 
 def test_malicious_expression_in_generator() -> None:
-    """Malicious expressions in generator params raise ValueError."""
+    """generate raises ValueError when the parameters contain malicious expressions."""
     gen = GenericParametricGenerator()
     with pytest.raises(ValueError, match="Disallowed"):
         gen.generate(

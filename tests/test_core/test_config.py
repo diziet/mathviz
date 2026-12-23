@@ -21,7 +21,7 @@ from mathviz.pipeline.sampler import SamplingMethod
 
 @pytest.fixture()
 def tmp_project_dir(tmp_path: Path) -> Path:
-    """Create a temp directory with a mathviz.toml project config."""
+    """Create a temporary directory with a mathviz.toml project config."""
     config = tmp_path / "mathviz.toml"
     config.write_text("[container]\nwidth_mm = 120.0\nheight_mm = 80.0\ndepth_mm = 50.0\n")
     return tmp_path
@@ -57,7 +57,7 @@ class TestProjectConfig:
         assert found is None
 
     def test_project_config_sets_container(self, tmp_project_dir: Path) -> None:
-        """Project config sets container dimensions."""
+        """The project config sets the container dimensions."""
         cfg = load_toml(tmp_project_dir / "mathviz.toml")
         resolved = resolve_config(project=cfg)
         assert resolved.container.width_mm == 120.0
@@ -70,7 +70,7 @@ class TestProjectConfig:
         cli_overrides: dict[str, Any] = {"container": {"width_mm": 200.0}}
         resolved = resolve_config(project=project_cfg, cli_overrides=cli_overrides)
         assert resolved.container.width_mm == 200.0
-        # Other dimensions still from project config
+        # The other dimensions still come from the project config.
         assert resolved.container.height_mm == 80.0
 
 
@@ -78,10 +78,10 @@ class TestProjectConfig:
 
 
 class TestObjectConfig:
-    """Test per-object TOML config loading."""
+    """Test loading a per-object TOML config."""
 
     def test_object_config_specifies_generator_and_params(self, tmp_object_config: Path) -> None:
-        """Per-object config specifies generator and params."""
+        """The per-object config specifies the generator and its parameters."""
         cfg = load_object_config(tmp_object_config)
         resolved = resolve_config(object_config=cfg)
         assert resolved.generator == "lorenz"
@@ -90,7 +90,7 @@ class TestObjectConfig:
         assert resolved.params["rho"] == 30.0
 
     def test_object_config_container_override(self, tmp_object_config: Path) -> None:
-        """Per-object config overrides container width."""
+        """The per-object config overrides the container width."""
         cfg = load_object_config(tmp_object_config)
         resolved = resolve_config(object_config=cfg)
         assert resolved.container.width_mm == 150.0
@@ -106,7 +106,7 @@ class TestObjectConfig:
 
 
 class TestSamplingProfiles:
-    """Test predefined sampling profile loading."""
+    """Test loading predefined sampling profiles."""
 
     def test_preview_profile_loads(self) -> None:
         """Sampling profile 'preview' loads correct point budget and method."""
@@ -131,7 +131,7 @@ class TestSamplingProfiles:
         assert sampling["density"] == 8.0
 
     def test_missing_profile_error(self) -> None:
-        """Missing profile produces error listing available profiles."""
+        """A missing profile raises a FileNotFoundError that lists the available profiles."""
         with pytest.raises(FileNotFoundError, match="available:"):
             load_sampling_profile("nonexistent")
 
@@ -163,9 +163,9 @@ class TestMergeOrder:
         project_cfg = load_toml(tmp_project_dir / "mathviz.toml")
         object_cfg = load_object_config(tmp_object_config)
         resolved = resolve_config(project=project_cfg, object_config=object_cfg)
-        # Object config sets width=150, project sets width=120
+        # The object config sets the width to 150 mm. The project config sets it to 120 mm.
         assert resolved.container.width_mm == 150.0
-        # Object config doesn't set height, project's 80 wins
+        # The object config omits the height, so the project height of 80 mm applies.
         assert resolved.container.height_mm == 80.0
 
     def test_cli_overrides_all(
@@ -173,7 +173,7 @@ class TestMergeOrder:
         tmp_project_dir: Path,
         tmp_object_config: Path,
     ) -> None:
-        """CLI overrides beat project and per-object configs."""
+        """CLI settings override project and per-object configs."""
         project_cfg = load_toml(tmp_project_dir / "mathviz.toml")
         object_cfg = load_object_config(tmp_object_config)
         cli: dict[str, Any] = {"container": {"width_mm": 300.0}, "seed": 7}
@@ -186,7 +186,7 @@ class TestMergeOrder:
         assert resolved.seed == 7
 
     def test_merge_preserves_nested_keys(self) -> None:
-        """Deep merge preserves non-overridden nested keys."""
+        """A deep merge preserves nested keys that no later config overrides."""
         merged = merge_configs(
             project={"container": {"width_mm": 120.0, "height_mm": 80.0}},
             cli_overrides={"container": {"width_mm": 200.0}},
@@ -205,7 +205,7 @@ class TestMergeOrder:
         assert resolved.seed == 0
 
     def test_no_sampler_config_when_no_sampling_section(self) -> None:
-        """Without sampling config, sampler_config should be None."""
+        """sampler_config is None when the config omits the sampling section."""
         resolved = resolve_config()
         assert resolved.sampler_config is None
 

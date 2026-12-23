@@ -12,7 +12,7 @@ from mathviz.generators.physics.gravitational_lensing import (
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register gravitational lensing generator."""
+    """Reset the registry and register GravitationalLensingGenerator."""
     clear_registry(suppress_discovery=True)
     register(GravitationalLensingGenerator)
     yield
@@ -35,7 +35,7 @@ class TestDeflection:
     def test_near_center_more_deflected(
         self, gen: GravitationalLensingGenerator
     ) -> None:
-        """Grid lines near center are more deflected than far ones."""
+        """Grid lines near the center deflect more than lines farther away."""
         obj = gen.generate(
             params={
                 "mass": 1.0,
@@ -111,7 +111,7 @@ class TestNoNaN:
     def test_no_nan_in_curves(
         self, gen: GravitationalLensingGenerator
     ) -> None:
-        """No NaN values in output curves."""
+        """The output curves contain no NaN values."""
         obj = gen.generate(
             params={"grid_lines": _TEST_GRID_LINES},
             grid_points=_TEST_GRID_POINTS,
@@ -128,8 +128,8 @@ class TestRegistration:
     def test_registers_and_renders(
         self, gen: GravitationalLensingGenerator
     ) -> None:
-        """get_generator finds gravitational_lensing, and its output
-        validates with curves."""
+        """get_generator finds gravitational_lensing. The generated object
+        passes validation and contains curves."""
         gen_cls = get_generator("gravitational_lensing")
         assert gen_cls is GravitationalLensingGenerator
 
@@ -184,7 +184,7 @@ class TestMetadata:
     def test_deterministic_same_seed(
         self, gen: GravitationalLensingGenerator
     ) -> None:
-        """Same seed produces identical output."""
+        """The same seed produces identical output."""
         obj1 = gen.generate(
             seed=42, params={"grid_lines": _TEST_GRID_LINES},
             grid_points=_TEST_GRID_POINTS,
@@ -207,7 +207,7 @@ class TestMetadata:
                 params={"grid_lines": grid_lines},
                 grid_points=_TEST_GRID_POINTS,
             )
-            # Total curves = grid_lines (horizontal) + grid_lines (vertical)
+            # The grid has grid_lines horizontal curves and grid_lines vertical curves.
             assert obj.curves is not None
             assert len(obj.curves) == 2 * grid_lines
 
@@ -218,27 +218,27 @@ class TestValidation:
     def test_negative_mass_raises(
         self, gen: GravitationalLensingGenerator
     ) -> None:
-        """Negative mass raises ValueError."""
+        """generate raises ValueError when mass is negative."""
         with pytest.raises(ValueError, match="mass must be >= 0"):
             gen.generate(params={"mass": -1.0})
 
     def test_grid_lines_too_low_raises(
         self, gen: GravitationalLensingGenerator
     ) -> None:
-        """grid_lines below minimum raises ValueError."""
+        """generate raises ValueError when grid_lines is below the minimum."""
         with pytest.raises(ValueError, match="grid_lines must be >="):
             gen.generate(params={"grid_lines": 1})
 
     def test_grid_extent_too_small_raises(
         self, gen: GravitationalLensingGenerator
     ) -> None:
-        """grid_extent below minimum raises ValueError."""
+        """generate raises ValueError when grid_extent is below the minimum."""
         with pytest.raises(ValueError, match="grid_extent must be >="):
             gen.generate(params={"grid_extent": 0.0})
 
     def test_grid_points_too_high_raises(
         self, gen: GravitationalLensingGenerator
     ) -> None:
-        """grid_points above maximum raises ValueError."""
+        """generate raises ValueError when grid_points exceeds the maximum."""
         with pytest.raises(ValueError, match="grid_points must be <="):
             gen.generate(grid_points=10_000_001)

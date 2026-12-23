@@ -1,4 +1,4 @@
-"""Tests that CLI error messages print literally, without Rich markup or emoji codes."""
+"""Test that the CLI prints error messages without interpreting Rich markup or emoji codes."""
 
 import json
 from pathlib import Path

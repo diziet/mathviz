@@ -17,5 +17,5 @@ def read_text(path: Path) -> str:
 
 @pytest.fixture()
 def gen_doc() -> str:
-    """Load generators.md content."""
+    """Return the contents of generators.md."""
     return read_text(GENERATORS_DOC)

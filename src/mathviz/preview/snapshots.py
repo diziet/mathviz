@@ -66,7 +66,7 @@ def _write_metadata(
 
 
 def _save_geometry_files(snapshot_dir: Path, math_object: MathObject) -> None:
-    """Save mesh (GLB) and/or point cloud (PLY) to the snapshot directory."""
+    """Save the mesh (GLB), the point cloud (PLY), or both to the snapshot directory."""
     if math_object.mesh is not None:
         glb_data = mesh_to_glb(math_object.mesh)
         mesh_path = snapshot_dir / "mesh.glb"
@@ -150,7 +150,7 @@ _metadata_cache: dict[str, dict[str, Any]] = {}
 
 
 def _read_snapshot_metadata(snapshot_dir: Path) -> dict[str, Any] | None:
-    """Read and parse metadata.json from a snapshot directory, with caching."""
+    """Read and parse metadata.json from the snapshot directory and cache the result."""
     snapshot_id = snapshot_dir.name
     cached = _metadata_cache.get(snapshot_id)
     if cached is not None:
@@ -171,7 +171,7 @@ _REQUIRED_METADATA_KEYS = {"generator", "params", "seed", "container", "created_
 
 
 def _snapshot_info_from_dir(snapshot_dir: Path) -> SnapshotInfo | None:
-    """Build a SnapshotInfo from a snapshot directory, or None if invalid."""
+    """Build a SnapshotInfo from a snapshot directory. Return None if the snapshot is invalid."""
     metadata = _read_snapshot_metadata(snapshot_dir)
     if metadata is None:
         return None
@@ -219,7 +219,7 @@ def list_snapshots() -> list[SnapshotInfo]:
 
 
 async def list_snapshots_async() -> list[SnapshotInfo]:
-    """Return all saved snapshots with parallel metadata reads."""
+    """Read metadata in parallel and return all saved snapshots."""
     snapshots_dir = get_snapshots_dir()
     if not snapshots_dir.is_dir():
         return []
@@ -238,7 +238,7 @@ async def list_snapshots_async() -> list[SnapshotInfo]:
 
 
 def get_snapshot_dir(snapshot_id: str) -> Path | None:
-    """Return the path for a snapshot, or None if it doesn't exist or is invalid."""
+    """Return the snapshot directory path. Return None if the path is missing or invalid."""
     snapshots_dir = get_snapshots_dir()
     snapshot_dir = (snapshots_dir / snapshot_id).resolve()
     if not snapshot_dir.is_relative_to(snapshots_dir.resolve()):

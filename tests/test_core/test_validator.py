@@ -17,7 +17,7 @@ from mathviz.core.validator import (
 
 
 def _make_cube_mesh() -> Mesh:
-    """Create a simple watertight cube mesh centered at origin."""
+    """Create a watertight cube mesh centered at the origin."""
     vertices = np.array(
         [
             [-1, -1, -1],
@@ -46,7 +46,7 @@ def _make_cube_mesh() -> Mesh:
 
 
 def _make_mobius_strip() -> Mesh:
-    """Create a Möbius strip mesh — open surface with boundary edges."""
+    """Create a Möbius strip mesh with an open surface and boundary edges."""
     n_segments = 20
     width = 0.4
     vertices = []
@@ -76,7 +76,7 @@ def _make_mobius_strip() -> Mesh:
 
 
 def _make_grid_cloud(count: int, extent: float = 1.0) -> PointCloud:
-    """Create a uniform grid point cloud centered at origin."""
+    """Create a point cloud on a uniform grid centered at the origin."""
     n = max(1, int(round(count ** (1 / 3))))
     coords = np.linspace(-extent, extent, n)
     xx, yy, zz = np.meshgrid(coords, coords, coords)
@@ -85,7 +85,7 @@ def _make_grid_cloud(count: int, extent: float = 1.0) -> PointCloud:
 
 
 def _default_container() -> Container:
-    """Create a default container (100×100×40, 5mm margin)."""
+    """Create a default container measuring 100×100×40 mm with a 5 mm margin."""
     return Container.with_uniform_margin()
 
 
@@ -98,15 +98,15 @@ def _default_profile() -> EngravingProfile:
 
 
 class TestValidationResult:
-    """Test ValidationResult dataclass behavior."""
+    """Test the behavior of the ValidationResult dataclass."""
 
     def test_empty_result_passes(self) -> None:
-        """Empty result with no checks should pass."""
+        """A ValidationResult with no checks passes."""
         result = ValidationResult()
         assert result.passed is True
 
     def test_passed_with_only_warnings(self) -> None:
-        """Result passes when there are only warnings, no errors."""
+        """A result passes if it contains only warnings."""
         result = ValidationResult(
             checks=[
                 CheckResult("a", False, Severity.WARNING, "warn"),
@@ -116,7 +116,7 @@ class TestValidationResult:
         assert result.passed is True
 
     def test_fails_with_error(self) -> None:
-        """Result fails when there is at least one error."""
+        """A result fails if it contains at least one error."""
         result = ValidationResult(
             checks=[
                 CheckResult("a", False, Severity.ERROR, "bad"),
@@ -139,16 +139,16 @@ class TestMeshValidation:
         assert result.passed is True
 
     def test_boundary_edges_trigger_warning_not_error(self) -> None:
-        """Mesh with boundary edges (Möbius strip) triggers warning, not error."""
+        """The boundary edges of a Möbius strip mesh trigger a warning and no error."""
         mesh = _make_mobius_strip()
         result = validate_mesh(mesh)
-        # Should pass (warnings allowed)
+        # Warnings do not cause validation to fail.
         assert result.passed is True
         warning_names = {c.name for c in result.warnings}
         assert "manifold" in warning_names or "watertight" in warning_names
 
     def test_mesh_outside_container_fails(self) -> None:
-        """Mesh extending outside container triggers error."""
+        """A mesh that extends outside the container triggers an error."""
         mesh = _make_cube_mesh()  # extends from -1 to 1
         tiny_container = Container(
             width_mm=1.0, height_mm=1.0, depth_mm=1.0,
@@ -160,7 +160,7 @@ class TestMeshValidation:
         assert "container_bounds" in error_names
 
     def test_mesh_inside_container_passes(self) -> None:
-        """Mesh at the center of the block passes the bounds check."""
+        """A mesh at the center of the block passes the bounds check."""
         mesh = _make_cube_mesh()
         # Physical coordinates put the block center at (50, 50, 50); the cube spans 49..51.
         mesh.vertices += 50.0
@@ -174,7 +174,7 @@ class TestMeshValidation:
         assert bounds_checks[0].passed is True
 
     def test_normals_with_nan_fails(self) -> None:
-        """Mesh with NaN normals triggers error."""
+        """A mesh with NaN values in its normals triggers an error."""
         mesh = _make_cube_mesh()
         normals = np.zeros((len(mesh.faces), 3), dtype=np.float64)
         normals[0, 0] = float("nan")
@@ -188,10 +188,10 @@ class TestMeshValidation:
 
 
 class TestEngravingValidation:
-    """Test point cloud / engraving validation checks."""
+    """Test engraving validation for point clouds."""
 
     def test_point_cloud_exceeding_budget_fails(self) -> None:
-        """Point cloud exceeding point budget fails engraving validation."""
+        """A point cloud that exceeds the point budget fails engraving validation."""
         cloud = _make_grid_cloud(1000)  # ~1000 points
         profile = EngravingProfile(point_budget=10)
         result = validate_engraving(cloud, profile)
@@ -209,8 +209,8 @@ class TestEngravingValidation:
         assert budget_checks[0].passed is True
 
     def test_points_outside_container_fails(self) -> None:
-        """Point cloud with points outside container fails."""
-        # Points at ±10mm, container usable volume is 0.8mm per axis
+        """A point cloud fails validation if any points lie outside the container."""
+        # The points are at x = ±10 mm. The container has 0.8 mm of usable space along each axis.
         cloud = PointCloud(
             points=np.array([[10.0, 0.0, 0.0], [-10.0, 0.0, 0.0]], dtype=np.float64)
         )
@@ -225,7 +225,7 @@ class TestEngravingValidation:
         assert "container_bounds" in error_names
 
     def test_points_inside_container_passes(self) -> None:
-        """Point cloud at the center of the block passes the bounds check."""
+        """A point cloud at the center of the block passes the bounds check."""
         cloud = PointCloud(
             points=np.array([[50.0, 50.0, 50.0], [51.0, 51.0, 51.0]], dtype=np.float64)
         )
@@ -240,8 +240,8 @@ class TestEngravingValidation:
         assert bounds_checks[0].passed is True
 
     def test_opacity_warning_fires_when_dense(self) -> None:
-        """A dense 20x20x20 grid cloud fails the opacity check with WARNING severity."""
-        # Create a dense filled cube — every grid cell occupied in all projections
+        """A dense point cloud on a 20x20x20 grid fails the opacity check with WARNING severity."""
+        # Fill the cube so every grid cell contains a point in every projection.
         n = 20
         coords = np.linspace(-1, 1, n)
         xx, yy, zz = np.meshgrid(coords, coords, coords)
@@ -255,7 +255,7 @@ class TestEngravingValidation:
         assert opacity_checks[0].severity == Severity.WARNING
 
     def test_opacity_passes_for_sparse_cloud(self) -> None:
-        """Sparse point cloud should not trigger opacity warning."""
+        """A sparse point cloud should not trigger an opacity warning."""
         # A few widely spaced points
         points = np.array(
             [[0.0, 0.0, 0.0], [10.0, 10.0, 10.0], [20.0, 0.0, 20.0]],
@@ -269,7 +269,7 @@ class TestEngravingValidation:
         assert opacity_checks[0].passed is True
 
     def test_min_spacing_warning(self) -> None:
-        """Points closer than min spacing fail the min_spacing check."""
+        """The min_spacing check fails when points are closer than the minimum spacing."""
         points = np.array(
             [[0.0, 0.0, 0.0], [0.001, 0.0, 0.0], [10.0, 10.0, 10.0]],
             dtype=np.float64,

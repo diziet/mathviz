@@ -1,4 +1,4 @@
-"""Tests for the randomize parameters feature in preview UI."""
+"""Tests for parameter randomization in the preview UI."""
 
 from typing import Generator
 
@@ -13,7 +13,7 @@ from mathviz.preview.server import _derive_param_range, app, reset_cache
 
 
 def _ensure_generators_registered() -> None:
-    """Re-register test generators if missing from the registry."""
+    """Re-register any test generators missing from the registry."""
     import mathviz.core.generator as gen_mod
 
     gen_mod._discovered = True
@@ -27,7 +27,7 @@ def _ensure_generators_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _setup() -> Generator[None, None, None]:
-    """Register the test generators if missing; reset the cache before and after the test."""
+    """Register any missing test generators. Reset the cache before and after the test."""
     _ensure_generators_registered()
     reset_cache()
     yield
@@ -55,7 +55,7 @@ class TestRandomizeButtonPresent:
     """Preview HTML contains a Randomize button."""
 
     def test_randomize_button_exists(self, preview_html: str) -> None:
-        """Randomize button element is present in the HTML."""
+        """Preview HTML contains the Randomize button element."""
         assert 'id="param-randomize-btn"' in preview_html
 
     def test_randomize_button_in_param_buttons(self, preview_html: str) -> None:
@@ -65,7 +65,7 @@ class TestRandomizeButtonPresent:
         assert idx_buttons < idx_randomize
 
     def test_randomize_function_defined(self, preview_html: str) -> None:
-        """randomizeParams function is defined in the JavaScript."""
+        """The JavaScript defines the randomizeParams function."""
         assert "randomizeParams" in preview_html
 
     def test_randomize_fetches_ranges(self, preview_html: str) -> None:
@@ -73,7 +73,7 @@ class TestRandomizeButtonPresent:
         assert "param-ranges" in preview_html
 
 
-# --- Names the randomize code uses ---
+# --- Identifiers used by the randomization code ---
 
 
 class TestRandomizeChangesValues:
@@ -109,7 +109,7 @@ class TestParamRangesEndpoint:
             assert rng["min"] <= rng["max"]
 
     def test_torus_param_ranges(self, client: TestClient) -> None:
-        """Torus param-ranges endpoint returns ranges for radii."""
+        """The Torus param-ranges endpoint returns ranges for the radii."""
         resp = client.get("/api/generators/torus/param-ranges")
         assert resp.status_code == 200
         data = resp.json()
@@ -124,7 +124,7 @@ class TestParamRangesEndpoint:
         assert data["sigma"]["max"] == 20.0
 
     def test_unknown_generator_returns_404(self, client: TestClient) -> None:
-        """Param-ranges for unknown generator returns 404."""
+        """The param-ranges endpoint returns 404 for an unknown generator."""
         resp = client.get("/api/generators/nonexistent/param-ranges")
         assert resp.status_code == 404
 
@@ -133,7 +133,7 @@ class TestParamRangesEndpoint:
 
 
 class TestSeedRandomization:
-    """Preview HTML has the seed input and a random seed expression."""
+    """Preview HTML contains the seed input and an expression that generates a random seed."""
 
     def test_randomize_sets_seed(self, preview_html: str) -> None:
         """Preview HTML contains seed-input and Math.floor(Math.random() * 1000000)."""
@@ -141,7 +141,7 @@ class TestSeedRandomization:
         assert "Math.floor(Math.random() * 1000000)" in preview_html
 
 
-# --- Default exploration ranges derived from defaults ---
+# --- Exploration ranges derived from parameter defaults ---
 
 
 class TestDerivedRanges:
@@ -216,38 +216,38 @@ class TestExplicitRanges:
     """Generators can define explicit exploration ranges via get_param_ranges()."""
 
     def test_lorenz_has_explicit_ranges(self) -> None:
-        """LorenzGenerator.get_param_ranges() returns non-empty dict."""
+        """LorenzGenerator.get_param_ranges() returns a non-empty dictionary."""
         gen = LorenzGenerator()
         ranges = gen.get_param_ranges()
         assert len(ranges) > 0
         assert "sigma" in ranges
 
     def test_torus_has_explicit_ranges(self) -> None:
-        """TorusGenerator.get_param_ranges() returns non-empty dict."""
+        """TorusGenerator.get_param_ranges() returns a non-empty dictionary."""
         gen = TorusGenerator()
         ranges = gen.get_param_ranges()
         assert len(ranges) > 0
         assert "major_radius" in ranges
 
     def test_mandelbulb_has_explicit_ranges(self) -> None:
-        """MandelbulbGenerator.get_param_ranges() returns non-empty dict."""
+        """MandelbulbGenerator.get_param_ranges() returns a non-empty dictionary."""
         gen = MandelbulbGenerator()
         ranges = gen.get_param_ranges()
         assert len(ranges) > 0
         assert "power" in ranges
 
     def test_base_class_default_is_empty(self) -> None:
-        """GeneratorBase.get_param_ranges() returns empty dict by default."""
-        # Use a concrete generator and call the base method explicitly
+        """GeneratorBase.get_param_ranges() returns an empty dictionary by default."""
+        # Call the base method explicitly to bypass the concrete generator's override.
         gen = TorusGenerator()
         assert GeneratorBase.get_param_ranges(gen) == {}
 
     def test_explicit_ranges_override_derived(self, client: TestClient) -> None:
-        """Explicit ranges from generator take precedence over derived."""
+        """A generator's explicit ranges take precedence over derived ranges."""
         resp = client.get("/api/generators/lorenz/param-ranges")
         data = resp.json()
-        # Lorenz sigma default is 10.0, derived would be [2.5, 20.0]
-        # Explicit is [5.0, 20.0]
+        # The Lorenz default for sigma is 10.0, which gives a derived range of [2.5, 20.0].
+        # The explicit range is [5.0, 20.0].
         assert data["sigma"]["min"] == 5.0
 
 

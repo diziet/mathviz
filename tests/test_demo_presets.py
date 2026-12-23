@@ -75,7 +75,7 @@ class TestResolveDemoPreset:
         assert seed == DEFAULT_SEED
 
     def test_snapshot_takes_precedence_over_presets(self) -> None:
-        """Snapshot on disk overrides demo_presets.json entry."""
+        """A snapshot on disk overrides the entry in demo_presets.json."""
         presets = {"lorenz": {"params": {"sigma": 12}, "seed": 7}}
         snapshot_data = {"params": {"sigma": 20}, "seed": 99}
         with patch(
@@ -161,7 +161,7 @@ class TestManifestParamsAndSeed:
     def test_manifest_default_params_when_no_presets(
         self, tmp_path: Path
     ) -> None:
-        """With no presets, manifest shows empty params and seed 42."""
+        """With no presets, the manifest contains an empty params dict and a seed of 42."""
         manifest = _run_build_with_presets({}, tmp_path)
         assert manifest[0]["params"] == {}
         assert manifest[0]["seed"] == DEFAULT_SEED
@@ -173,7 +173,7 @@ class TestManifestParamsAndSeed:
 
 
 class TestNoPresetsFlag:
-    """Test --no-presets CLI flag."""
+    """Test the --no-presets CLI flag."""
 
     def test_help_shows_no_presets_flag(self) -> None:
         """mathviz export-demo --help shows --no-presets."""
@@ -246,11 +246,11 @@ class TestNoPresetsFlag:
 
 
 class TestExportPresetsScript:
-    """Test scripts/export_presets.py reads snapshots and writes valid JSON."""
+    """Test that scripts/export_presets.py reads snapshots and writes valid JSON."""
 
     @pytest.fixture(autouse=True)
     def _add_scripts_to_path(self) -> None:
-        """Put scripts/ on sys.path so the script module can be imported."""
+        """Add scripts/ to sys.path so tests can import the script module."""
         scripts_dir = str(Path(__file__).resolve().parent.parent / "scripts")
         if scripts_dir not in sys.path:
             sys.path.insert(0, scripts_dir)
@@ -288,7 +288,7 @@ class TestExportPresetsScript:
         """When multiple snapshots exist for a generator, picks the newest."""
         import export_presets
 
-        # list_snapshots returns newest first
+        # list_snapshots returns the newest snapshot first.
         newer = MagicMock()
         newer.generator = "lorenz"
         newer.params = {"sigma": 20}

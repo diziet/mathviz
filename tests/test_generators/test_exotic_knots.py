@@ -23,7 +23,7 @@ from mathviz.generators.knots.trefoil_on_torus import TrefoilOnTorusGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register exotic knot generators for each test."""
+    """Reset the registry and register the exotic knot generators for each test."""
     clear_registry(suppress_discovery=True)
     register(PretzelKnotGenerator)
     register(CinquefoilKnotGenerator)
@@ -43,7 +43,7 @@ _TEST_CURVE_POINTS = 128
 
 
 def test_pretzel_knot_produces_closed_curve() -> None:
-    """Pretzel knot produces a single closed curve."""
+    """PretzelKnotGenerator produces a single closed curve."""
     gen = PretzelKnotGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert obj.curves is not None
@@ -52,7 +52,7 @@ def test_pretzel_knot_produces_closed_curve() -> None:
 
 
 def test_pretzel_knot_no_nan() -> None:
-    """Pretzel knot has no NaN values."""
+    """The pretzel knot points contain no NaN values."""
     gen = PretzelKnotGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert not np.any(np.isnan(obj.curves[0].points))
@@ -68,7 +68,7 @@ def test_pretzel_knot_endpoints_close() -> None:
 
 
 def test_pretzel_knot_custom_params() -> None:
-    """Pretzel knot accepts custom p, q values."""
+    """PretzelKnotGenerator accepts custom values for p and q."""
     gen = PretzelKnotGenerator()
     obj = gen.generate(params={"p": 3, "q": 5}, curve_points=_TEST_CURVE_POINTS)
     assert obj.parameters["p"] == 3
@@ -76,14 +76,14 @@ def test_pretzel_knot_custom_params() -> None:
 
 
 def test_pretzel_knot_invalid_p_raises() -> None:
-    """Pretzel knot with p < 1 raises ValueError."""
+    """PretzelKnotGenerator raises ValueError when p < 1."""
     gen = PretzelKnotGenerator()
     with pytest.raises(ValueError, match="p must be >= 1"):
         gen.generate(params={"p": 0})
 
 
 def test_pretzel_knot_default_representation() -> None:
-    """Pretzel knot defaults to TUBE representation."""
+    """The default representation for a pretzel knot is TUBE."""
     gen = PretzelKnotGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.TUBE
@@ -95,7 +95,7 @@ def test_pretzel_knot_default_representation() -> None:
 
 
 def test_borromean_rings_produces_three_closed_curves() -> None:
-    """Borromean rings produces exactly 3 closed curves."""
+    """BorromeanRingsGenerator produces exactly 3 closed curves."""
     gen = BorromeanRingsGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert obj.curves is not None
@@ -105,7 +105,7 @@ def test_borromean_rings_produces_three_closed_curves() -> None:
 
 
 def test_borromean_rings_no_nan() -> None:
-    """Borromean rings have no NaN values."""
+    """The points on the Borromean rings contain no NaN values."""
     gen = BorromeanRingsGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     for curve in obj.curves:
@@ -113,7 +113,7 @@ def test_borromean_rings_no_nan() -> None:
 
 
 def test_borromean_rings_default_representation() -> None:
-    """Borromean rings default to TUBE representation."""
+    """The default representation for Borromean rings is TUBE."""
     gen = BorromeanRingsGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.TUBE
@@ -137,7 +137,7 @@ def test_chain_links_five_produces_five_curves() -> None:
 
 
 def test_chain_links_one_produces_single_ring() -> None:
-    """Chain links with num_links=1 produces a single ring."""
+    """ChainLinksGenerator produces a single ring when num_links=1."""
     gen = ChainLinksGenerator()
     obj = gen.generate(
         params={"num_links": 1}, curve_points=_TEST_CURVE_POINTS,
@@ -148,7 +148,7 @@ def test_chain_links_one_produces_single_ring() -> None:
 
 
 def test_chain_links_no_nan() -> None:
-    """Chain links have no NaN values."""
+    """The points on the chain links contain no NaN values."""
     gen = ChainLinksGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     for curve in obj.curves:
@@ -156,14 +156,14 @@ def test_chain_links_no_nan() -> None:
 
 
 def test_chain_links_invalid_num_links_raises() -> None:
-    """Chain links with num_links < 1 raises ValueError."""
+    """ChainLinksGenerator raises ValueError when num_links < 1."""
     gen = ChainLinksGenerator()
     with pytest.raises(ValueError, match="num_links must be >= 1"):
         gen.generate(params={"num_links": 0})
 
 
 def test_chain_links_default_representation() -> None:
-    """Chain links default to TUBE representation."""
+    """The default representation for chain links is TUBE."""
     gen = ChainLinksGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.TUBE
@@ -175,7 +175,7 @@ def test_chain_links_default_representation() -> None:
 
 
 def test_trefoil_on_torus_produces_curves_and_mesh() -> None:
-    """Trefoil on torus produces both curves and a mesh."""
+    """TrefoilOnTorusGenerator produces both curves and a mesh."""
     gen = TrefoilOnTorusGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert obj.curves is not None
@@ -187,7 +187,7 @@ def test_trefoil_on_torus_produces_curves_and_mesh() -> None:
 
 
 def test_trefoil_on_torus_no_nan() -> None:
-    """Trefoil on torus has no NaN values in curves or mesh."""
+    """The trefoil curve points and torus mesh vertices contain no NaN values."""
     gen = TrefoilOnTorusGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert not np.any(np.isnan(obj.curves[0].points))
@@ -195,7 +195,7 @@ def test_trefoil_on_torus_no_nan() -> None:
 
 
 def test_trefoil_on_torus_default_representation() -> None:
-    """Trefoil on torus defaults to TUBE representation."""
+    """The default representation for a trefoil on a torus is TUBE."""
     gen = TrefoilOnTorusGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.TUBE
@@ -207,7 +207,7 @@ def test_trefoil_on_torus_default_representation() -> None:
 
 
 def test_cinquefoil_knot_produces_closed_curve() -> None:
-    """Cinquefoil knot produces a single closed curve."""
+    """CinquefoilKnotGenerator produces a single closed curve."""
     gen = CinquefoilKnotGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert obj.curves is not None
@@ -233,21 +233,21 @@ def test_cinquefoil_knot_distinct_from_trefoil() -> None:
 
 
 def test_cinquefoil_knot_no_nan() -> None:
-    """Cinquefoil knot has no NaN values."""
+    """The cinquefoil knot points contain no NaN values."""
     gen = CinquefoilKnotGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert not np.any(np.isnan(obj.curves[0].points))
 
 
 def test_cinquefoil_knot_default_representation() -> None:
-    """Cinquefoil knot defaults to TUBE representation."""
+    """The default representation for a cinquefoil knot is TUBE."""
     gen = CinquefoilKnotGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.TUBE
 
 
 # ===========================================================================
-# Registration — all generators appear in registry
+# All exotic knot generators appear in the registry
 # ===========================================================================
 
 

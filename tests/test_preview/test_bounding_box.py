@@ -1,4 +1,4 @@
-"""Tests for bounding box and geometry coordinate space alignment in preview."""
+"""Tests that the preview uses the same coordinate space for the bounding box and the geometry."""
 
 import struct
 from typing import Any, Generator
@@ -27,7 +27,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> Generator[None, None, None]:
-    """Register torus if missing; reset the cache before and after the test."""
+    """Register torus if the registry lacks it. Reset the cache before and after the test."""
     _ensure_torus_registered()
     reset_cache()
     yield
@@ -55,7 +55,7 @@ def fit_camera_code(preview_html: str) -> str:
 
 
 def _make_offset_mesh() -> Mesh:
-    """Create a mesh with vertices far from the origin (simulating pipeline output)."""
+    """Create a mesh with vertices far from the origin to simulate pipeline output."""
     vertices = np.array([
         [5.0, 5.0, 7.0],
         [95.0, 5.0, 7.0],
@@ -88,19 +88,19 @@ def _make_offset_cloud() -> PointCloud:
 
 
 def _load_centered_mesh(glb_bytes: bytes) -> trimesh.Trimesh:
-    """Load GLB bytes into a trimesh and return it."""
+    """Return a trimesh loaded from GLB bytes."""
     return trimesh.load(trimesh.util.wrap_as_stream(glb_bytes), file_type="glb")
 
 
 def _assert_centered_at_origin(tri: trimesh.Trimesh, atol: float = 0.1) -> None:
-    """Assert that a trimesh is centered at the origin."""
+    """Assert that the centroid of the mesh's bounding box is at the origin within atol."""
     np.testing.assert_allclose(tri.bounding_box.centroid, [0.0, 0.0, 0.0], atol=atol)
 
 
 def _fetch_and_assert_centered_mesh(
     client: TestClient, payload: dict[str, Any], atol: float = 1.0
 ) -> None:
-    """POST /api/generate, fetch the mesh, and assert it's centered at origin."""
+    """Send POST /api/generate, fetch the mesh, and assert that it is centered at the origin."""
     resp = client.post("/api/generate", json=payload)
     assert resp.status_code == 200
     data = resp.json()
@@ -145,12 +145,12 @@ class TestMeshCentering:
     """Tests that mesh_to_glb centers geometry at the origin."""
 
     def test_mesh_centered_at_origin(self) -> None:
-        """GLB mesh geometry should be approximately centered at the origin."""
+        """The GLB mesh is approximately centered at the origin."""
         tri = _load_centered_mesh(mesh_to_glb(_make_offset_mesh()))
         _assert_centered_at_origin(tri)
 
     def test_mesh_dimensions_preserved(self) -> None:
-        """Centering should not change the dimensions of the mesh."""
+        """Centering preserves the mesh dimensions."""
         mesh = _make_offset_mesh()
         original_extents = mesh.vertices.max(axis=0) - mesh.vertices.min(axis=0)
         tri = _load_centered_mesh(mesh_to_glb(mesh))
@@ -158,17 +158,17 @@ class TestMeshCentering:
 
 
 class TestCloudCentering:
-    """Tests that cloud_to_binary_ply centers point cloud at the origin."""
+    """Tests that cloud_to_binary_ply centers the point cloud at the origin."""
 
     def test_cloud_centered_at_origin(self) -> None:
-        """PLY point cloud should be approximately centered at the origin."""
+        """The PLY point cloud is approximately centered at the origin."""
         cloud = _make_offset_cloud()
         positions = _parse_ply_positions(cloud_to_binary_ply(cloud), len(cloud.points))
         center = (positions.min(axis=0) + positions.max(axis=0)) / 2.0
         np.testing.assert_allclose(center, [0.0, 0.0, 0.0], atol=0.1)
 
     def test_cloud_dimensions_preserved(self) -> None:
-        """Centering should not change the spatial extent of the cloud."""
+        """Centering preserves the spatial extent of the point cloud."""
         cloud = _make_offset_cloud()
         original_extents = cloud.points.max(axis=0) - cloud.points.min(axis=0)
         positions = _parse_ply_positions(cloud_to_binary_ply(cloud), len(cloud.points))
@@ -185,14 +185,14 @@ class TestBoundingBoxHTML:
     def test_bbox_uses_container_dimensions_without_scale(
         self, preview_html: str
     ) -> None:
-        """Bounding box should use raw mm dimensions, not scaled by 0.01."""
+        """The bounding box uses the container dimensions in mm without multiplying them by 0.01."""
         assert "cp.width_mm / 2" in preview_html
         assert "* 0.01" not in preview_html.split("addBoundingBox")[1].split(
             "function"
         )[0]
 
     def test_bbox_toggle_checkbox_exists(self, preview_html: str) -> None:
-        """Bounding box toggle checkbox should exist in the HTML."""
+        """The preview HTML contains a checkbox to toggle the bounding box."""
         assert 'id="show-bbox"' in preview_html
 
     def test_bbox_visibility_wired_to_checkbox(self, preview_html: str) -> None:
@@ -205,20 +205,20 @@ class TestBoundingBoxHTML:
 
 
 class TestFitCameraClipping:
-    """Tests for dynamic camera clipping plane adjustment."""
+    """Tests how fitCamera adjusts the camera's clipping planes dynamically."""
 
     def test_fit_camera_adjusts_near_far(self, fit_camera_code: str) -> None:
-        """fitCamera should dynamically set camera.near and camera.far."""
+        """fitCamera sets camera.near and camera.far dynamically."""
         assert "camera.near" in fit_camera_code
         assert "camera.far" in fit_camera_code
         assert "camera.updateProjectionMatrix" in fit_camera_code
 
     def test_far_plane_proportional_to_distance(self, fit_camera_code: str) -> None:
-        """camera.far should be proportional to camera distance (dist * 10)."""
+        """fitCamera sets camera.far to dist * 10, where dist is the camera distance."""
         assert "dist * 10" in fit_camera_code
 
     def test_near_plane_proportional_to_distance(self, fit_camera_code: str) -> None:
-        """camera.near should be proportional to camera distance (dist * 0.01)."""
+        """fitCamera sets camera.near to dist * 0.01, where dist is the camera distance."""
         assert "dist * 0.01" in fit_camera_code
 
 
@@ -226,7 +226,7 @@ class TestFitCameraClipping:
 
 
 class TestGeometryBoundingBoxAlignment:
-    """Integration tests verifying geometry and bounding box share coordinates."""
+    """Integration tests check that the geometry and bounding box use the same coordinate system."""
 
     def test_generated_mesh_centered_via_api(self, client: TestClient) -> None:
         """Mesh served via API should be centered at the origin."""
@@ -247,7 +247,7 @@ class TestGeometryBoundingBoxAlignment:
         assert cloud_resp.status_code == 200
 
     def test_bbox_contains_geometry(self) -> None:
-        """Container bounding box should contain the centered geometry."""
+        """The container's bounding box contains the centered geometry."""
         mesh = _make_offset_mesh()
         tri = _load_centered_mesh(mesh_to_glb(mesh))
         _assert_centered_at_origin(tri)

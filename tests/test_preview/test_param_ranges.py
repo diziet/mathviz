@@ -13,7 +13,7 @@ from mathviz.preview.server import _derive_param_range, app, reset_cache
 
 
 def _ensure_generators_registered() -> None:
-    """Re-register test generators if missing from the registry."""
+    """Re-register any test generators missing from the registry."""
     import mathviz.core.generator as gen_mod
 
     gen_mod._discovered = True
@@ -24,7 +24,7 @@ def _ensure_generators_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _setup() -> Generator[None, None, None]:
-    """Register the test generators if missing; reset the cache before and after the test."""
+    """Register any missing test generators. Reset the cache before and after the test."""
     _ensure_generators_registered()
     reset_cache()
     yield
@@ -100,7 +100,7 @@ class TestDeriveParamRangeZero:
 
 
 class TestDeriveParamRangeNegative:
-    """Negative defaults include the default value in range."""
+    """When the default is negative, the derived range includes the default value."""
 
     def test_negative_int_includes_default(self) -> None:
         """_derive_param_range(-3) range includes -3."""
@@ -124,7 +124,7 @@ class TestRandomizeRespectsMins:
     """Server-derived ranges: torus min <= max, positive int min >= 1."""
 
     def test_torus_param_ranges_positive_mins(self, client: TestClient) -> None:
-        """Each torus param range has min <= max."""
+        """Each torus parameter range has min <= max."""
         resp = client.get("/api/generators/torus/param-ranges")
         assert resp.status_code == 200
         data = resp.json()
@@ -154,7 +154,7 @@ class TestMinMaxFieldsInHTML:
         assert "param-range-max-" in preview_html
 
     def test_range_row_class_exists(self, preview_html: str) -> None:
-        """HTML contains param-range-row CSS class."""
+        """The preview HTML contains the param-range-row CSS class."""
         assert "param-range-row" in preview_html
 
     def test_populate_range_fields_function(self, preview_html: str) -> None:
@@ -162,18 +162,18 @@ class TestMinMaxFieldsInHTML:
         assert "populateRangeFields" in preview_html
 
 
-# --- Range fetch and populate calls in the preview HTML ---
+# --- Calls to fetch parameter ranges and populate range fields in the preview HTML ---
 
 
 class TestRangeFieldsPrePopulated:
-    """Preview HTML calls fetchParamRanges and populateRangeFields."""
+    """The script in the preview HTML calls fetchParamRanges and populateRangeFields."""
 
     def test_fetch_and_populate_calls_range_fetch(self, preview_html: str) -> None:
-        """Preview HTML calls fetchParamRanges(generatorName)."""
+        """The script in the preview HTML calls fetchParamRanges(generatorName)."""
         assert "fetchParamRanges(generatorName)" in preview_html
 
     def test_populate_range_fields_called(self, preview_html: str) -> None:
-        """Preview HTML calls populateRangeFields(ranges)."""
+        """The script in the preview HTML calls populateRangeFields(ranges)."""
         assert "populateRangeFields(ranges)" in preview_html
 
 
@@ -181,7 +181,7 @@ class TestRangeFieldsPrePopulated:
 
 
 class TestUIMinMaxAffectsRandomize:
-    """Preview HTML parses the min and max range inputs."""
+    """The script in the preview HTML parses the min and max range inputs."""
 
     def test_randomize_reads_min_input(self, preview_html: str) -> None:
         """Preview HTML contains param-range-min- and parseFloat(minInput.value)."""
@@ -203,11 +203,11 @@ class TestRandomizeAlwaysApplies:
     def test_no_auto_apply_guard(self, preview_html: str) -> None:
         """Preview HTML contains MAX_RANDOMIZE_ATTEMPTS."""
         # randomizeParams used to call applyParams() only inside
-        # 'if (state.autoApply)'. It now calls fetch /api/generate itself.
+        # 'if (state.autoApply)'. It now uses fetch to call /api/generate directly.
         assert "MAX_RANDOMIZE_ATTEMPTS" in preview_html
 
     def test_retry_on_validation_error(self, preview_html: str) -> None:
-        """Preview HTML checks result.status === 400."""
+        """The script in the preview HTML checks whether result.status === 400."""
         assert "result.status === 400" in preview_html
 
     def test_exhausted_retries_show_error(self, preview_html: str) -> None:
@@ -215,5 +215,5 @@ class TestRandomizeAlwaysApplies:
         assert "Randomize failed after" in preview_html
 
     def test_shared_generate_helper(self, preview_html: str) -> None:
-        """Generate logic is extracted into _doGenerate helper."""
+        """The _doGenerate helper contains the shared generation logic."""
         assert "_doGenerate" in preview_html

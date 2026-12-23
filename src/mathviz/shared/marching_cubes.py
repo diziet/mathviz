@@ -145,7 +145,7 @@ def _compute_vertex_normals(tm: trimesh.Trimesh) -> np.ndarray:
 def _apply_smoothing(
     tm: trimesh.Trimesh, iterations: int
 ) -> trimesh.Trimesh:
-    """Apply Laplacian smoothing via trimesh (returns a new mesh)."""
+    """Use trimesh to apply Laplacian smoothing to a copy of the mesh and return it."""
     tm = tm.copy()
     trimesh.smoothing.filter_laplacian(tm, iterations=iterations)
     logger.debug("Applied %d Laplacian smoothing iterations", iterations)

@@ -10,7 +10,7 @@ from mathviz.generators.physics.magnetic_field import MagneticFieldGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register magnetic field generator for each test."""
+    """Reset the registry and register the magnetic field generator before each test."""
     clear_registry(suppress_discovery=True)
     register(MagneticFieldGenerator)
     yield
@@ -28,7 +28,7 @@ _TEST_NUM_LINES = 8
 
 
 def _assert_bbox_finite(obj) -> None:
-    """Assert bounding box exists and has finite corners."""
+    """Assert that the bounding box exists and both corners have finite coordinates."""
     assert obj.bounding_box is not None
     min_c = np.array(obj.bounding_box.min_corner)
     max_c = np.array(obj.bounding_box.max_corner)
@@ -37,7 +37,7 @@ def _assert_bbox_finite(obj) -> None:
 
 
 class TestMagneticFieldDipole:
-    """Tests for dipole field configuration."""
+    """Tests for the dipole field configuration."""
 
     def test_dipole_lines_loop_between_poles(
         self, gen: MagneticFieldGenerator
@@ -64,7 +64,7 @@ class TestMagneticFieldDipole:
 
 
 class TestMagneticFieldQuadrupole:
-    """Tests for quadrupole field configuration."""
+    """Tests for the quadrupole field configuration."""
 
     def test_quadrupole_more_complex_pattern(
         self, gen: MagneticFieldGenerator
@@ -84,8 +84,8 @@ class TestMagneticFieldQuadrupole:
         assert dipole_obj.curves is not None
         assert quad_obj.curves is not None
 
-        # Quadrupole lines should differ from dipole lines
-        # Compare the spatial extent (bounding boxes should differ)
+        # Compare the bounding boxes of the quadrupole and dipole field lines.
+        # Their spatial extents should differ.
         dipole_bbox = dipole_obj.bounding_box
         quad_bbox = quad_obj.bounding_box
         assert dipole_bbox is not None and quad_bbox is not None
@@ -121,7 +121,7 @@ class TestMagneticFieldNoNaN:
 
 
 class TestMagneticFieldNumLines:
-    """Tests for num_lines parameter."""
+    """Tests for the num_lines parameter."""
 
     def test_num_lines_controls_curve_count(
         self, gen: MagneticFieldGenerator
@@ -141,7 +141,7 @@ class TestMagneticFieldGeneral:
     """General tests for the magnetic field generator."""
 
     def test_registers_and_renders(self, gen: MagneticFieldGenerator) -> None:
-        """Generator is registered and produces valid, non-empty curves."""
+        """The generator is registered and produces valid, non-empty curves."""
         gen_cls = get_generator("magnetic_field")
         assert gen_cls is MagneticFieldGenerator
 
@@ -153,7 +153,7 @@ class TestMagneticFieldGeneral:
     def test_default_representation_is_tube(
         self, gen: MagneticFieldGenerator
     ) -> None:
-        """Default representation is TUBE."""
+        """The default representation is TUBE."""
         rep = gen.get_default_representation()
         assert rep.type == RepresentationType.TUBE
 
@@ -164,7 +164,7 @@ class TestMagneticFieldGeneral:
         assert obj.category == "physics"
 
     def test_bounding_box_finite(self, gen: MagneticFieldGenerator) -> None:
-        """Bounding box is finite."""
+        """Both corners of the bounding box have finite coordinates."""
         obj = gen.generate(
             params={"num_lines": _TEST_NUM_LINES},
             line_points=_TEST_LINE_POINTS,
@@ -174,7 +174,7 @@ class TestMagneticFieldGeneral:
     def test_same_seed_deterministic(
         self, gen: MagneticFieldGenerator
     ) -> None:
-        """Same seed produces identical output."""
+        """The same seed produces identical output."""
         obj1 = gen.generate(
             seed=42, params={"num_lines": _TEST_NUM_LINES},
             line_points=_TEST_LINE_POINTS,
@@ -196,13 +196,13 @@ class TestMagneticFieldGeneral:
     def test_invalid_field_type_raises(
         self, gen: MagneticFieldGenerator
     ) -> None:
-        """Invalid field_type raises ValueError."""
+        """generate raises ValueError for an invalid field_type."""
         with pytest.raises(ValueError, match="field_type must be one of"):
             gen.generate(params={"field_type": "invalid"})
 
     def test_negative_spread_raises(
         self, gen: MagneticFieldGenerator
     ) -> None:
-        """Negative spread raises ValueError."""
+        """generate raises ValueError for negative spread."""
         with pytest.raises(ValueError, match="spread must be positive"):
             gen.generate(params={"spread": -1.0})

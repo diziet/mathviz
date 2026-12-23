@@ -28,7 +28,7 @@ _LIB = "mathviz.demo_builder"
 
 
 def _make_math_object(name: str = "lorenz") -> MagicMock:
-    """Create a mock MathObject with mesh and point cloud."""
+    """Create a mock MathObject with a mesh and a point cloud."""
     obj = MagicMock()
     obj.generator_name = name
     obj.mesh = Mesh(
@@ -74,7 +74,7 @@ def _make_resolved_config() -> MagicMock:
 
 @pytest.fixture()
 def output_dir(tmp_path: Path) -> Path:
-    """Return a temporary output directory."""
+    """Return the path to the temporary dist directory."""
     return tmp_path / "dist"
 
 
@@ -94,7 +94,7 @@ def _mock_pipeline():
 
 
 def _mock_generators_fixture(metas: dict[str, GeneratorMeta]):
-    """Create patch context for list_generators, get_generator_meta, and config."""
+    """Return patches for list_generators, get_generator_meta, and config."""
     return (
         patch(
             f"{_LIB}.list_generators", return_value=list(metas.values())
@@ -110,7 +110,7 @@ def _mock_generators_fixture(metas: dict[str, GeneratorMeta]):
 
 @pytest.fixture()
 def _mock_generators_two():
-    """Mock list_generators and get_generator_meta for lorenz + gyroid."""
+    """Mock list_generators and get_generator_meta for lorenz and gyroid."""
     metas = {
         "lorenz": _make_generator_meta("lorenz", "attractors"),
         "gyroid": _make_generator_meta("gyroid", "geometry"),
@@ -130,16 +130,16 @@ class TestBuildDemoOutput:
 
     @pytest.mark.usefixtures("_mock_pipeline", "_mock_generators_two")
     def test_produces_index_html_and_manifest(self, output_dir: Path) -> None:
-        """Script produces dist/manifest.json."""
+        """The script writes dist/manifest.json."""
         build_demo.build_demo("all", output_dir, "preview")
 
-        # index.html comes from _copy_static_assets, which is mocked, so only the
-        # manifest is checked.
+        # The test mocks _copy_static_assets, which supplies index.html,
+        # so it checks only the manifest.
         assert (output_dir / "manifest.json").is_file()
 
     @pytest.mark.usefixtures("_mock_pipeline", "_mock_generators_two")
     def test_produces_data_directories(self, output_dir: Path) -> None:
-        """Script produces at least one dist/data/{name}/ directory."""
+        """The script creates at least one dist/data/{name}/ directory."""
         build_demo.build_demo("all", output_dir, "preview")
 
         data_dir = output_dir / "data"
@@ -171,7 +171,7 @@ class TestManifestSchema:
 
     @pytest.mark.usefixtures("_mock_pipeline", "_mock_generators_two")
     def test_manifest_entry_fields(self, output_dir: Path) -> None:
-        """Each manifest entry has required fields."""
+        """Each manifest entry contains the required fields."""
         build_demo.build_demo("all", output_dir, "preview")
         manifest = json.loads((output_dir / "manifest.json").read_text())
 
@@ -200,7 +200,7 @@ class TestGeneratorFiltering:
 
     @pytest.mark.usefixtures("_mock_pipeline", "_mock_generators_two")
     def test_manifest_matches_generator_count(self, output_dir: Path) -> None:
-        """Manifest entry count matches requested generators."""
+        """The number of manifest entries matches the number of requested generators."""
         build_demo.build_demo("lorenz,gyroid", output_dir, "preview")
 
         manifest = json.loads((output_dir / "manifest.json").read_text())
@@ -208,12 +208,12 @@ class TestGeneratorFiltering:
 
 
 class TestFailureHandling:
-    """A generator that fails is skipped, and the build continues."""
+    """The build skips failed generators and continues."""
 
     def test_failing_generator_skipped_with_warning(
         self, output_dir: Path
     ) -> None:
-        """A failing generator is skipped; other generators still export."""
+        """The build skips the failing generator and exports the others."""
         good_meta = _make_generator_meta("lorenz", "attractors")
         bad_meta = _make_generator_meta("broken", "attractors")
         metas = {"lorenz": good_meta, "broken": bad_meta}
@@ -249,8 +249,8 @@ class TestFailureHandling:
     def test_partial_directory_cleaned_on_export_failure(
         self, output_dir: Path
     ) -> None:
-        """When run_pipeline raises OSError, build_demo returns 0 and no data/failing
-        exists."""
+        """When run_pipeline raises OSError, build_demo returns 0 and the data/failing
+        directory does not exist."""
         meta = _make_generator_meta("failing", "attractors")
         metas = {"failing": meta}
 

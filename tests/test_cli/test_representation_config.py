@@ -74,7 +74,7 @@ class TestGenerateRepresentationConfig:
         assert data["point_count"] is not None and data["point_count"] > 0
 
     def test_project_config_representation_applies(self, isolated_cwd: Path) -> None:
-        """A [representation] section in mathviz.toml in the working directory applies."""
+        """generate applies [representation] from mathviz.toml in the working directory."""
         _write(isolated_cwd / "mathviz.toml", RAW_POINT_CLOUD_TOML)
         data = _generate_json()
         assert data["mesh_vertices"] is None

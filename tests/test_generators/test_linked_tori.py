@@ -25,7 +25,7 @@ def _split_into_components(math_obj):
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register the linked tori generator for each test."""
+    """Reset the registry and register LinkedToriGenerator for each test."""
     clear_registry(suppress_discovery=True)
     register(LinkedToriGenerator)
     yield
@@ -94,7 +94,7 @@ def test_three_tori_have_three_components(three_tori_obj) -> None:
 
 
 def test_vertex_count_scales_with_num_tori() -> None:
-    """Vertex count scales linearly with number of tori."""
+    """The vertex count increases linearly with the number of tori."""
     gen = LinkedToriGenerator()
     obj2 = gen.generate(params={"num_tori": 2}, grid_resolution=16)
     obj4 = gen.generate(params={"num_tori": 4}, grid_resolution=16)
@@ -125,7 +125,7 @@ def test_component_bounding_boxes_overlap(default_obj) -> None:
 
 
 def test_tori_centers_are_spaced_along_x() -> None:
-    """Tori centers are offset along the X axis by link_spacing."""
+    """Adjacent torus centers are link_spacing apart along the X axis."""
     gen = LinkedToriGenerator()
     spacing = 2.0
     obj = gen.generate(
@@ -158,7 +158,7 @@ def test_default_representation_surface_shell() -> None:
 
 
 def test_metadata_recorded(default_obj) -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object records the generator name, category, and parameters."""
     assert default_obj.generator_name == "linked_tori"
     assert default_obj.category == "parametric"
     assert isinstance(default_obj.parameters, dict)
@@ -167,7 +167,7 @@ def test_metadata_recorded(default_obj) -> None:
 
 
 def test_seed_recorded() -> None:
-    """Seed is recorded in MathObject."""
+    """MathObject records the seed."""
     gen = LinkedToriGenerator()
     obj = gen.generate(seed=777, grid_resolution=16)
     assert obj.seed == 777
@@ -188,14 +188,14 @@ def test_determinism() -> None:
 
 
 def test_num_tori_below_minimum_raises() -> None:
-    """num_tori below minimum raises ValueError."""
+    """The generator raises ValueError when num_tori is below the minimum."""
     gen = LinkedToriGenerator()
     with pytest.raises(ValueError, match="num_tori"):
         gen.generate(params={"num_tori": 1})
 
 
 def test_num_tori_above_maximum_raises() -> None:
-    """num_tori above maximum raises ValueError."""
+    """The generator raises ValueError when num_tori exceeds the maximum."""
     gen = LinkedToriGenerator()
     with pytest.raises(ValueError, match="num_tori"):
         gen.generate(params={"num_tori": 25})

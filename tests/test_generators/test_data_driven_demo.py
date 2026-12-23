@@ -20,7 +20,7 @@ from mathviz.generators.data_driven.soundwave import SoundwaveGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and re-register data-driven generators for each test."""
+    """Reset the registry and re-register the data-driven generators for each test."""
     clear_registry(suppress_discovery=True)
     register(HeightmapGenerator)
     register(BuildingExtrudeGenerator)
@@ -30,7 +30,7 @@ def _clean_registry():
 
 
 def _get_geometry(obj, attr: str):
-    """Extract the primary geometry array from a MathObject."""
+    """Return the first curve's points, the mesh vertices, or the scalar field from a MathObject."""
     if attr == "curves":
         return obj.curves[0].points
     if attr == "mesh":
@@ -44,14 +44,14 @@ def _get_geometry(obj, attr: str):
 
 
 def test_soundwave_demo_generates_successfully() -> None:
-    """Soundwave without input_file returns an object that passes validate_or_raise()."""
+    """When input_file is omitted, soundwave returns an object that passes validate_or_raise()."""
     gen = SoundwaveGenerator()
     obj = gen.generate(num_samples=64)
     obj.validate_or_raise()
 
 
 def test_soundwave_demo_produces_valid_curve() -> None:
-    """Soundwave demo produces a valid MathObject with non-empty geometry."""
+    """The soundwave demo produces a valid MathObject with a non-empty curve."""
     gen = SoundwaveGenerator()
     obj = gen.generate(num_samples=64)
 
@@ -72,14 +72,14 @@ def test_soundwave_demo_produces_valid_curve() -> None:
 
 
 def test_heightmap_demo_generates_successfully() -> None:
-    """Heightmap without input_file returns an object that passes validate_or_raise()."""
+    """When input_file is omitted, heightmap returns an object that passes validate_or_raise()."""
     gen = HeightmapGenerator()
     obj = gen.generate()
     obj.validate_or_raise()
 
 
 def test_heightmap_demo_produces_valid_field() -> None:
-    """Heightmap demo produces a valid MathObject with non-empty geometry."""
+    """The heightmap demo produces a valid MathObject with a non-empty scalar field."""
     gen = HeightmapGenerator()
     obj = gen.generate()
 
@@ -115,7 +115,7 @@ def test_building_extrude_demo_produces_valid_mesh() -> None:
     assert obj.bounding_box is not None
 
     # The demo data has 6 buildings.
-    # Each building has 8 vertices (4 bottom + 4 top)
+    # Each building has 8 vertices, with 4 at the bottom and 4 at the top.
     assert len(obj.mesh.vertices) >= 8
 
 
@@ -130,7 +130,7 @@ def test_building_extrude_demo_produces_valid_mesh() -> None:
     (BuildingExtrudeGenerator, "mesh", {}),
 ])
 def test_demo_is_deterministic(gen_cls, attr: str, gen_kwargs: dict) -> None:
-    """Demo output is deterministic: same seed produces identical geometry."""
+    """The same seed produces identical demo geometry."""
     gen = gen_cls()
     obj1 = gen.generate(seed=123, **gen_kwargs)
     obj2 = gen.generate(seed=123, **gen_kwargs)
@@ -157,13 +157,13 @@ def test_demo_different_seeds_differ(gen_cls, attr: str, gen_kwargs: dict) -> No
 
 
 # ---------------------------------------------------------------------------
-# Regression: input_file still works
+# Regression tests for generators with input_file set
 # ---------------------------------------------------------------------------
 
 
 @pytest.fixture()
 def test_wav(tmp_path: Path) -> Path:
-    """Create a simple WAV file with a sine wave."""
+    """Create a WAV file containing a sine wave."""
     path = tmp_path / "test.wav"
     sample_rate = 8000
     duration = 0.1

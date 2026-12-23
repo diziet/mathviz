@@ -47,14 +47,14 @@ def preview_html(client: TestClient) -> str:
 
 
 class TestAxesToggle:
-    """Tests for the Show Axes toggle checkbox."""
+    """Tests for the Show Axes checkbox."""
 
     def test_show_axes_toggle_exists(self, preview_html: str) -> None:
-        """Preview HTML contains a Show Axes toggle checkbox."""
+        """Preview HTML contains a Show Axes checkbox."""
         assert 'id="show-axes"' in preview_html
 
     def test_axes_toggle_defaults_to_off(self, preview_html: str) -> None:
-        """Axes toggle defaults to off (no checked attribute)."""
+        """The Show Axes checkbox defaults to off because it has no checked attribute."""
         match = re.search(r'<input[^>]*id="show-axes"[^>]*>', preview_html)
         assert match is not None
         tag = match.group(0)
@@ -70,7 +70,7 @@ class TestAxesToggle:
 
 
 class TestAxisLabelColors:
-    """Tests for axis label colors (X=red, Y=green, Z=blue)."""
+    """The X label is red, the Y label is green, and the Z label is blue."""
 
     def test_axis_color_x_red(self, preview_html: str) -> None:
         """Preview HTML contains the red #ff4444."""
@@ -96,7 +96,7 @@ class TestAxisLabelColors:
         assert "CanvasTexture" in preview_html
 
     def test_axis_label_text_xyz(self, preview_html: str) -> None:
-        """Axis labels display X, Y, Z text."""
+        """The axis labels read X, Y, and Z."""
         assert "text: 'X'" in preview_html
         assert "text: 'Y'" in preview_html
         assert "text: 'Z'" in preview_html
@@ -109,15 +109,15 @@ class TestStretchControls:
     """Tests for per-axis stretch (scale) controls."""
 
     def test_stretch_x_input_exists(self, preview_html: str) -> None:
-        """Preview HTML contains stretch X scale input."""
+        """Preview HTML contains an input for scaling along the X axis."""
         assert 'id="stretch-x"' in preview_html
 
     def test_stretch_y_input_exists(self, preview_html: str) -> None:
-        """Preview HTML contains stretch Y scale input."""
+        """Preview HTML contains an input for scaling along the Y axis."""
         assert 'id="stretch-y"' in preview_html
 
     def test_stretch_z_input_exists(self, preview_html: str) -> None:
-        """Preview HTML contains stretch Z scale input."""
+        """Preview HTML contains an input for scaling along the Z axis."""
         assert 'id="stretch-z"' in preview_html
 
     def test_stretch_number_inputs_exist(self, preview_html: str) -> None:
@@ -146,7 +146,7 @@ class TestStretchControls:
 
 
 class TestStretchBehavior:
-    """Tests for stretch behavior on geometry vs bounding box."""
+    """Tests how stretch affects the geometry and the bounding box."""
 
     def test_stretch_applies_to_mesh_group(self, preview_html: str) -> None:
         """Preview HTML contains meshGroup.scale.set."""
@@ -159,8 +159,8 @@ class TestStretchBehavior:
     def test_bounding_box_not_affected_by_stretch(
         self, preview_html: str
     ) -> None:
-        """The applyStretch function body does not mention bboxHelper."""
-        # Extract full applyStretch function body up to next function keyword
+        """The body of applyStretch does not contain bboxHelper."""
+        # Extract the body of applyStretch up to the next function keyword.
         stretch_fn = preview_html.split("function applyStretch")[1].split(
             "\nfunction "
         )[0]
@@ -171,7 +171,7 @@ class TestStretchBehavior:
     ) -> None:
         """displayGenerateResult calls applyStretch()."""
         # displayGenerateResult must call applyStretch after loading the geometry.
-        # This checks only that the call is present.
+        # This test checks only whether the call is present.
         display_fn = preview_html.split("async function displayGenerateResult")[
             1
         ].split("/* ──")[0]

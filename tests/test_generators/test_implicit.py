@@ -15,7 +15,7 @@ from mathviz.pipeline.runner import ExportConfig, run
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and re-register gyroid for each test."""
+    """Reset the registry and re-register the gyroid generator for each test."""
     clear_registry(suppress_discovery=True)
     register(GyroidGenerator)
     yield
@@ -28,7 +28,7 @@ def gyroid() -> GyroidGenerator:
     return GyroidGenerator()
 
 
-# Use low resolution for test speed
+# Use a low resolution to speed up the tests.
 _TEST_VOXEL_RESOLUTION = 32
 
 
@@ -38,7 +38,7 @@ _TEST_VOXEL_RESOLUTION = 32
 
 
 def test_default_gyroid_non_empty_mesh(gyroid: GyroidGenerator) -> None:
-    """Default gyroid produces a non-empty valid mesh."""
+    """The default gyroid produces a valid, non-empty mesh."""
     obj = gyroid.generate(voxel_resolution=_TEST_VOXEL_RESOLUTION)
     obj.validate_or_raise()
 
@@ -51,8 +51,8 @@ def test_default_gyroid_non_empty_mesh(gyroid: GyroidGenerator) -> None:
         faces=obj.mesh.faces,
         process=False,
     )
-    # The gyroid is an open surface (intersects the bounding box edges),
-    # so it won't be watertight. Check that it has non-degenerate area.
+    # The gyroid intersects the edges of the bounding box, so the mesh is open.
+    # Check that the mesh has positive area instead of checking watertightness.
     assert tri_mesh.area > 0
 
 
@@ -62,7 +62,7 @@ def test_default_gyroid_non_empty_mesh(gyroid: GyroidGenerator) -> None:
 
 
 def test_more_periods_increases_face_count(gyroid: GyroidGenerator) -> None:
-    """More periods produce more geometry (more unit cells)."""
+    """More periods produce more unit cells and more mesh faces."""
     obj_1 = gyroid.generate(
         params={"periods": 1}, voxel_resolution=_TEST_VOXEL_RESOLUTION,
     )
@@ -85,7 +85,7 @@ def test_more_periods_increases_face_count(gyroid: GyroidGenerator) -> None:
 def test_bounding_box_proportional_to_periods(
     gyroid: GyroidGenerator,
 ) -> None:
-    """Bounding box extent scales with periods."""
+    """The bounding box extent is proportional to periods."""
     obj_small = gyroid.generate(
         params={"periods": 1},
         voxel_resolution=_TEST_VOXEL_RESOLUTION,
@@ -112,7 +112,7 @@ def test_bounding_box_proportional_to_periods(
 
 
 def test_low_resolution_valid(gyroid: GyroidGenerator) -> None:
-    """voxel_resolution=32 still produces valid geometry."""
+    """The gyroid generator produces valid geometry at voxel_resolution=32."""
     obj = gyroid.generate(voxel_resolution=32)
     obj.validate_or_raise()
 
@@ -130,7 +130,7 @@ def test_low_resolution_valid(gyroid: GyroidGenerator) -> None:
 
 
 def test_full_pipeline_stl_roundtrip(tmp_path: Path) -> None:
-    """Full pipeline produces a valid STL that can be reimported."""
+    """The full pipeline produces a valid STL file that can be reimported."""
     out_path = tmp_path / "gyroid.stl"
 
     result = run(
@@ -159,7 +159,7 @@ def test_full_pipeline_stl_roundtrip(tmp_path: Path) -> None:
 
 
 def test_metadata_recorded(gyroid: GyroidGenerator) -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The MathObject records the generator name, category, and parameters."""
     obj = gyroid.generate(voxel_resolution=_TEST_VOXEL_RESOLUTION)
     assert obj.generator_name == "gyroid"
     assert obj.category == "implicit"
@@ -169,7 +169,7 @@ def test_metadata_recorded(gyroid: GyroidGenerator) -> None:
 
 
 def test_seed_recorded(gyroid: GyroidGenerator) -> None:
-    """Seed is recorded in the MathObject."""
+    """The MathObject records the seed."""
     obj = gyroid.generate(seed=999, voxel_resolution=_TEST_VOXEL_RESOLUTION)
     assert obj.seed == 999
 
@@ -180,7 +180,7 @@ def test_seed_recorded(gyroid: GyroidGenerator) -> None:
 
 
 def test_gyroid_registered_and_discoverable() -> None:
-    """Gyroid generator is discoverable via the registry."""
+    """The registry returns GyroidGenerator for "gyroid"."""
     gen_cls = get_generator("gyroid")
     assert gen_cls is GyroidGenerator
 
@@ -188,7 +188,7 @@ def test_gyroid_registered_and_discoverable() -> None:
 def test_default_representation_is_surface_shell(
     gyroid: GyroidGenerator,
 ) -> None:
-    """Default representation for gyroid is SURFACE_SHELL."""
+    """The default representation for the gyroid is SURFACE_SHELL."""
     rep = gyroid.get_default_representation()
     assert rep.type == RepresentationType.SURFACE_SHELL
 
@@ -214,13 +214,13 @@ def test_determinism_with_seed(gyroid: GyroidGenerator) -> None:
 
 
 def test_zero_periods_raises(gyroid: GyroidGenerator) -> None:
-    """Zero periods raises ValueError."""
+    """generate raises ValueError when periods is zero."""
     with pytest.raises(ValueError, match="periods must be >= 1"):
         gyroid.generate(params={"periods": 0})
 
 
 def test_low_voxel_resolution_raises(gyroid: GyroidGenerator) -> None:
-    """voxel_resolution below minimum raises ValueError."""
+    """generate raises ValueError when voxel_resolution is below the minimum."""
     with pytest.raises(ValueError, match="voxel_resolution must be >= 4"):
         gyroid.generate(voxel_resolution=2)
 

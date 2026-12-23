@@ -1,8 +1,8 @@
 """Tests for the Menger sponge fractal generator.
 
-Covers: level 0 single cube, level 1 and 3 sub-cube counts, level 3 mesh counts,
-registration, representation, determinism, parameter validation, and
-bounding box.
+The tests check the single cube at level 0, the sub-cube counts at levels 1 and 3,
+and the mesh counts at level 3. They also check registration, representation,
+determinism, parameter validation, and the bounding box.
 """
 
 import numpy as np
@@ -18,7 +18,7 @@ from mathviz.generators.fractals.menger_sponge import (
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register the Menger sponge generator."""
+    """Reset the registry and register the Menger sponge generator."""
     clear_registry(suppress_discovery=True)
     register(MengerSpongeGenerator)
     yield
@@ -29,14 +29,14 @@ def _clean_registry():
 
 
 def test_level_0_single_cube() -> None:
-    """Level 0 is a single cube: 24 vertices (4 per face) and 12 triangles."""
+    """Level 0 produces a single cube with 24 vertices (4 per face) and 12 triangles."""
     gen = MengerSpongeGenerator()
     obj = gen.generate(params={"level": 0})
     obj.validate_or_raise()
 
     assert obj.mesh is not None
-    # A single cube: 6 faces * 4 verts = 24 vertices (unshared per face)
-    # 6 faces * 2 triangles = 12 triangles
+    # Each of the 6 faces has 4 vertices of its own, for a total of 24 vertices.
+    # Each of the 6 faces has 2 triangles, for a total of 12 triangles.
     assert len(obj.mesh.faces) == 12
     assert len(obj.mesh.vertices) == 24
 
@@ -114,7 +114,7 @@ def test_alias_discoverable() -> None:
 
 
 def test_default_representation_surface_shell() -> None:
-    """Default representation is SURFACE_SHELL."""
+    """The default representation is SURFACE_SHELL."""
     gen = MengerSpongeGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.SURFACE_SHELL
@@ -124,7 +124,7 @@ def test_default_representation_surface_shell() -> None:
 
 
 def test_metadata_recorded() -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The object records the generator's name, category, and parameters."""
     gen = MengerSpongeGenerator()
     obj = gen.generate(params={"level": 1})
     assert obj.generator_name == "menger_sponge"
@@ -138,7 +138,7 @@ def test_metadata_recorded() -> None:
 
 
 def test_determinism() -> None:
-    """Same params produce identical geometry."""
+    """The same params produce identical geometry."""
     gen = MengerSpongeGenerator()
     obj1 = gen.generate(params={"level": 2}, seed=42)
     obj2 = gen.generate(params={"level": 2}, seed=42)
@@ -171,21 +171,21 @@ def test_vertices_within_bounding_box() -> None:
 
 
 def test_negative_level_raises() -> None:
-    """Negative level raises ValueError."""
+    """generate raises ValueError for a negative level."""
     gen = MengerSpongeGenerator()
     with pytest.raises(ValueError, match="level must be >= 0"):
         gen.generate(params={"level": -1})
 
 
 def test_level_exceeds_max_raises() -> None:
-    """Level above maximum raises ValueError."""
+    """generate raises ValueError when the level exceeds the maximum."""
     gen = MengerSpongeGenerator()
     with pytest.raises(ValueError, match="level must be <="):
         gen.generate(params={"level": 5})
 
 
 def test_nonpositive_size_raises() -> None:
-    """Size 0.0 and size -1.0 raise ValueError."""
+    """generate raises ValueError when size is 0.0 or -1.0."""
     gen = MengerSpongeGenerator()
     with pytest.raises(ValueError, match="size must be"):
         gen.generate(params={"size": 0.0})
@@ -197,7 +197,7 @@ def test_nonpositive_size_raises() -> None:
 
 
 def test_size_affects_extent() -> None:
-    """Larger size produces larger mesh extent."""
+    """Increasing size increases the extent of the mesh."""
     gen = MengerSpongeGenerator()
     obj_small = gen.generate(params={"level": 1, "size": 0.5})
     obj_large = gen.generate(params={"level": 1, "size": 2.0})

@@ -14,7 +14,7 @@ from mathviz.core.math_object import (
 
 
 def _valid_mesh() -> Mesh:
-    """Create a minimal valid mesh (single triangle)."""
+    """Create a minimal valid mesh with a single triangle."""
     vertices = np.array(
         [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]], dtype=np.float64
     )
@@ -35,7 +35,7 @@ def _valid_curve() -> Curve:
 
 
 class TestMathObjectNoGeometry:
-    """MathObject with no geometry (all None) fails validation."""
+    """A MathObject fails validation if all its geometry fields are None."""
 
     def test_no_geometry_fails_validation(self) -> None:
         obj = MathObject()
@@ -110,7 +110,7 @@ class TestPointCloudValidation:
 
     def test_mismatched_intensities_length(self) -> None:
         points = np.array([[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], dtype=np.float64)
-        intensities = np.array([0.5], dtype=np.float64)  # length 1, but 2 points
+        intensities = np.array([0.5], dtype=np.float64)  # 1 intensity for 2 points
         cloud = PointCloud(points=points, intensities=intensities)
         errors = cloud.validate()
         assert any("intensities length" in e for e in errors)
@@ -172,8 +172,8 @@ class TestMathObjectValidation:
         assert any(e.startswith("point_cloud:") for e in errors)
 
     def test_validate_or_raise_joins_all_errors(self) -> None:
-        """validate_or_raise raises ValueError containing "Invalid MathObject:" and
-        "no geometry"."""
+        """When a MathObject has no geometry, validate_or_raise raises ValueError.
+        The message contains "Invalid MathObject:" and "no geometry"."""
         obj = MathObject()  # no geometry
         with pytest.raises(ValueError) as exc_info:
             obj.validate_or_raise()

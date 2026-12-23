@@ -1,5 +1,5 @@
-"""Tests that README.md, docs/preview.md and docs/pipeline.md cover their required topics,
-and that the docs have no empty headings or dead links.
+"""Test that README.md, docs/preview.md and docs/pipeline.md cover their required topics.
+Check the docs for empty headings and dead links.
 """
 
 import re
@@ -80,7 +80,7 @@ class TestPreviewDocCompleteness:
 
     @pytest.mark.parametrize("feature", PREVIEW_UI_FEATURES)
     def test_preview_covers_feature(self, feature: str) -> None:
-        """Each UI feature is mentioned in preview.md."""
+        """preview.md mentions each UI feature."""
         content = read_text(DOCS_DIR / "preview.md").lower()
         assert feature.lower() in content, (
             f"UI feature '{feature}' not found in docs/preview.md"
@@ -97,7 +97,7 @@ class TestPipelineDocCompleteness:
 
     @pytest.mark.parametrize("stage", PIPELINE_STAGES)
     def test_pipeline_covers_stage(self, stage: str) -> None:
-        """Each pipeline stage is documented."""
+        """pipeline.md documents each pipeline stage."""
         content = read_text(DOCS_DIR / "pipeline.md").lower()
         assert stage in content, (
             f"Pipeline stage '{stage}' not found in docs/pipeline.md"
@@ -114,7 +114,7 @@ class TestMarkdownValidity:
         else [],
     )
     def test_no_broken_headers(self, filename: str) -> None:
-        """No empty headings (# with no text) in any doc file."""
+        """No doc file contains an empty heading (# with no text)."""
         path = DOCS_DIR / filename
         content = read_text(path)
         for i, line in enumerate(content.split("\n"), 1):

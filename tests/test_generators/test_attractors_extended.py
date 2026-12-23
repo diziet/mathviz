@@ -14,7 +14,7 @@ from tests.test_generators.conftest import TEST_STEPS_FAST as _TEST_STEPS
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register generators for each test."""
+    """Clear the registry and register the generators before each test."""
     clear_registry(suppress_discovery=True)
     register(RosslerGenerator)
     register(ChenGenerator)
@@ -26,7 +26,7 @@ def _clean_registry():
 
 
 def _assert_finite_nondegenerate(obj) -> None:
-    """Assert bounding box is finite and non-degenerate on all 3 axes."""
+    """Assert that the bounding box has finite coordinates and a positive extent on all 3 axes."""
     assert obj.bounding_box is not None
     min_c = np.array(obj.bounding_box.min_corner)
     max_c = np.array(obj.bounding_box.max_corner)
@@ -37,13 +37,13 @@ def _assert_finite_nondegenerate(obj) -> None:
 
 
 def _assert_no_nan(obj) -> None:
-    """Assert trajectory contains no NaN values."""
+    """Assert that the trajectory contains no NaN values."""
     assert obj.curves is not None
     assert not np.any(np.isnan(obj.curves[0].points))
 
 
 def _assert_deterministic(generator, seed: int = 42) -> None:
-    """Assert same seed produces identical output."""
+    """Assert that the same seed produces identical output."""
     obj1 = generator.generate(seed=seed, integration_steps=_TEST_STEPS)
     obj2 = generator.generate(seed=seed, integration_steps=_TEST_STEPS)
     assert obj1.curves is not None and obj2.curves is not None
@@ -74,7 +74,7 @@ def test_rossler_wider_than_tall() -> None:
     min_c = np.array(obj.bounding_box.min_corner)
     max_c = np.array(obj.bounding_box.max_corner)
     extents = max_c - min_c
-    # X-Y diagonal extent should exceed Z extent (folded-band is flat)
+    # The folded band is flat, so the X-Y diagonal should exceed the Z extent.
     xy_diagonal = np.sqrt(extents[0] ** 2 + extents[1] ** 2)
     z_extent = extents[2]
     assert xy_diagonal > z_extent, (
@@ -83,7 +83,7 @@ def test_rossler_wider_than_tall() -> None:
 
 
 def test_rossler_deterministic() -> None:
-    """Rössler is deterministic given seed."""
+    """The Rössler generator produces identical output for the same seed."""
     _assert_deterministic(RosslerGenerator())
 
 
@@ -101,7 +101,7 @@ def test_chen_finite_nondegenerate() -> None:
 
 
 def test_chen_deterministic() -> None:
-    """Chen is deterministic given seed."""
+    """The Chen generator produces identical output for the same seed."""
     _assert_deterministic(ChenGenerator())
 
 
@@ -126,7 +126,7 @@ def test_thomas_bounded_with_default_b() -> None:
     min_c = np.array(obj.bounding_box.min_corner)
     max_c = np.array(obj.bounding_box.max_corner)
     extents = max_c - min_c
-    # Bounded attractor: all extents should be < 20 (Thomas is compact)
+    # The Thomas attractor is compact, so each extent should be < 20.
     assert np.all(extents < 20.0), (
         f"Thomas attractor seems divergent: extents={extents}"
     )
@@ -134,7 +134,7 @@ def test_thomas_bounded_with_default_b() -> None:
 
 
 def test_thomas_deterministic() -> None:
-    """Thomas is deterministic given seed."""
+    """Thomas produces the same output for the same seed."""
     _assert_deterministic(ThomasGenerator())
 
 
@@ -152,7 +152,7 @@ def test_halvorsen_finite_nondegenerate() -> None:
 
 
 def test_halvorsen_deterministic() -> None:
-    """Halvorsen is deterministic given seed."""
+    """Halvorsen produces the same output for the same seed."""
     _assert_deterministic(HalvorsenGenerator())
 
 
@@ -170,7 +170,7 @@ def test_aizawa_finite_nondegenerate() -> None:
 
 
 def test_aizawa_deterministic() -> None:
-    """Aizawa is deterministic given seed."""
+    """Aizawa produces the same output for the same seed."""
     _assert_deterministic(AizawaGenerator())
 
 
@@ -186,7 +186,7 @@ def test_aizawa_deterministic() -> None:
     ids=["rossler", "chen", "thomas", "halvorsen", "aizawa"],
 )
 def test_default_representation_is_raw_point_cloud(gen_cls) -> None:
-    """All new attractors default to RAW_POINT_CLOUD representation."""
+    """All new attractors use RAW_POINT_CLOUD by default."""
     from mathviz.core.representation import RepresentationType
     gen = gen_cls()
     rep = gen.get_default_representation()

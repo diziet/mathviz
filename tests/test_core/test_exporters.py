@@ -55,10 +55,10 @@ def _make_cloud_obj() -> MathObject:
 
 
 class TestMeshExportNoMesh:
-    """STL export of a MathObject with no mesh raises a clear error."""
+    """STL export raises a clear error if the MathObject has no mesh."""
 
     def test_stl_export_no_mesh_raises(self, tmp_path: Path) -> None:
-        """Exporting STL from a MathObject without mesh raises MeshExportError."""
+        """STL export raises MeshExportError if the MathObject has no mesh."""
         obj = MathObject(
             point_cloud=PointCloud(
                 points=np.array([[0, 0, 0]], dtype=np.float64)
@@ -70,7 +70,7 @@ class TestMeshExportNoMesh:
 
 
 class TestPointCloudExportNoCloud:
-    """PLY cloud export of a MathObject with no point_cloud raises a clear error."""
+    """PLY cloud export raises a clear error if the MathObject has no point_cloud."""
 
     def test_ply_cloud_export_no_cloud_raises(self, tmp_path: Path) -> None:
         """Exporting PLY cloud from a MathObject without point_cloud raises error."""
@@ -83,7 +83,7 @@ class TestPointCloudExportNoCloud:
 
 
 class TestStlRoundTrip:
-    """STL round-trip: export then reimport via trimesh."""
+    """Export an STL file and reimport it with trimesh."""
 
     def test_stl_round_trip_vertex_count(self, tmp_path: Path) -> None:
         """Reimported STL has the same face count and at least as many vertices."""
@@ -92,17 +92,17 @@ class TestStlRoundTrip:
         export_mesh(obj, out_path)
 
         loaded = trimesh.load(str(out_path), file_type="stl")
-        # STL may split shared vertices; compare face count instead for exact match
+        # STL may split shared vertices, so only the face count must match exactly.
         assert loaded.faces.shape[0] == obj.mesh.faces.shape[0]
         # Vertex count should be >= original (STL duplicates per-face)
         assert loaded.vertices.shape[0] >= obj.mesh.vertices.shape[0]
 
 
 class TestSidecarAutoWrite:
-    """Sidecar .meta.json is auto-written alongside every geometry export."""
+    """Every geometry export automatically writes a .meta.json sidecar beside the exported file."""
 
     def test_mesh_export_writes_sidecar(self, tmp_path: Path) -> None:
-        """Mesh export auto-writes a .meta.json sidecar file."""
+        """Mesh export automatically writes a .meta.json sidecar file."""
         obj = _make_mesh_obj()
         out_path = tmp_path / "cube.stl"
         export_mesh(obj, out_path)
@@ -111,7 +111,7 @@ class TestSidecarAutoWrite:
         assert meta_path.exists(), f"Expected sidecar at {meta_path}"
 
     def test_cloud_export_writes_sidecar(self, tmp_path: Path) -> None:
-        """Point cloud export auto-writes a .meta.json sidecar file."""
+        """Point cloud export automatically writes a .meta.json sidecar file."""
         obj = _make_cloud_obj()
         out_path = tmp_path / "cloud.xyz"
         export_point_cloud(obj, out_path)
@@ -120,7 +120,7 @@ class TestSidecarAutoWrite:
         assert meta_path.exists(), f"Expected sidecar at {meta_path}"
 
     def test_obj_export_writes_sidecar(self, tmp_path: Path) -> None:
-        """OBJ mesh export auto-writes sidecar."""
+        """OBJ mesh export automatically writes a .meta.json sidecar file."""
         obj = _make_mesh_obj()
         out_path = tmp_path / "cube.obj"
         export_mesh(obj, out_path)
@@ -130,7 +130,7 @@ class TestSidecarAutoWrite:
 
 
 class TestSidecarContents:
-    """Sidecar contains generator_name, params, seed, and timestamp."""
+    """The sidecar contains generator_name, params, seed, and timestamp."""
 
     def test_sidecar_required_fields(self, tmp_path: Path) -> None:
         """Sidecar JSON contains all required reproducibility fields."""
@@ -148,7 +148,7 @@ class TestSidecarContents:
         assert "version" in meta
 
     def test_cloud_sidecar_fields(self, tmp_path: Path) -> None:
-        """Point cloud sidecar also contains required fields."""
+        """The point cloud sidecar contains the required fields."""
         obj = _make_cloud_obj()
         out_path = tmp_path / "cloud.ply"
         export_point_cloud(obj, out_path)
@@ -166,7 +166,7 @@ class TestPcdImportError:
     """PCD export without open3d installed raises ImportError with install instructions."""
 
     def test_pcd_raises_import_error(self, tmp_path: Path) -> None:
-        """PCD export raises ImportError directing user to install open3d."""
+        """PCD export raises ImportError with instructions to install open3d."""
         obj = _make_cloud_obj()
         with patch.dict(sys.modules, {"open3d": None}):
             with pytest.raises(ImportError, match="pip install mathviz\\[open3d\\]"):
@@ -177,7 +177,7 @@ class TestPlyCloudRoundTrip:
     """PLY cloud export writes one data line per point."""
 
     def test_ply_cloud_point_count(self, tmp_path: Path) -> None:
-        """PLY cloud export contains correct number of points."""
+        """The exported PLY file contains the same number of points as the input cloud."""
         obj = _make_cloud_obj()
         out_path = tmp_path / "cloud.ply"
         export_point_cloud(obj, out_path)

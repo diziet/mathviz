@@ -1,8 +1,8 @@
 """Tests for the Sierpinski tetrahedron (tetrix) fractal generator.
 
-Covers: level 0 single tetrahedron, level 1 produces 4 tetrahedra,
-vertex count scaling, registration, representation, determinism,
-parameter validation, bounding box, and full pipeline render.
+Level 0 produces a single tetrahedron. Level 1 produces 4 tetrahedra.
+The tests also check vertex count scaling, registration, representation,
+determinism, parameter validation, the bounding box, and rendering through the full pipeline.
 """
 
 import numpy as np
@@ -18,7 +18,7 @@ from mathviz.generators.fractals.sierpinski_tetrahedron import (
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register the Sierpinski tetrahedron generator."""
+    """Reset the registry and register the Sierpinski tetrahedron generator."""
     clear_registry(suppress_discovery=True)
     register(SierpinskiTetrahedronGenerator)
     yield
@@ -61,11 +61,11 @@ def test_level_1_valid_mesh() -> None:
     assert len(obj.mesh.vertices) == 48
 
 
-# --- Vertex/face count scales as expected ---
+# --- Vertex and face counts by level ---
 
 
 def test_counts_scale_with_level() -> None:
-    """Face count scales as 4^level * 4."""
+    """The mesh has 4^level * 4 faces."""
     gen = SierpinskiTetrahedronGenerator()
     for level in range(4):
         obj = gen.generate(params={"level": level})
@@ -91,19 +91,19 @@ def test_no_nan_or_inf_in_vertices() -> None:
 
 
 def test_registered_by_name() -> None:
-    """Generator is discoverable via the registry by name."""
+    """The registry returns the generator by name."""
     found = get_generator("sierpinski_tetrahedron")
     assert found is SierpinskiTetrahedronGenerator
 
 
 def test_alias_tetrix_discoverable() -> None:
-    """Generator is discoverable via the tetrix alias."""
+    """The registry returns the generator for the tetrix alias."""
     found = get_generator("tetrix")
     assert found is SierpinskiTetrahedronGenerator
 
 
 def test_alias_sierpinski_tetrix_discoverable() -> None:
-    """Generator is discoverable via the sierpinski_tetrix alias."""
+    """The registry returns the generator for the sierpinski_tetrix alias."""
     found = get_generator("sierpinski_tetrix")
     assert found is SierpinskiTetrahedronGenerator
 
@@ -122,7 +122,7 @@ def test_default_representation_surface_shell() -> None:
 
 
 def test_metadata_recorded() -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object records the generator name, category, and parameters."""
     gen = SierpinskiTetrahedronGenerator()
     obj = gen.generate(params={"level": 2})
     assert obj.generator_name == "sierpinski_tetrahedron"
@@ -136,7 +136,7 @@ def test_metadata_recorded() -> None:
 
 
 def test_determinism() -> None:
-    """Same params produce identical geometry."""
+    """The same parameters produce identical geometry."""
     gen = SierpinskiTetrahedronGenerator()
     obj1 = gen.generate(params={"level": 3}, seed=42)
     obj2 = gen.generate(params={"level": 3}, seed=42)
@@ -169,21 +169,21 @@ def test_vertices_within_bounding_box() -> None:
 
 
 def test_negative_level_raises() -> None:
-    """Negative level raises ValueError."""
+    """The generator raises ValueError when level is negative."""
     gen = SierpinskiTetrahedronGenerator()
     with pytest.raises(ValueError, match="level must be >= 0"):
         gen.generate(params={"level": -1})
 
 
 def test_level_exceeds_max_raises() -> None:
-    """Level above maximum raises ValueError."""
+    """The generator raises ValueError when level exceeds the maximum."""
     gen = SierpinskiTetrahedronGenerator()
     with pytest.raises(ValueError, match="level must be <="):
         gen.generate(params={"level": 9})
 
 
 def test_nonpositive_size_raises() -> None:
-    """Size 0.0 or -1.0 raises ValueError."""
+    """The generator raises ValueError when size is 0.0 or -1.0."""
     gen = SierpinskiTetrahedronGenerator()
     with pytest.raises(ValueError, match="size must be"):
         gen.generate(params={"size": 0.0})
@@ -210,7 +210,7 @@ def test_size_affects_extent() -> None:
 
 
 def test_registers_and_renders(tmp_path) -> None:
-    """Generator registers and produces exportable mesh via pipeline."""
+    """The generator registers and produces an exportable mesh through the pipeline."""
     from mathviz.core.container import Container, PlacementPolicy
     from mathviz.core.representation import RepresentationConfig
     from mathviz.pipeline.runner import ExportConfig, run

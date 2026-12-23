@@ -37,7 +37,7 @@ def _assert_mesh_watertight(mesh: Mesh) -> None:
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register all curve generators."""
+    """Reset the registry and register all curve generators."""
     clear_registry(suppress_discovery=True)
     register(LissajousCurveGenerator)
     register(LogarithmicSpiralGenerator)
@@ -54,7 +54,7 @@ def _clean_registry():
 
 
 def test_lissajous_curve_closed() -> None:
-    """Lissajous curve with integer frequencies is closed."""
+    """A Lissajous curve with integer frequencies is closed."""
     gen = LissajousCurveGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert obj.curves is not None
@@ -62,18 +62,18 @@ def test_lissajous_curve_closed() -> None:
 
 
 def test_lissajous_curve_no_nan() -> None:
-    """Lissajous curve has no NaN values."""
+    """The Lissajous curve points contain no NaN values."""
     gen = LissajousCurveGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert not np.any(np.isnan(obj.curves[0].points))
 
 
 def test_lissajous_curve_default_tube() -> None:
-    """Lissajous curve defaults to TUBE with thin radius."""
+    """The Lissajous curve defaults to TUBE with a small radius."""
     gen = LissajousCurveGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.TUBE
-    assert rep.tube_radius < 0.1  # thinner than knots
+    assert rep.tube_radius < 0.1  # The tube radius is smaller than the radius used for knots.
 
 
 # ===========================================================================
@@ -106,7 +106,7 @@ def test_logarithmic_spiral_extent_scales_with_turns() -> None:
 
 
 def test_logarithmic_spiral_open() -> None:
-    """Logarithmic spiral is an open curve."""
+    """A logarithmic spiral is an open curve."""
     gen = LogarithmicSpiralGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert obj.curves is not None
@@ -114,7 +114,7 @@ def test_logarithmic_spiral_open() -> None:
 
 
 def test_logarithmic_spiral_no_nan() -> None:
-    """Logarithmic spiral has no NaN values."""
+    """The logarithmic spiral points contain no NaN values."""
     gen = LogarithmicSpiralGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert not np.any(np.isnan(obj.curves[0].points))
@@ -126,7 +126,7 @@ def test_logarithmic_spiral_no_nan() -> None:
 
 
 def test_cardioid_closed() -> None:
-    """Cardioid curve is closed."""
+    """The cardioid is closed."""
     gen = CardioidGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert obj.curves is not None
@@ -134,14 +134,14 @@ def test_cardioid_closed() -> None:
 
 
 def test_cardioid_no_nan() -> None:
-    """Cardioid has no NaN values."""
+    """The cardioid points contain no NaN values."""
     gen = CardioidGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert not np.any(np.isnan(obj.curves[0].points))
 
 
 def test_cardioid_bounding_box_finite() -> None:
-    """Cardioid bounding box is finite."""
+    """The cardioid's bounding box has finite coordinates."""
     gen = CardioidGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert obj.bounding_box is not None
@@ -157,7 +157,7 @@ def test_cardioid_bounding_box_finite() -> None:
 
 
 def test_fibonacci_spiral_open() -> None:
-    """Fibonacci spiral is an open curve."""
+    """A Fibonacci spiral is an open curve."""
     gen = FibonacciSpiralGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert obj.curves is not None
@@ -165,14 +165,14 @@ def test_fibonacci_spiral_open() -> None:
 
 
 def test_fibonacci_spiral_no_nan() -> None:
-    """Fibonacci spiral has no NaN values."""
+    """The Fibonacci spiral points contain no NaN values."""
     gen = FibonacciSpiralGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert not np.any(np.isnan(obj.curves[0].points))
 
 
 def test_fibonacci_spiral_thin_tube() -> None:
-    """Fibonacci spiral defaults to thin tube radius."""
+    """The Fibonacci spiral has a small default tube radius."""
     gen = FibonacciSpiralGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.TUBE
@@ -195,7 +195,7 @@ def test_parabolic_envelope_produces_surface_mesh() -> None:
 
 
 def test_parabolic_envelope_category_is_surfaces() -> None:
-    """Parabolic envelope category is 'surfaces' since it produces a mesh."""
+    """The parabolic envelope belongs to the 'surfaces' category because it produces a mesh."""
     gen = ParabolicEnvelopeGenerator()
     assert gen.category == "surfaces"
     obj = gen.generate(curve_points=32)
@@ -203,7 +203,7 @@ def test_parabolic_envelope_category_is_surfaces() -> None:
 
 
 def test_parabolic_envelope_mesh_valid() -> None:
-    """Parabolic envelope mesh has valid face indices."""
+    """Each face index in the parabolic envelope mesh refers to an existing vertex."""
     gen = ParabolicEnvelopeGenerator()
     obj = gen.generate(curve_points=32)
     assert obj.mesh.faces.min() >= 0
@@ -211,14 +211,14 @@ def test_parabolic_envelope_mesh_valid() -> None:
 
 
 def test_parabolic_envelope_no_nan() -> None:
-    """Parabolic envelope has no NaN values."""
+    """The parabolic envelope mesh vertices contain no NaN values."""
     gen = ParabolicEnvelopeGenerator()
     obj = gen.generate(curve_points=32)
     assert not np.any(np.isnan(obj.mesh.vertices))
 
 
 def test_parabolic_envelope_bounding_box_finite() -> None:
-    """Parabolic envelope bounding box is finite."""
+    """The parabolic envelope's bounding box has finite coordinates."""
     gen = ParabolicEnvelopeGenerator()
     obj = gen.generate(curve_points=32)
     assert obj.bounding_box is not None
@@ -234,7 +234,7 @@ def test_parabolic_envelope_bounding_box_finite() -> None:
 
 
 def test_cardioid_tube_watertight() -> None:
-    """TUBE representation on cardioid produces watertight mesh."""
+    """The TUBE representation of a cardioid produces a watertight mesh."""
     result = run(
         "cardioid",
         container=Container.with_uniform_margin(),
@@ -249,7 +249,7 @@ def test_cardioid_tube_watertight() -> None:
 
 
 def test_lissajous_curve_tube_watertight() -> None:
-    """TUBE representation on Lissajous curve produces watertight mesh."""
+    """The TUBE representation of a Lissajous curve produces a watertight mesh."""
     result = run(
         "lissajous_curve",
         container=Container.with_uniform_margin(),

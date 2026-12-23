@@ -37,7 +37,7 @@ def _assert_mesh_watertight(mesh: Mesh) -> None:
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and re-register all knot generators for each test."""
+    """Reset the registry and re-register all knot generators for each test."""
     clear_registry(suppress_discovery=True)
     register(TorusKnotGenerator)
     register(FigureEightKnotGenerator)
@@ -53,12 +53,12 @@ def knot() -> TorusKnotGenerator:
     return TorusKnotGenerator()
 
 
-# Use fewer points for test speed
+# Use fewer points to speed up the tests.
 _TEST_CURVE_POINTS = 128
 
 
 # ---------------------------------------------------------------------------
-# "trefoil" alias resolves to torus_knot and produces p=2, q=3 defaults
+# The "trefoil" alias resolves to torus_knot with defaults p=2 and q=3
 # ---------------------------------------------------------------------------
 
 
@@ -69,7 +69,7 @@ def test_trefoil_alias_resolves_to_torus_knot() -> None:
 
 
 def test_trefoil_defaults_p2_q3() -> None:
-    """'trefoil' alias produces p=2, q=3 defaults via pipeline resolution."""
+    """When the pipeline resolves 'trefoil', it defaults to p=2 and q=3."""
     result = run(
         "trefoil",
         container=Container.with_uniform_margin(),
@@ -81,7 +81,7 @@ def test_trefoil_defaults_p2_q3() -> None:
 
 
 # ---------------------------------------------------------------------------
-# "cinquefoil" alias produces p=2, q=5 defaults
+# The "cinquefoil" alias defaults to p=2 and q=5
 # ---------------------------------------------------------------------------
 
 
@@ -92,7 +92,7 @@ def test_cinquefoil_alias_resolves_to_torus_knot() -> None:
 
 
 def test_cinquefoil_defaults_p2_q5() -> None:
-    """'cinquefoil' alias produces p=2, q=5 defaults via pipeline resolution."""
+    """When the pipeline resolves 'cinquefoil', it defaults to p=2 and q=5."""
     result = run(
         "cinquefoil",
         container=Container.with_uniform_margin(),
@@ -104,7 +104,7 @@ def test_cinquefoil_defaults_p2_q5() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Output curve is closed (first and last points coincident or close)
+# The output curve is closed. Its first and last points coincide or lie close together.
 # ---------------------------------------------------------------------------
 
 
@@ -131,7 +131,7 @@ def test_curve_endpoints_coincident(knot: TorusKnotGenerator) -> None:
 
 
 def test_full_pipeline_tube_produces_watertight_mesh() -> None:
-    """Full pipeline with TUBE produces a mesh with vertices and faces."""
+    """With the TUBE representation, the full pipeline produces a mesh with vertices and faces."""
     result = run(
         "torus_knot",
         container=Container.with_uniform_margin(),
@@ -148,12 +148,12 @@ def test_full_pipeline_tube_produces_watertight_mesh() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Explicit --param p=3 --param q=5 via alias still works (param override)
+# --param p=3 --param q=5 overrides the alias defaults
 # ---------------------------------------------------------------------------
 
 
 def test_param_override_via_alias() -> None:
-    """Explicit p and q params override alias defaults."""
+    """Explicit values for p and q override the alias defaults."""
     result = run(
         "trefoil",
         params={"p": 3, "q": 5},
@@ -166,7 +166,7 @@ def test_param_override_via_alias() -> None:
 
 
 def test_alias_provenance_recorded_in_generator_name() -> None:
-    """When resolved via alias, generator_name records the alias used."""
+    """When the pipeline resolves an alias, generator_name records that alias."""
     result = run(
         "trefoil",
         container=Container.with_uniform_margin(),
@@ -188,7 +188,7 @@ def test_canonical_name_registered() -> None:
 
 
 def test_metadata_recorded(knot: TorusKnotGenerator) -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The MathObject records the generator name, category, and parameters."""
     obj = knot.generate(curve_points=_TEST_CURVE_POINTS)
     assert obj.generator_name == "torus_knot"
     assert obj.category == "knots"
@@ -200,7 +200,7 @@ def test_metadata_recorded(knot: TorusKnotGenerator) -> None:
 
 
 def test_default_representation_is_tube(knot: TorusKnotGenerator) -> None:
-    """Default representation for torus knot is TUBE."""
+    """The default representation for the torus knot is TUBE."""
     rep = knot.get_default_representation()
     assert rep.type == RepresentationType.TUBE
     assert rep.tube_radius == 0.1
@@ -262,7 +262,7 @@ def test_negative_major_radius_raises(knot: TorusKnotGenerator) -> None:
 
 
 def test_minor_radius_exceeds_major_raises(knot: TorusKnotGenerator) -> None:
-    """Minor radius greater than major radius raises ValueError."""
+    """The generator raises ValueError when the minor radius exceeds the major radius."""
     with pytest.raises(ValueError, match="r must be less than R"):
         knot.generate(params={"R": 1.0, "r": 1.5})
 
@@ -284,7 +284,7 @@ def test_curve_points_in_params_warns(
     knot: TorusKnotGenerator,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """curve_points passed in params is ignored with a warning."""
+    """The generator ignores curve_points in params and logs a warning."""
     obj = knot.generate(
         params={"curve_points": 999},
         curve_points=_TEST_CURVE_POINTS,
@@ -317,7 +317,7 @@ def test_figure_eight_endpoints_close() -> None:
 
 
 def test_figure_eight_no_nan() -> None:
-    """Figure-eight knot has no NaN values."""
+    """The figure-eight knot's curve points contain no NaN values."""
     gen = FigureEightKnotGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert not np.any(np.isnan(obj.curves[0].points))
@@ -336,7 +336,7 @@ def test_figure_eight_default_representation() -> None:
 
 
 def test_lissajous_knot_coprime_produces_closed_curve() -> None:
-    """Lissajous knot with coprime frequencies produces a closed curve."""
+    """The Lissajous knot generator produces a closed curve when the frequencies are coprime."""
     gen = LissajousKnotGenerator()
     obj = gen.generate(
         params={"nx": 2, "ny": 3, "nz": 5},
@@ -356,7 +356,7 @@ def test_lissajous_knot_endpoints_close() -> None:
 
 
 def test_lissajous_knot_no_nan() -> None:
-    """Lissajous knot has no NaN values."""
+    """The Lissajous knot's curve points contain no NaN values."""
     gen = LissajousKnotGenerator()
     obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
     assert not np.any(np.isnan(obj.curves[0].points))
@@ -370,7 +370,7 @@ def test_lissajous_knot_default_representation() -> None:
 
 
 # ===========================================================================
-# Seven-crossing knots tests
+# Seven-crossing knot tests
 # ===========================================================================
 
 
@@ -425,12 +425,12 @@ def test_seven_crossing_no_nan() -> None:
 
 
 # ===========================================================================
-# TUBE representation on closed knots produces watertight meshes
+# The TUBE representation produces watertight meshes for closed knots
 # ===========================================================================
 
 
 def test_figure_eight_tube_watertight() -> None:
-    """TUBE representation on figure-eight knot produces watertight mesh."""
+    """The TUBE representation produces a watertight mesh for the figure-eight knot."""
     result = run(
         "figure_eight_knot",
         container=Container.with_uniform_margin(),

@@ -61,40 +61,40 @@ def _extract_js_function(html: str, func_name: str) -> str:
 
 
 def _extract_element(html: str, element_id: str) -> str:
-    """Extract an HTML element tag by id, or fail."""
+    """Find the HTML tag by id. Fail if no tag matches."""
     match = re.search(rf'<[^>]*id="{re.escape(element_id)}"[^>]*>', html)
     assert match is not None, f"Element {element_id!r} not found in HTML"
     return match.group(0)
 
 
 class TestTurntableToggle:
-    """Tests that turntable toggle exists and defaults to off."""
+    """Tests that the turntable toggle exists and defaults to off."""
 
     def test_turntable_toggle_exists(self, client: TestClient) -> None:
-        """Preview HTML contains a turntable toggle checkbox."""
+        """The preview HTML contains a checkbox for the turntable toggle."""
         html = _get_html(client)
         assert 'id="turntable-toggle"' in html
 
     def test_turntable_toggle_is_checkbox(self, client: TestClient) -> None:
-        """Turntable toggle is a checkbox input."""
+        """The turntable toggle is a checkbox input."""
         html = _get_html(client)
         tag = _extract_element(html, "turntable-toggle")
         assert 'type="checkbox"' in tag
 
     def test_turntable_defaults_to_off(self, client: TestClient) -> None:
-        """Turntable toggle is unchecked by default."""
+        """The turntable toggle is unchecked by default."""
         html = _get_html(client)
         tag = _extract_element(html, "turntable-toggle")
         assert "checked" not in tag
 
     def test_state_turntable_defaults_false(self, client: TestClient) -> None:
-        """JavaScript state initializes turntable to false."""
+        """The initial JavaScript state sets turntable to false."""
         html = _get_html(client)
         assert "turntable: false" in html
 
 
 class TestTurntableEnablesAutoRotate:
-    """Tests that enabling turntable sets controls.autoRotate to true."""
+    """Tests that enabling the turntable sets controls.autoRotate to true."""
 
     def test_set_turntable_sets_auto_rotate(self, client: TestClient) -> None:
         """setTurntable function sets controls.autoRotate."""
@@ -110,10 +110,10 @@ class TestTurntableEnablesAutoRotate:
 
 
 class TestSpeedSlider:
-    """Tests that speed slider adjusts controls.autoRotateSpeed."""
+    """Tests that the speed slider adjusts controls.autoRotateSpeed."""
 
     def test_speed_slider_exists(self, client: TestClient) -> None:
-        """Preview HTML contains a turntable speed slider."""
+        """The preview HTML contains a turntable speed slider."""
         html = _get_html(client)
         assert 'id="turntable-speed"' in html
 
@@ -126,13 +126,13 @@ class TestSpeedSlider:
         assert 'max="5"' in tag
 
     def test_speed_slider_default_value(self, client: TestClient) -> None:
-        """Speed slider defaults to 1."""
+        """The speed slider defaults to 1."""
         html = _get_html(client)
         tag = _extract_element(html, "turntable-speed")
         assert 'value="1"' in tag
 
     def test_speed_slider_disabled_by_default(self, client: TestClient) -> None:
-        """Speed slider is disabled when turntable is off."""
+        """The speed slider is disabled when the turntable is off."""
         html = _get_html(client)
         tag = _extract_element(html, "turntable-speed")
         assert "disabled" in tag
@@ -155,13 +155,13 @@ class TestExportButtonVisibility:
     """Tests for the export section's default state and the export controls."""
 
     def test_export_section_hidden_by_default(self, client: TestClient) -> None:
-        """Export section is not visible when turntable is off."""
+        """The export section is hidden when the turntable is off."""
         html = _get_html(client)
         tag = _extract_element(html, "turntable-export-section")
         assert 'class="visible"' not in tag
 
     def test_export_button_exists(self, client: TestClient) -> None:
-        """Export button exists in the HTML."""
+        """The HTML contains the export button."""
         html = _get_html(client)
         assert 'id="export-btn"' in html
 
@@ -173,7 +173,7 @@ class TestExportButtonVisibility:
         assert "visible" in body
 
     def test_export_format_select_exists(self, client: TestClient) -> None:
-        """Export format selector exists, and the page contains GIF and WebM."""
+        """The page contains the export format selector and the text GIF and WebM."""
         html = _get_html(client)
         assert 'id="export-format"' in html
         assert "GIF" in html
@@ -185,7 +185,7 @@ class TestExportButtonVisibility:
 
 
 class TestDisablingTurntable:
-    """Tests that disabling turntable stops rotation."""
+    """Tests that disabling the turntable stops rotation."""
 
     def test_set_turntable_false_stops_rotation(
         self, client: TestClient,
@@ -218,14 +218,14 @@ class TestTurntableWithViewModes:
     def test_turntable_uses_controls_auto_rotate(
         self, client: TestClient,
     ) -> None:
-        """Turntable uses OrbitControls.autoRotate (view-mode agnostic)."""
+        """The turntable uses OrbitControls.autoRotate in every view mode."""
         html = _get_html(client)
         body = _extract_js_function(html, "setTurntable")
         # autoRotate belongs to OrbitControls, so it applies in every view mode.
         assert "controls.autoRotate" in body
 
     def test_animate_calls_controls_update(self, client: TestClient) -> None:
-        """Animation loop calls controls.update() which handles autoRotate."""
+        """The animation loop calls controls.update() to apply autoRotate."""
         html = _get_html(client)
         body = _extract_js_function(html, "animate")
         assert "controls.update()" in body
@@ -248,7 +248,7 @@ class TestTurntableWithViewModes:
 
 
 class TestExportProgress:
-    """Tests for export progress indicator."""
+    """Tests for the export progress indicator."""
 
     def test_progress_overlay_exists(self, client: TestClient) -> None:
         """Export progress overlay element exists."""
@@ -289,7 +289,7 @@ class TestCaptureRestoreState:
     """Tests that turntable state is captured and restored."""
 
     def test_capture_includes_turntable(self, client: TestClient) -> None:
-        """captureUiState includes turntable flag."""
+        """captureUiState includes the turntable flag."""
         html = _get_html(client)
         body = _extract_js_function(html, "captureUiState")
         assert "turntable:" in body

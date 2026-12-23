@@ -25,7 +25,7 @@ def _manifold_check(mesh: Mesh) -> CheckResult:
 
 
 def _reference_boundary_count(faces: np.ndarray) -> int:
-    """Count sorted edge rows that np.unique(axis=0) reports exactly once."""
+    """Use np.unique(axis=0) to count sorted edge rows that occur exactly once."""
     edges = np.sort(faces[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), axis=1)
     _, counts = np.unique(edges, axis=0, return_counts=True)
     return int(np.sum(counts == 1))
@@ -51,7 +51,7 @@ class TestBoundaryEdgeCount:
         assert check.message == "Mesh has 3 boundary edges (open surface)"
 
     def test_quad_of_two_triangles_reports_four_boundary_edges(self) -> None:
-        """Two triangles that share one diagonal report 4 boundary edges."""
+        """The manifold check reports 4 boundary edges for two triangles that share one diagonal."""
         check = _manifold_check(_mesh_from_faces([[0, 1, 2], [0, 2, 3]], 4))
         assert check.message == "Mesh has 4 boundary edges (open surface)"
 

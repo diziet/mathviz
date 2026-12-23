@@ -40,7 +40,7 @@ class TestColorMapViewModeOption:
 
 
 class TestColorMapControlsVisibility:
-    """The color map controls start hidden and hold the metric and gradient
+    """The color map controls start hidden and include the metric and gradient
     selectors."""
 
     def test_colormap_controls_hidden_by_default(self, html: str) -> None:
@@ -58,7 +58,7 @@ class TestColorMapControlsVisibility:
         assert 'id="colormap-gradient"' in html
 
     def test_enter_colormap_shows_controls(self, html: str) -> None:
-        """Preview HTML has colormap-controls followed later by display and block."""
+        """The preview HTML contains colormap-controls, display and block in that order."""
         assert re.search(
             r"colormap-controls.*display.*block", html, re.DOTALL
         ), "enterColorMapMode should show colormap controls"
@@ -80,7 +80,7 @@ class TestHeightMetric:
 
 
 class TestDistanceMetric:
-    """Distance metric colors vertices by distance from origin."""
+    """The Distance metric colors vertices by their distance from the origin."""
 
     def test_distance_metric_option(self, html: str) -> None:
         """Distance metric is available in the metric selector."""
@@ -102,20 +102,20 @@ class TestMetricUpdateWithoutRegeneration:
         assert "function updateColorMap" in html
 
     def test_metric_change_calls_update(self, html: str) -> None:
-        """Preview HTML has updateColorMap somewhere after colormap-metric."""
+        """In the preview HTML, updateColorMap appears after colormap-metric."""
         assert re.search(
             r"colormap-metric.*updateColorMap", html, re.DOTALL
         ), "Metric change should trigger updateColorMap"
 
     def test_gradient_change_calls_update(self, html: str) -> None:
-        """Preview HTML has updateColorMap somewhere after colormap-gradient."""
+        """In the preview HTML, updateColorMap appears after colormap-gradient."""
         assert re.search(
             r"colormap-gradient.*updateColorMap", html, re.DOTALL
         ), "Gradient change should trigger updateColorMap"
 
 
 class TestGradientPresets:
-    """Gradient presets and the custom gradient are offered in the selector."""
+    """The selector offers gradient presets and a custom gradient."""
 
     @pytest.mark.parametrize("name", ["viridis", "inferno", "coolwarm", "rainbow"])
     def test_gradient_preset_option(self, html: str, name: str) -> None:
@@ -124,7 +124,7 @@ class TestGradientPresets:
         assert f'value="{name}"' in html
 
     def test_custom_gradient(self, html: str) -> None:
-        """Custom gradient option with color pickers is available."""
+        """The custom gradient option includes color pickers for the start and end colors."""
         assert 'value="custom"' in html
         assert 'id="colormap-start-color"' in html
         assert 'id="colormap-end-color"' in html
@@ -153,7 +153,7 @@ class TestColorMapWithGeometryTypes:
         ), "MeshStandardMaterial with vertexColors should be created"
 
     def test_buffer_attribute_for_colors(self, html: str) -> None:
-        """Vertex colors are set as a BufferAttribute on geometry."""
+        """The geometry stores vertex colors in a BufferAttribute."""
         assert re.search(
             r"setAttribute\('color'.*BufferAttribute", html, re.DOTALL
         ), "Color attribute should be set on geometry"
@@ -183,14 +183,14 @@ class TestExitColorMapMode:
         ), "Color attribute should be removed on exit"
 
     def test_exit_hides_controls(self, html: str) -> None:
-        """Preview HTML has exitColorMapMode, then colormap-controls, then none."""
+        """The preview HTML contains exitColorMapMode, colormap-controls and none in that order."""
         assert re.search(
             r"exitColorMapMode.*colormap-controls.*none", html, re.DOTALL
         ), "Controls should be hidden when exiting colormap mode"
 
     def test_mode_transition_triggers_exit(self, html: str) -> None:
-        """Preview HTML has viewMode !== 'colormap', then colormapActive, then
-        exitColorMapMode."""
+        """The preview HTML contains viewMode !== 'colormap', colormapActive and
+        exitColorMapMode in that order."""
         assert re.search(
             r"viewMode !== 'colormap'.*colormapActive.*exitColorMapMode",
             html,
@@ -199,7 +199,7 @@ class TestExitColorMapMode:
 
 
 class TestColorMapMaterialLifecycle:
-    """The colormap material swap disposes the materials it replaces."""
+    """swapColormapMaterial disposes of the materials it replaces."""
 
     def test_swap_helper_exists(self, html: str) -> None:
         """swapColormapMaterial function is defined."""
@@ -212,8 +212,8 @@ class TestColorMapMaterialLifecycle:
         ), "swapColormapMaterial should dispose previous material on re-entry"
 
     def test_exit_scoped_to_modified_objects(self, html: str) -> None:
-        """Preview HTML has if (child.userData.preColormapMaterial), later
-        deleteAttribute('color')."""
+        """In the preview HTML, deleteAttribute('color') appears after
+        if (child.userData.preColormapMaterial)."""
         assert re.search(
             r"if \(child\.userData\.preColormapMaterial\).*deleteAttribute\('color'\)",
             html,
@@ -229,7 +229,7 @@ class TestColorMapNormalization:
         assert "function normalizeValues" in html
 
     def test_sample_gradient_function(self, html: str) -> None:
-        """sampleGradient function exists for gradient interpolation."""
+        """The preview defines sampleGradient to interpolate gradient colors."""
         assert "function sampleGradient" in html
 
     def test_build_vertex_colors_function(self, html: str) -> None:

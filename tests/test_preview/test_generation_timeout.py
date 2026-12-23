@@ -1,4 +1,4 @@
-"""Tests for generation timeout and cancel mechanism."""
+"""Tests for generation timeouts and cancellation."""
 
 import os
 import pickle
@@ -35,7 +35,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _setup() -> None:
-    """Register torus if missing; reset the cache before the test."""
+    """Register torus if the registry lacks it. Reset the cache before the test."""
     _ensure_torus_registered()
     reset_cache()
 
@@ -93,12 +93,12 @@ class TestGenerationTimeout:
         assert "timed out" in data["detail"].lower()
 
     def test_timeout_configurable_via_env(self) -> None:
-        """Timeout is configurable via MATHVIZ_GENERATION_TIMEOUT."""
+        """MATHVIZ_GENERATION_TIMEOUT sets the generation timeout."""
         with patch.dict(os.environ, {"MATHVIZ_GENERATION_TIMEOUT": "60"}):
             assert get_timeout_seconds() == 60
 
     def test_timeout_default_is_300(self) -> None:
-        """Default timeout is 300 seconds."""
+        """The default timeout is 300 seconds."""
         with patch.dict(os.environ, {}, clear=True):
             os.environ.pop("MATHVIZ_GENERATION_TIMEOUT", None)
             assert get_timeout_seconds() == DEFAULT_TIMEOUT_SECONDS
@@ -112,7 +112,7 @@ class TestGenerationTimeout:
     def test_custom_timeout_passed_to_executor(
         self, client: TestClient, captured_submit_kwargs: dict[str, Any]
     ) -> None:
-        """Request with custom timeout passes that value to the executor."""
+        """When a request specifies a timeout, the server passes that value to the executor."""
         resp = client.post(
             "/api/generate",
             json={"generator": "torus", "seed": 42, "timeout": 60},
@@ -153,7 +153,7 @@ class TestCancelEndpoint:
     def test_cancel_returns_404_when_nothing_running(
         self, client: TestClient
     ) -> None:
-        """POST /api/generate/cancel returns 404 when nothing is running."""
+        """POST /api/generate/cancel returns 404 when no generation is running."""
         resp = client.post("/api/generate/cancel")
         assert resp.status_code == 404
         data = resp.json()
@@ -184,7 +184,7 @@ class TestCancelEndpoint:
 
 
 class TestNormalGeneration:
-    """Generation succeeds while the timeout is in place."""
+    """Generation succeeds with the timeout enabled."""
 
     def test_fast_generation_succeeds(self, client: TestClient) -> None:
         """A fast torus generation returns 200 and a geometry URL with the timeout on."""
@@ -202,17 +202,17 @@ class TestNormalGeneration:
 
 
 class TestPreviewUI:
-    """Tests for cancel button presence in preview HTML."""
+    """The preview HTML includes a cancel button."""
 
     def test_preview_html_has_cancel_button(self, client: TestClient) -> None:
-        """Preview HTML shows a cancel button."""
+        """The preview HTML contains a cancel button."""
         resp = client.get("/")
         assert resp.status_code == 200
         html = resp.text
         assert 'id="cancel-btn"' in html
 
     def test_preview_html_has_elapsed_timer(self, client: TestClient) -> None:
-        """Preview HTML shows an elapsed time element."""
+        """The preview HTML contains an element for elapsed time."""
         resp = client.get("/")
         html = resp.text
         assert 'id="loading-elapsed"' in html
@@ -275,7 +275,7 @@ class TestThreadBasedExecution:
         assert isinstance(pool, ThreadPoolExecutor)
 
     def test_executor_has_no_process_pool_for_single(self) -> None:
-        """GenerationExecutor has no _pool attribute, and its thread pool is a
+        """GenerationExecutor has no _pool attribute. Its thread pool is a
         ThreadPoolExecutor."""
         executor = GenerationExecutor()
         # _thread_pool is used for single, _batch_pool for batch
@@ -345,7 +345,7 @@ class TestThreadBasedExecution:
             placement=PlacementPolicy(),
         )
         assert direct.math_object is not None
-        # The two results are not compared; both calls must succeed.
+        # Both calls must succeed. The test does not compare their results.
         assert data["mesh_url"] is not None or data["cloud_url"] is not None
 
 
@@ -360,7 +360,7 @@ class TestBatchUsesProcessPool:
         pool.shutdown(wait=False)
 
     def test_batch_and_single_use_different_pool_types(self) -> None:
-        """Single uses ThreadPoolExecutor, batch uses ProcessPoolExecutor."""
+        """Single generation uses ThreadPoolExecutor. Batch generation uses ProcessPoolExecutor."""
         executor = GenerationExecutor()
         thread_pool = executor._ensure_thread_pool()
         batch_pool = executor._ensure_batch_pool(2)

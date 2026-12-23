@@ -13,7 +13,7 @@ from mathviz.generators.parametric.mobius_strip import MobiusStripGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register the Möbius strip for each test."""
+    """Reset the registry and register the Möbius strip generator before each test."""
     clear_registry(suppress_discovery=True)
     register(MobiusStripGenerator)
     yield
@@ -22,7 +22,7 @@ def _clean_registry():
 
 @pytest.fixture()
 def mesh_obj():
-    """Generate a Möbius strip mesh at default resolution."""
+    """Generate a Möbius strip mesh at the default resolution."""
     gen = MobiusStripGenerator()
     return gen.generate(grid_resolution=128)
 
@@ -44,7 +44,7 @@ def edge_lengths(mesh_obj):
 
 
 def _compute_face_normals(verts: np.ndarray, faces: np.ndarray) -> np.ndarray:
-    """Compute unnormalized face normals via cross product."""
+    """Compute each unnormalized face normal from the cross product of two edge vectors."""
     v0 = verts[faces[:, 0]]
     v1 = verts[faces[:, 1]]
     v2 = verts[faces[:, 2]]
@@ -84,7 +84,7 @@ def test_max_edge_under_3x_median(edge_lengths) -> None:
 
 
 def test_seam_face_areas_within_5x_interior(mesh_obj) -> None:
-    """Every face area, seam faces included, is at most 5x the median."""
+    """The area of each face, including each seam face, is at most 5x the median face area."""
     verts = mesh_obj.mesh.vertices
     faces = mesh_obj.mesh.faces
     areas = _compute_face_areas(verts, faces)
@@ -104,10 +104,10 @@ def test_vertex_normals_at_u0_have_magnitude(mesh_obj) -> None:
     normals = _compute_vertex_normals(verts, faces)
     magnitudes = np.linalg.norm(normals, axis=1)
 
-    # Row 0 vertices are indices 0..n-1 (exclude boundary corners
-    # at v=0 and v=n-1, which have fewer contributing faces)
+    # Row 0 contains vertices 0..n-1. Exclude the boundary corners at v=0
+    # and v=n-1 because fewer faces contribute to their normals.
     row0_mags = magnitudes[1:n - 1]
-    # Interior vertices exclude row 0, last row, and the duplicate row
+    # Exclude row 0, the last row, and the duplicate row from the interior vertices.
     interior_mags = magnitudes[n:n * (n - 1)]
     interior_mean = interior_mags.mean()
 
@@ -131,7 +131,7 @@ def test_produces_valid_mesh(mesh_obj) -> None:
 
 
 def test_no_nan_or_inf(mesh_obj) -> None:
-    """No NaN or infinite values in vertices."""
+    """Vertex coordinates contain no NaN or infinite values."""
     assert np.all(np.isfinite(mesh_obj.mesh.vertices))
 
 
@@ -142,7 +142,7 @@ def test_face_indices_valid(mesh_obj) -> None:
 
 
 def test_determinism() -> None:
-    """Same seed produces identical geometry."""
+    """The same seed produces identical geometry."""
     gen = MobiusStripGenerator()
     obj1 = gen.generate(seed=42, grid_resolution=32)
     obj2 = gen.generate(seed=42, grid_resolution=32)

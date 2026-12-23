@@ -1,4 +1,4 @@
-"""Tests for preview UI documentation completeness."""
+"""Tests for the completeness of the preview UI documentation."""
 
 import re
 
@@ -8,7 +8,7 @@ from tests.test_docs.conftest import DOCS_DIR, README_PATH, read_text
 
 PREVIEW_UI_DOC = DOCS_DIR / "preview-ui.md"
 
-# Every documented UI feature that must appear in preview-ui.md
+# preview-ui.md must mention each of these UI features.
 REQUIRED_FEATURES = [
     "generator browser",
     "cmd+k",
@@ -60,8 +60,8 @@ REQUIRED_FEATURES = [
     "screenshot",
 ]
 
-# Keyboard shortcuts handled in src/mathviz/static/index.html. Each string must
-# appear in preview-ui.md.
+# src/mathviz/static/index.html handles these keyboard shortcuts.
+# Each string must appear in preview-ui.md.
 CODE_KEYBOARD_SHORTCUTS = [
     "cmd+k",
     "ctrl+k",
@@ -95,7 +95,7 @@ class TestPreviewUiDocExists:
         )
 
     def test_no_empty_headings(self) -> None:
-        """No empty headings in preview-ui.md."""
+        """Every heading in preview-ui.md contains text."""
         content = read_text(PREVIEW_UI_DOC)
         for i, line in enumerate(content.split("\n"), 1):
             if re.match(r"^#{1,6}\s*$", line):
@@ -109,7 +109,7 @@ class TestPreviewUiFeatureCoverage:
 
     @pytest.mark.parametrize("feature", REQUIRED_FEATURES)
     def test_feature_documented(self, feature: str) -> None:
-        """Each UI feature is mentioned in preview-ui.md."""
+        """preview-ui.md mentions each required UI feature."""
         content = read_text(PREVIEW_UI_DOC).lower()
         assert feature.lower() in content, (
             f"UI feature '{feature}' not found in docs/preview-ui.md"
@@ -117,25 +117,25 @@ class TestPreviewUiFeatureCoverage:
 
 
 class TestKeyboardShortcutCoverage:
-    """Tests that each CODE_KEYBOARD_SHORTCUTS string is in preview-ui.md."""
+    """preview-ui.md contains every string in CODE_KEYBOARD_SHORTCUTS."""
 
     @pytest.mark.parametrize("shortcut", CODE_KEYBOARD_SHORTCUTS)
     def test_shortcut_documented(self, shortcut: str) -> None:
-        """Each shortcut string appears in preview-ui.md (any case)."""
+        """Each shortcut string appears in preview-ui.md regardless of case."""
         content = read_text(PREVIEW_UI_DOC).lower()
         assert shortcut.lower() in content, (
             f"Keyboard shortcut '{shortcut}' not found in docs/preview-ui.md"
         )
 
     def test_shortcut_section_exists(self) -> None:
-        """A dedicated keyboard shortcuts section exists."""
+        """preview-ui.md has a section for keyboard shortcuts."""
         content = read_text(PREVIEW_UI_DOC)
         assert "## Keyboard Shortcuts" in content, (
             "docs/preview-ui.md missing '## Keyboard Shortcuts' section"
         )
 
     def test_shortcut_table_has_entries(self) -> None:
-        """After "## Keyboard Shortcuts" come at least 8 table data rows."""
+        """At least 8 table data rows follow "## Keyboard Shortcuts"."""
         content = read_text(PREVIEW_UI_DOC)
         shortcuts_section = content.split("## Keyboard Shortcuts")[-1]
         table_rows = [

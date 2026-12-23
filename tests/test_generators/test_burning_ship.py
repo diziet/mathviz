@@ -18,7 +18,7 @@ from mathviz.pipeline.runner import ExportConfig, run
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and re-register generators for each test."""
+    """Reset the registry and re-register the generators for each test."""
     clear_registry(suppress_discovery=True)
     register(BurningShipGenerator)
     register(MandelbrotHeightmapGenerator)
@@ -43,7 +43,7 @@ _TEST_PIXEL_RESOLUTION = 64
 def test_produces_valid_scalar_field(
     burning_ship: BurningShipGenerator,
 ) -> None:
-    """Default parameters produce a non-empty scalar field of correct shape."""
+    """Default parameters produce a non-empty scalar field with the expected shape."""
     obj = burning_ship.generate(pixel_resolution=_TEST_PIXEL_RESOLUTION)
     obj.validate_or_raise()
 
@@ -57,12 +57,12 @@ def test_produces_valid_scalar_field(
 
 
 # ---------------------------------------------------------------------------
-# Output is distinct from Mandelbrot (asymmetric)
+# The Burning Ship field is asymmetric and differs from the Mandelbrot field
 # ---------------------------------------------------------------------------
 
 
 def test_output_distinct_from_mandelbrot() -> None:
-    """Burning Ship produces a different field than Mandelbrot at same region."""
+    """Burning Ship and Mandelbrot produce different fields for the same region."""
     shared_params_bs = {
         "center_x": -0.5,
         "center_y": 0.0,
@@ -93,10 +93,10 @@ def test_output_distinct_from_mandelbrot() -> None:
 def test_burning_ship_is_asymmetric(
     burning_ship: BurningShipGenerator,
 ) -> None:
-    """Burning Ship fractal is not symmetric about the real axis.
+    """The Burning Ship fractal is asymmetric about the real axis.
 
-    The Mandelbrot set is symmetric about Im=0, but the Burning Ship
-    is not — this is its defining visual characteristic.
+    The Mandelbrot set is symmetric about Im=0. Asymmetry about this axis
+    is the defining visual characteristic of the Burning Ship fractal.
     """
     obj = burning_ship.generate(
         params={"center_x": -0.4, "center_y": 0.0, "zoom": 1.0},
@@ -105,7 +105,7 @@ def test_burning_ship_is_asymmetric(
     assert obj.scalar_field is not None
     field = obj.scalar_field
 
-    # Flip vertically (about the real axis)
+    # Flip the field vertically about the real axis.
     flipped = field[::-1, :]
     assert not np.array_equal(field, flipped), (
         "Burning Ship should be asymmetric about the real axis"
@@ -136,7 +136,7 @@ def test_higher_resolution_produces_finer_grid(
 
 
 def test_burning_ship_registered() -> None:
-    """burning_ship is discoverable via the registry."""
+    """The registry returns BurningShipGenerator for the name burning_ship."""
     gen_cls = get_generator("burning_ship")
     assert gen_cls is BurningShipGenerator
 
@@ -144,7 +144,7 @@ def test_burning_ship_registered() -> None:
 def test_default_representation_is_heightmap_relief(
     burning_ship: BurningShipGenerator,
 ) -> None:
-    """Default representation is HEIGHTMAP_RELIEF."""
+    """The default representation is HEIGHTMAP_RELIEF."""
     rep = burning_ship.get_default_representation()
     assert rep.type == RepresentationType.HEIGHTMAP_RELIEF
 
@@ -181,7 +181,7 @@ def test_full_pipeline_renders(tmp_path: Path) -> None:
 def test_metadata_recorded(
     burning_ship: BurningShipGenerator,
 ) -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object records the generator name, category, and parameters."""
     obj = burning_ship.generate(pixel_resolution=_TEST_PIXEL_RESOLUTION)
     assert obj.generator_name == "burning_ship"
     assert obj.category == "fractals"
@@ -195,7 +195,7 @@ def test_metadata_recorded(
 def test_determinism(
     burning_ship: BurningShipGenerator,
 ) -> None:
-    """Same parameters produce identical scalar fields."""
+    """The same parameters produce identical scalar fields."""
     obj1 = burning_ship.generate(seed=42, pixel_resolution=_TEST_PIXEL_RESOLUTION)
     obj2 = burning_ship.generate(seed=42, pixel_resolution=_TEST_PIXEL_RESOLUTION)
 
@@ -209,18 +209,18 @@ def test_determinism(
 
 
 def test_zero_zoom_raises(burning_ship: BurningShipGenerator) -> None:
-    """Zero zoom raises ValueError."""
+    """generate raises ValueError when zoom is zero."""
     with pytest.raises(ValueError, match="zoom must be positive"):
         burning_ship.generate(params={"zoom": 0.0})
 
 
 def test_negative_height_scale_raises(burning_ship: BurningShipGenerator) -> None:
-    """Negative height_scale raises ValueError."""
+    """generate raises ValueError when height_scale is negative."""
     with pytest.raises(ValueError, match="height_scale must be positive"):
         burning_ship.generate(params={"height_scale": -1.0})
 
 
 def test_low_pixel_resolution_raises(burning_ship: BurningShipGenerator) -> None:
-    """pixel_resolution below minimum raises ValueError."""
+    """generate raises ValueError when pixel_resolution is below the minimum."""
     with pytest.raises(ValueError, match="pixel_resolution must be >= 4"):
         burning_ship.generate(pixel_resolution=2)

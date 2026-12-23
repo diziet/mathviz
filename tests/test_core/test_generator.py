@@ -1,4 +1,4 @@
-"""Tests for GeneratorBase, @register decorator, and generator registry."""
+"""Tests for GeneratorBase, the @register decorator, and the generator registry."""
 
 from typing import Any
 
@@ -17,7 +17,7 @@ from mathviz.core.generator import (
 from mathviz.core.math_object import BoundingBox, CoordSpace, MathObject, PointCloud
 
 # ---------------------------------------------------------------------------
-# Placeholder generators for testing registry mechanics
+# Placeholder generators for registry tests
 # ---------------------------------------------------------------------------
 
 
@@ -93,12 +93,12 @@ def test_register_with_aliases() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Test: alias and canonical resolve to the same class
+# Test: the alias and canonical name resolve to the same class
 # ---------------------------------------------------------------------------
 
 
 def test_alias_and_canonical_resolve_same_class() -> None:
-    """Alias and canonical name resolve to the same class."""
+    """The alias and canonical name resolve to the same class."""
 
     @register(aliases=["knot_alias"])
     class KnotGen(_BasePlaceholder):
@@ -108,12 +108,12 @@ def test_alias_and_canonical_resolve_same_class() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Test: duplicate registration raises error
+# Test: duplicate registration raises an error
 # ---------------------------------------------------------------------------
 
 
 def test_duplicate_name_raises() -> None:
-    """Duplicate name registration raises an error."""
+    """Registering the same name twice raises DuplicateRegistrationError."""
 
     @register
     class FirstGen(_BasePlaceholder):
@@ -127,7 +127,7 @@ def test_duplicate_name_raises() -> None:
 
 
 def test_duplicate_alias_raises() -> None:
-    """Duplicate alias registration raises an error."""
+    """Registering the same alias twice raises DuplicateRegistrationError."""
 
     @register(aliases=["shared_alias"])
     class GenA(_BasePlaceholder):

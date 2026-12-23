@@ -1,4 +1,4 @@
-"""Tests for POST /api/generate-batch endpoint."""
+"""Tests for the POST /api/generate-batch endpoint."""
 
 from typing import Any
 from unittest.mock import patch
@@ -22,7 +22,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _setup() -> None:
-    """Register torus if missing; reset the cache before the test."""
+    """Register torus if the registry lacks it. Reset the cache before the test."""
     _ensure_torus_registered()
     reset_cache()
 
@@ -100,7 +100,7 @@ class TestBatchGenerate:
         assert len(submit_calls) == 4
 
     def test_failed_panel_does_not_crash_batch(self, client: TestClient) -> None:
-        """Failed panels return error without crashing the batch."""
+        """If a panel fails, the batch returns an error for that panel and continues."""
         panels = [
             _make_panel(seed=1),
             {"generator": "nonexistent_gen_xyz", "params": {}, "seed": 2},
@@ -125,13 +125,13 @@ class TestBatchGenerate:
         assert resp.status_code == 200
         data = resp.json()
 
-        # Checks only that the ids are distinct, not that they follow request order.
+        # This test checks whether the IDs are distinct. It does not check request order.
         ids = [p["geometry_id"] for p in data["panels"]]
         assert len(set(ids)) == 3
 
     def test_batch_respects_timeout(self, client: TestClient) -> None:
-        """When submit_batch returns a timed-out result, the response has
-        timed_out True and an error on each panel."""
+        """When submit_batch returns a timed-out result, the response sets
+        timed_out to True and includes an error for each panel."""
         import mathviz.preview.server as server_mod
         from mathviz.preview.executor import (
             BATCH_TIMEOUT_ERROR,
@@ -160,14 +160,14 @@ class TestBatchGenerate:
             assert panel["error"] is not None
 
     def test_empty_panels_returns_400(self, client: TestClient) -> None:
-        """Empty panels list returns 400."""
+        """The endpoint returns 400 when the panels list is empty."""
         resp = client.post("/api/generate-batch", json={"panels": []})
         assert resp.status_code == 400
         assert "empty" in resp.json()["detail"].lower()
 
     def test_single_panel_batch_works(self, client: TestClient) -> None:
-        """A single-panel batch returns one panel with geometry_id and mesh_url,
-        no error."""
+        """A single-panel batch returns one panel with geometry_id and mesh_url.
+        The panel has no error."""
         panel = _make_panel(seed=42)
         resp = client.post("/api/generate-batch", json={"panels": [panel]})
         assert resp.status_code == 200
@@ -181,7 +181,7 @@ class TestBatchGenerate:
         """Two identical batch requests return the same geometry_id."""
         panel = _make_panel(seed=42)
 
-        # First call generates
+        # The first call generates the geometry.
         resp1 = client.post("/api/generate-batch", json={"panels": [panel]})
         assert resp1.status_code == 200
         gid1 = resp1.json()["panels"][0]["geometry_id"]

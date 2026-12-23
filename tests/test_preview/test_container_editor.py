@@ -24,7 +24,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> Generator[None, None, None]:
-    """Register torus if missing; reset the cache before and after the test."""
+    """Register torus if the registry lacks it. Reset the cache before and after the test."""
     _ensure_torus_registered()
     reset_cache()
     yield
@@ -130,10 +130,10 @@ class TestGenerateWithContainer:
 
 
 class TestUsableVolume:
-    """Tests for usable volume calculation correctness."""
+    """Tests for the usable volume calculation."""
 
     def test_usable_volume_formula(self) -> None:
-        """Usable volume is dimension - 2*margin per axis."""
+        """The usable length along each axis is dimension - 2*margin."""
         from mathviz.core.container import Container
 
         c = Container(
@@ -161,19 +161,19 @@ class TestContainerEditorHTML:
         assert 'id="container-panel"' in preview_html
 
     def test_html_contains_dimension_inputs(self, preview_html: str) -> None:
-        """Preview HTML contains W, H, D dimension inputs."""
+        """Preview HTML contains inputs for width (W), height (H), and depth (D)."""
         assert 'id="dim-w"' in preview_html
         assert 'id="dim-h"' in preview_html
         assert 'id="dim-d"' in preview_html
 
     def test_html_contains_margin_inputs(self, preview_html: str) -> None:
-        """Preview HTML contains margin X, Y, Z inputs."""
+        """Preview HTML contains inputs for the X, Y, and Z margins."""
         assert 'id="margin-x"' in preview_html
         assert 'id="margin-y"' in preview_html
         assert 'id="margin-z"' in preview_html
 
     def test_html_contains_usable_volume_display(self, preview_html: str) -> None:
-        """Preview HTML contains usable volume display."""
+        """Preview HTML contains the usable volume display."""
         assert 'id="usable-volume"' in preview_html
         assert "Usable:" in preview_html
 

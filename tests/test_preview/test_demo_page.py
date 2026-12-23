@@ -17,14 +17,14 @@ DEMO_JS_MODULES = [
 
 @pytest.fixture()
 def demo_html() -> str:
-    """Read demo.html content."""
+    """Read the contents of demo.html."""
     static = importlib.resources.files("mathviz").joinpath("static")
     return static.joinpath("demo.html").read_text(encoding="utf-8")
 
 
 @pytest.fixture()
 def demo_js_files() -> dict[str, str]:
-    """Read all demo JS module contents."""
+    """Read the contents of all demo JS modules."""
     static = importlib.resources.files("mathviz").joinpath("static")
     result = {}
     for name in DEMO_JS_MODULES:
@@ -86,7 +86,7 @@ def test_demo_loads_glb_from_relative_paths(
 
 
 def test_demo_has_no_backend_ui_elements(demo_html: str) -> None:
-    """demo.html does not include backend-dependent UI elements."""
+    """demo.html contains no UI elements that require the backend."""
     assert 'id="generator-search"' not in demo_html
     assert 'id="seed-input"' not in demo_html
     assert 'id="param-panel"' not in demo_html
@@ -99,7 +99,7 @@ def test_demo_has_no_backend_ui_elements(demo_html: str) -> None:
 
 
 def test_demo_retains_client_side_features(demo_html: str) -> None:
-    """demo.html contains the ids of the ten client-side controls listed below."""
+    """demo.html contains the IDs of the ten client-side controls listed below."""
     assert 'id="point-size"' in demo_html
     assert 'id="density-slider"' in demo_html
     assert 'id="show-bbox"' in demo_html

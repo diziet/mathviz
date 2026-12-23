@@ -52,7 +52,7 @@ def runner() -> CliRunner:
 
 @pytest.fixture
 def stl_file(tmp_path: Path) -> Path:
-    """Create a temporary STL file for testing."""
+    """Create a temporary STL file."""
     mesh = trimesh.creation.box(extents=(1, 1, 1))
     path = tmp_path / "test_cube.stl"
     mesh.export(str(path), file_type="stl")
@@ -63,10 +63,10 @@ def stl_file(tmp_path: Path) -> Path:
 
 
 class TestViewerHTML:
-    """Tests for the / endpoint serving the Three.js viewer."""
+    """Tests that / serves the Three.js viewer."""
 
     def test_root_serves_html(self, client: TestClient) -> None:
-        """GET / returns HTML containing Three.js setup."""
+        """GET / returns HTML that sets up Three.js."""
         resp = client.get("/")
         assert resp.status_code == 200
         assert "text/html" in resp.headers["content-type"]
@@ -78,7 +78,7 @@ class TestViewerHTML:
         assert "OrbitControls" in resp.text
 
     def test_html_contains_view_mode_toggles(self, client: TestClient) -> None:
-        """Viewer HTML has shaded/wireframe/point cloud view mode options."""
+        """Viewer HTML offers shaded, wireframe, and point cloud view modes."""
         resp = client.get("/")
         html = resp.text
         assert 'value="shaded"' in html
@@ -86,7 +86,7 @@ class TestViewerHTML:
         assert 'value="vertex"' in html
 
     def test_html_contains_background_toggle(self, client: TestClient) -> None:
-        """Viewer HTML has a background toggle control."""
+        """Viewer HTML has a background toggle."""
         resp = client.get("/")
         assert "toggle-bg" in resp.text
 
@@ -114,7 +114,7 @@ class TestViewerHTML:
         assert "show-bbox" in resp.text
 
     def test_html_parses_query_params(self, client: TestClient) -> None:
-        """Viewer HTML contains code to parse URL query params."""
+        """Viewer HTML contains code to parse URL query parameters."""
         resp = client.get("/")
         assert "URLSearchParams" in resp.text
 
@@ -128,7 +128,7 @@ class TestViewerHTML:
 
 
 class TestQueryParamForwarding:
-    """Tests that the viewer page has the query-param parser."""
+    """Tests that the viewer page includes code to parse query parameters."""
 
     def test_generator_param_in_html(self, client: TestClient) -> None:
         """With a generator query param, / returns 200 and HTML containing parseQueryParams."""
@@ -171,7 +171,7 @@ class TestFileServing:
     def test_gltf_file_served_with_json_content_type(
         self, client: TestClient, tmp_path: Path,
     ) -> None:
-        """GLTF files are served with model/gltf+json content type."""
+        """/api/file serves GLTF files with the content type model/gltf+json."""
         gltf_path = tmp_path / "test.gltf"
         gltf_path.write_text('{"asset":{"version":"2.0"}}', encoding="utf-8")
         set_served_file(str(gltf_path))
@@ -187,20 +187,20 @@ class TestPreviewCLI:
     """Tests for the mathviz preview CLI command."""
 
     def test_preview_generator_no_open(self, runner: CliRunner) -> None:
-        """mathviz preview torus --no-open starts server."""
+        """mathviz preview torus --no-open starts the server."""
         with patch("uvicorn.run") as mock_run:
             result = runner.invoke(cli_app, ["preview", "torus", "--no-open"])
             assert result.exit_code == 0
             mock_run.assert_called_once()
 
     def test_preview_file_no_open(self, runner: CliRunner, stl_file: Path) -> None:
-        """mathviz preview <stl_file> --no-open exits 0."""
+        """mathviz preview <stl_file> --no-open exits with status 0."""
         with patch("uvicorn.run"):
             result = runner.invoke(cli_app, ["preview", str(stl_file), "--no-open"])
             assert result.exit_code == 0
 
     def test_preview_with_params(self, runner: CliRunner) -> None:
-        """mathviz preview torus --param major_radius=2.0 --no-open exits 0."""
+        """mathviz preview torus --param major_radius=2.0 --no-open exits with status 0."""
         with patch("uvicorn.run"):
             result = runner.invoke(
                 cli_app,
@@ -209,7 +209,7 @@ class TestPreviewCLI:
             assert result.exit_code == 0
 
     def test_preview_prints_url(self, runner: CliRunner) -> None:
-        """Preview command prints the URL to the console."""
+        """The preview command prints the URL to the console."""
         with patch("uvicorn.run"):
             result = runner.invoke(cli_app, ["preview", "torus", "--no-open"])
             assert "http://127.0.0.1:8000/" in result.output
@@ -229,7 +229,7 @@ class TestPreviewCLI:
 
 
 class TestServerShutdown:
-    """Tests for the uvicorn.run call of the preview command."""
+    """Tests how the preview command calls uvicorn.run."""
 
     def test_uvicorn_run_is_called_with_correct_app(self, runner: CliRunner) -> None:
         """`preview torus --no-open` passes "mathviz.preview.server:app" to uvicorn.run as

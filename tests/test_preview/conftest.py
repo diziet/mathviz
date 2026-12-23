@@ -1,4 +1,4 @@
-"""Shared test helpers for preview tests."""
+"""Shared helpers for preview tests."""
 
 from pathlib import Path
 from typing import Any
@@ -20,7 +20,7 @@ from mathviz.preview.thumbnails import (
 
 @pytest.fixture(autouse=True)
 def _use_temp_disk_cache(tmp_path: Path) -> None:
-    """Use a temp directory for disk cache so tests don't hit ~/.mathviz/cache."""
+    """Use a temporary directory for the disk cache so tests do not access ~/.mathviz/cache."""
     original = get_disk_cache()
     set_disk_cache(DiskCache(cache_dir=tmp_path / "disk_cache"))
     yield
@@ -28,7 +28,7 @@ def _use_temp_disk_cache(tmp_path: Path) -> None:
 
 
 def make_snapshot_request(geometry_id: str) -> dict[str, Any]:
-    """Build a standard snapshot request body with default container."""
+    """Build a standard snapshot request body with the default container."""
     c = Container()
     return {
         "generator": "torus",
@@ -47,7 +47,7 @@ def make_snapshot_request(geometry_id: str) -> dict[str, Any]:
 
 
 def ensure_torus_registered() -> None:
-    """Re-register the torus generator if missing."""
+    """Re-register the torus generator if the registry lacks an entry for torus."""
     import mathviz.core.generator as gen_mod
 
     if "torus" not in gen_mod._alias_map:

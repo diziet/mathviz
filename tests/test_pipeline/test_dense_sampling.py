@@ -44,7 +44,7 @@ def _make_cube_obj() -> MathObject:
 
 
 def test_hard_caps_are_5_million() -> None:
-    """Hard ceiling constants are 5,000,000."""
+    """Both hard caps are 5,000,000 samples."""
     assert MAX_DENSE_SAMPLES == 5_000_000
     assert MAX_RESOLUTION_SCALED_SAMPLES == 5_000_000
 
@@ -75,7 +75,7 @@ def test_client_specified_max_samples_below_cap_is_respected() -> None:
 
 
 def test_client_edge_sampling_respects_cap() -> None:
-    """Edge sampling also respects a client-specified cap."""
+    """Edge sampling returns at most the number of points the client specifies."""
     obj = _make_cube_obj()
     client_cap = 100
     result = apply_edge_sampling(obj, max_samples=client_cap)

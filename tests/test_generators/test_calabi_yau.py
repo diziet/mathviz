@@ -10,7 +10,7 @@ from mathviz.generators.parametric.calabi_yau import CalabiYauGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register Calabi-Yau for each test."""
+    """Reset the registry and register CalabiYauGenerator for each test."""
     clear_registry(suppress_discovery=True)
     register(CalabiYauGenerator)
     yield
@@ -35,16 +35,16 @@ def test_default_produces_valid_mesh() -> None:
 
 
 def test_mesh_vertex_face_counts() -> None:
-    """Verify expected vertex and face counts for multi-patch surface."""
+    """Check the vertex and face counts for a surface with multiple patches."""
     gen = CalabiYauGenerator()
     n = 5
     res = 16
     obj = gen.generate(params={"n": n}, grid_resolution=res)
 
     assert obj.mesh is not None
-    # n patches, each with res*res vertices
+    # Each of the n patches has res*res vertices.
     assert len(obj.mesh.vertices) == n * res * res
-    # n patches, each with 2*(res-1)*(res-1) faces (open grid)
+    # Each of the n patches is an open grid with 2*(res-1)*(res-1) faces.
     expected_faces = n * 2 * (res - 1) * (res - 1)
     assert len(obj.mesh.faces) == expected_faces
 
@@ -65,11 +65,11 @@ def test_different_n_values_produce_distinct_geometries() -> None:
     assert obj5.mesh is not None
     assert obj7.mesh is not None
 
-    # Different n → different vertex counts (n * res^2)
+    # Changing n changes the vertex count (n * res^2).
     assert len(obj3.mesh.vertices) != len(obj5.mesh.vertices)
     assert len(obj5.mesh.vertices) != len(obj7.mesh.vertices)
 
-    # At the same grid resolution, the shapes also differ in bounding box extent.
+    # At the same grid resolution, the meshes also have different bounding box extents.
     extent3 = np.ptp(obj3.mesh.vertices, axis=0)
     extent5 = np.ptp(obj5.mesh.vertices, axis=0)
     assert not np.allclose(extent3, extent5, atol=0.01)
@@ -87,14 +87,14 @@ def test_registered_and_discoverable() -> None:
 
 
 def test_default_representation_surface_shell() -> None:
-    """Default representation is SURFACE_SHELL."""
+    """The default representation is SURFACE_SHELL."""
     gen = CalabiYauGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.SURFACE_SHELL
 
 
 def test_metadata_recorded() -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object records the generator name, category, and parameters."""
     gen = CalabiYauGenerator()
     obj = gen.generate(grid_resolution=16)
     assert obj.generator_name == "calabi_yau"
@@ -110,14 +110,14 @@ def test_metadata_recorded() -> None:
 
 
 def test_seed_recorded() -> None:
-    """Seed is recorded in MathObject."""
+    """MathObject stores the seed."""
     gen = CalabiYauGenerator()
     obj = gen.generate(seed=999, grid_resolution=16)
     assert obj.seed == 999
 
 
 def test_determinism() -> None:
-    """Same seed and params produce identical geometry."""
+    """The same seed and parameters produce identical geometry."""
     gen = CalabiYauGenerator()
     obj1 = gen.generate(seed=42, grid_resolution=16)
     obj2 = gen.generate(seed=42, grid_resolution=16)
@@ -168,7 +168,7 @@ def test_invalid_n_too_high_raises_value_error() -> None:
 
 
 def test_invalid_grid_resolution_raises_value_error() -> None:
-    """grid_resolution below minimum raises ValueError."""
+    """generate raises ValueError when grid_resolution is below the minimum."""
     gen = CalabiYauGenerator()
     with pytest.raises(ValueError, match="grid_resolution must be >= 4"):
         gen.generate(grid_resolution=2)

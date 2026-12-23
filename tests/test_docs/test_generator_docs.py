@@ -26,7 +26,7 @@ def _get_concrete_generators() -> list[type[GeneratorBase]]:
         sub = cls.__subclasses__()
         if sub:
             stack.extend(sub)
-        # Only include generators from the mathviz.generators package
+        # Include only generators from the mathviz.generators package.
         module = getattr(cls, "__module__", "") or ""
         if cls.name and module.startswith("mathviz.generators"):
             result.append(cls)
@@ -34,12 +34,12 @@ def _get_concrete_generators() -> list[type[GeneratorBase]]:
 
 
 def _get_all_generator_names() -> list[str]:
-    """Return sorted list of all registered generator names."""
+    """Return a sorted list of all registered generator names."""
     return sorted({cls.name for cls in _get_concrete_generators()})
 
 
 def _get_all_categories() -> set[str]:
-    """Return set of all registered generator categories."""
+    """Return the set of all registered generator categories."""
     return {cls.category for cls in _get_concrete_generators()}
 
 
@@ -49,12 +49,12 @@ def _get_generator_count() -> int:
 
 
 def _extract_doc_headings(content: str) -> set[str]:
-    """Extract all h3 headings (### name) from markdown content."""
+    """Extract all h3 headings (### name) from Markdown."""
     return {m.group(1) for m in re.finditer(r"^### (\S+)", content, re.MULTILINE)}
 
 
 def _extract_doc_h2_headings(content: str) -> set[str]:
-    """Extract all h2 headings (## Name) from markdown content."""
+    """Extract all h2 headings (## Name) from Markdown."""
     return {m.group(1) for m in re.finditer(r"^## (.+)$", content, re.MULTILINE)}
 
 
@@ -75,7 +75,7 @@ class TestEntryContents:
     """Every entry has a description, a parameter table or note, and a command."""
 
     def _get_section(self, gen_doc: str, name: str) -> str:
-        """Extract the section for a generator between its h3 and the next h2/h3."""
+        """Extract the text between a generator's h3 heading and the next h2 or h3 heading."""
         pattern = rf"^### {re.escape(name)}\s*\n(.*?)(?=^###? |\Z)"
         match = re.search(pattern, gen_doc, re.MULTILINE | re.DOTALL)
         assert match is not None, f"Could not find section for '{name}'"
@@ -83,7 +83,7 @@ class TestEntryContents:
 
     @pytest.mark.parametrize("name", _get_all_generator_names())
     def test_entry_has_description(self, gen_doc: str, name: str) -> None:
-        """Each generator entry has descriptive text (not just a table)."""
+        """Each generator entry includes a description outside the table."""
         section = self._get_section(gen_doc, name)
         # Keep only prose lines: drop table rows, code fences, and the generated
         # Aliases, Resolution, Output, Recommended and parameter-note lines.
@@ -124,10 +124,10 @@ class TestEntryContents:
 
 
 class TestNoPhantomGenerators:
-    """No generator is listed in docs that doesn't exist in the registry."""
+    """Every generator listed in the documentation is in the registry."""
 
     def test_no_phantom_generators(self) -> None:
-        """Every h3 heading in docs/generators.md is a registered generator."""
+        """Every h3 heading in docs/generators.md names a registered generator."""
         gen_doc = read_text(GENERATORS_DOC)
         doc_headings = _extract_doc_headings(gen_doc)
         registered = set(_get_all_generator_names())
@@ -138,10 +138,10 @@ class TestNoPhantomGenerators:
 
 
 class TestReadmeGeneratorCount:
-    """README generator count matches the actual registry count."""
+    """The generator count in README matches the registry count."""
 
     def test_readme_count_matches_registry(self) -> None:
-        """The '**N generators**' in README matches the registry count."""
+        """In README, N in '**N generators**' matches the registry count."""
         readme = read_text(README_PATH)
         match = re.search(r"\*\*(\d+) generators\*\*", readme)
         assert match is not None, (

@@ -1,7 +1,7 @@
 """Tests for parametric surface generators added in Task 20.
 
-Covers: klein_bottle, mobius_strip, superellipsoid, spherical_harmonics,
-lissajous_surface, boy_surface, enneper_surface.
+The tests cover klein_bottle, mobius_strip, superellipsoid, spherical_harmonics,
+lissajous_surface, boy_surface, and enneper_surface.
 """
 
 import numpy as np
@@ -33,7 +33,7 @@ _ALL_GENERATORS = [
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register all generators for each test."""
+    """Reset the registry and register all generators for each test."""
     clear_registry(suppress_discovery=True)
     for gen_cls in _ALL_GENERATORS:
         register(gen_cls)
@@ -42,13 +42,13 @@ def _clean_registry():
 
 
 # ---------------------------------------------------------------------------
-# Each generator produces a non-empty mesh at default params
+# Each generator produces a non-empty mesh with default parameters
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("gen_cls", _ALL_GENERATORS, ids=lambda c: c.name)
 def test_default_produces_nonempty_mesh(gen_cls: type) -> None:
-    """Each generator produces a valid, non-empty mesh at defaults."""
+    """Each generator produces a valid, non-empty mesh with default parameters."""
     gen = gen_cls()
     obj = gen.generate(grid_resolution=32)
     obj.validate_or_raise()
@@ -60,7 +60,7 @@ def test_default_produces_nonempty_mesh(gen_cls: type) -> None:
 
 
 # ---------------------------------------------------------------------------
-# All generators accept and record seed
+# All generators accept and record the seed
 # ---------------------------------------------------------------------------
 
 
@@ -73,26 +73,26 @@ def test_seed_recorded(gen_cls: type) -> None:
 
 
 # ---------------------------------------------------------------------------
-# All generators default to SURFACE_SHELL representation
+# All generators use SURFACE_SHELL as the default representation
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("gen_cls", _ALL_GENERATORS, ids=lambda c: c.name)
 def test_default_representation_surface_shell(gen_cls: type) -> None:
-    """Default representation is SURFACE_SHELL for all parametric surfaces."""
+    """All parametric surfaces use SURFACE_SHELL as the default representation."""
     gen = gen_cls()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.SURFACE_SHELL
 
 
 # ---------------------------------------------------------------------------
-# All generators are discoverable via registry
+# The registry can find all generators by name
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("gen_cls", _ALL_GENERATORS, ids=lambda c: c.name)
 def test_registered_and_discoverable(gen_cls: type) -> None:
-    """Generator is discoverable via the registry by name."""
+    """The registry returns the generator class when given its name."""
     found = get_generator(gen_cls.name)
     assert found is gen_cls
 
@@ -104,7 +104,7 @@ def test_registered_and_discoverable(gen_cls: type) -> None:
 
 @pytest.mark.parametrize("gen_cls", _ALL_GENERATORS, ids=lambda c: c.name)
 def test_metadata_recorded(gen_cls: type) -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generator records its name, category, and parameters."""
     gen = gen_cls()
     obj = gen.generate(grid_resolution=16)
     assert obj.generator_name == gen_cls.name
@@ -114,7 +114,7 @@ def test_metadata_recorded(gen_cls: type) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Vertices lie within declared bounding box
+# Vertices lie within the declared bounding box
 # ---------------------------------------------------------------------------
 
 
@@ -145,10 +145,10 @@ def test_vertices_within_bounding_box(gen_cls: type) -> None:
 
 
 def test_klein_bottle_self_intersection_not_error() -> None:
-    """Klein bottle generates a valid, non-empty mesh although it self-intersects.
+    """KleinBottleGenerator produces a valid, non-empty mesh that self-intersects.
 
-    The figure-8 immersion is topologically closed but geometrically
-    self-intersects in R³.
+    The figure-8 immersion is topologically closed but intersects itself
+    in R³.
     """
     gen = KleinBottleGenerator()
     obj = gen.generate(grid_resolution=64)
@@ -164,7 +164,7 @@ def test_klein_bottle_self_intersection_not_error() -> None:
 
 
 def test_mobius_strip_not_watertight() -> None:
-    """Möbius strip has open boundary and is not watertight."""
+    """A Möbius strip has an open boundary and is not watertight."""
     gen = MobiusStripGenerator()
     obj = gen.generate(grid_resolution=32)
     obj.validate_or_raise()
@@ -179,12 +179,12 @@ def test_mobius_strip_not_watertight() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Superellipsoid with e1=e2=1 approximates a sphere
+# A superellipsoid with e1=e2=1 approximates a sphere
 # ---------------------------------------------------------------------------
 
 
 def test_superellipsoid_sphere_approximation() -> None:
-    """Superellipsoid with e1=e2=1 approximates a unit sphere."""
+    """A superellipsoid with e1=e2=1 approximates a unit sphere."""
     gen = SuperellipsoidGenerator()
     obj = gen.generate(
         params={"a1": 1.0, "a2": 1.0, "a3": 1.0, "e1": 1.0, "e2": 1.0},
@@ -192,7 +192,7 @@ def test_superellipsoid_sphere_approximation() -> None:
     )
     assert obj.mesh is not None
 
-    # Check vertices are approximately on the unit sphere
+    # Check that the vertices lie approximately on the unit sphere
     verts = obj.mesh.vertices
     radii = np.linalg.norm(verts, axis=1)
     assert np.allclose(radii, 1.0, atol=0.05), (
@@ -206,7 +206,7 @@ def test_superellipsoid_sphere_approximation() -> None:
 
 
 def test_spherical_harmonics_y00_sphere() -> None:
-    """Spherical harmonics with l=0, m=0 (no modulation) approximates sphere."""
+    """The surface approximates a sphere when l=0, m=0, and there is no modulation."""
     gen = SphericalHarmonicsGenerator()
     obj = gen.generate(
         params={"l": 0, "m": 0, "base_radius": 1.0, "amplitude": 0.0},
@@ -214,7 +214,7 @@ def test_spherical_harmonics_y00_sphere() -> None:
     )
     assert obj.mesh is not None
 
-    # All vertices should be on/near the unit sphere
+    # All vertices should lie on or near the unit sphere
     verts = obj.mesh.vertices
     radii = np.linalg.norm(verts, axis=1)
     assert np.allclose(radii, 1.0, atol=0.05), (
@@ -223,7 +223,7 @@ def test_spherical_harmonics_y00_sphere() -> None:
 
 
 def test_spherical_harmonics_coefficient_vector() -> None:
-    """Spherical harmonics accepts a coefficient vector."""
+    """SphericalHarmonicsGenerator accepts a coefficient vector."""
     gen = SphericalHarmonicsGenerator()
     obj = gen.generate(
         params={
@@ -238,13 +238,13 @@ def test_spherical_harmonics_coefficient_vector() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Determinism: same seed produces identical output
+# The same seed produces identical output
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("gen_cls", _ALL_GENERATORS, ids=lambda c: c.name)
 def test_determinism(gen_cls: type) -> None:
-    """Same seed and params produce identical geometry."""
+    """The same seed and parameters produce identical geometry."""
     gen = gen_cls()
     obj1 = gen.generate(seed=42, grid_resolution=16)
     obj2 = gen.generate(seed=42, grid_resolution=16)

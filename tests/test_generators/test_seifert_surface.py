@@ -19,7 +19,7 @@ from mathviz.generators.parametric.seifert_surface import (
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register the Seifert surface generator."""
+    """Reset the registry and register the Seifert surface generator."""
     clear_registry(suppress_discovery=True)
     register(SeifertSurfaceGenerator)
     yield
@@ -31,7 +31,7 @@ def _clean_registry():
 
 @pytest.mark.parametrize("knot_type", ["trefoil", "figure_eight"])
 def test_produces_nonempty_mesh(knot_type: str) -> None:
-    """Seifert surface produces a valid, non-empty mesh."""
+    """The Seifert surface generator produces a valid, non-empty mesh."""
     gen = SeifertSurfaceGenerator()
     obj = gen.generate(params={"knot_type": knot_type}, grid_resolution=32)
     obj.validate_or_raise()
@@ -55,25 +55,25 @@ def test_trefoil_boundary_near_knot() -> None:
     knot = _trefoil_reference_knot(200)
     verts = obj.mesh.vertices
 
-    # For each knot sample, find nearest mesh vertex
+    # Find the distance from each knot sample to the nearest mesh vertex.
     min_dists = np.array([
         np.min(np.linalg.norm(verts - kp, axis=1)) for kp in knot
     ])
-    # At least half the knot points should have a mesh vertex within 0.6
-    # Tolerance accounts for Milnor fiber clamping near boundary
+    # At least half the knot points should have a mesh vertex within 0.6.
+    # The tolerance accounts for Milnor fiber clamping near the boundary.
     assert np.median(min_dists) < 0.6, (
         f"Median distance from knot to mesh: {np.median(min_dists):.3f}"
     )
 
 
 def test_figure_eight_boundary_matches_knot() -> None:
-    """Last row of figure-eight mesh matches the knot parameterization."""
+    """The last row of the figure-eight mesh matches the knot parameterization."""
     gen = SeifertSurfaceGenerator()
     n = 64
     obj = gen.generate(params={"knot_type": "figure_eight"}, grid_resolution=n)
     assert obj.mesh is not None
 
-    # Last row of the grid (r=1) should be the knot
+    # The last row of the grid (r=1) should match the knot parameterization.
     boundary_start = (n - 1) * n
     boundary_verts = obj.mesh.vertices[boundary_start : boundary_start + n]
 
@@ -85,7 +85,7 @@ def test_figure_eight_boundary_matches_knot() -> None:
 
 
 def test_different_knot_types_produce_distinct_surfaces() -> None:
-    """Trefoil and figure-eight produce geometrically distinct meshes."""
+    """Trefoil and figure-eight knots produce meshes with different geometries."""
     gen = SeifertSurfaceGenerator()
     obj_trefoil = gen.generate(
         params={"knot_type": "trefoil"}, grid_resolution=32,
@@ -124,7 +124,7 @@ def test_registered_and_discoverable() -> None:
 
 
 def test_alias_discoverable() -> None:
-    """Generator is discoverable via the seifert alias."""
+    """The registry returns SeifertSurfaceGenerator for the alias seifert."""
     found = get_generator("seifert")
     assert found is SeifertSurfaceGenerator
 
@@ -140,7 +140,7 @@ def test_default_representation_surface_shell() -> None:
 
 
 def test_metadata_recorded() -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object stores the generator name, category, and parameters."""
     gen = SeifertSurfaceGenerator()
     obj = gen.generate(grid_resolution=16)
     assert obj.generator_name == "seifert_surface"
@@ -151,7 +151,7 @@ def test_metadata_recorded() -> None:
 
 
 def test_seed_recorded() -> None:
-    """Seed is recorded in MathObject."""
+    """MathObject stores the seed."""
     gen = SeifertSurfaceGenerator()
     obj = gen.generate(seed=777, grid_resolution=16)
     assert obj.seed == 777
@@ -162,7 +162,7 @@ def test_seed_recorded() -> None:
 
 @pytest.mark.parametrize("knot_type", ["trefoil", "figure_eight"])
 def test_determinism(knot_type: str) -> None:
-    """Same params produce identical geometry."""
+    """The same parameters produce identical geometry."""
     gen = SeifertSurfaceGenerator()
     obj1 = gen.generate(
         params={"knot_type": knot_type}, seed=42, grid_resolution=16,
@@ -206,14 +206,14 @@ def test_vertices_within_bounding_box() -> None:
 
 
 def test_invalid_knot_type_raises() -> None:
-    """Invalid knot_type raises ValueError."""
+    """The generator raises ValueError if knot_type is invalid."""
     gen = SeifertSurfaceGenerator()
     with pytest.raises(ValueError, match="knot_type must be one of"):
         gen.generate(params={"knot_type": "cinquefoil"})
 
 
 def test_invalid_theta_raises() -> None:
-    """Out-of-range theta raises ValueError."""
+    """The generator raises ValueError if theta is outside the allowed range."""
     gen = SeifertSurfaceGenerator()
     with pytest.raises(ValueError, match="theta must be in"):
         gen.generate(params={"theta": -0.1})

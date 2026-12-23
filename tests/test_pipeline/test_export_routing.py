@@ -69,7 +69,7 @@ class TestExportConfigValidation:
     """ExportConfig accepts 'auto', 'mesh', 'point_cloud' and rejects others."""
 
     def test_auto_default(self) -> None:
-        """Default export_type is 'auto'."""
+        """The default export_type is 'auto'."""
         config = ExportConfig(path=Path("out.ply"))
         assert config.export_type == "auto"
 
@@ -84,7 +84,7 @@ class TestExportConfigValidation:
         assert config.export_type == "point_cloud"
 
     def test_invalid_export_type_raises(self) -> None:
-        """Invalid export_type raises ValueError."""
+        """ExportConfig raises ValueError for an invalid export_type."""
         with pytest.raises(ValueError, match="export_type must be one of"):
             ExportConfig(path=Path("out.stl"), export_type="invalid")
 
@@ -93,7 +93,7 @@ class TestExportConfigValidation:
 
 
 class TestDetectExportType:
-    """_detect_export_type picks the right exporter based on geometry and extension."""
+    """_detect_export_type selects the export type from the geometry and file extension."""
 
     def test_mesh_only_returns_mesh(self) -> None:
         """Mesh-only object always routes to mesh."""
@@ -204,11 +204,11 @@ class TestExplicitOverride:
 
 
 class TestPreviewServerGeometryRouting:
-    """Preview server returns 200 for a torus mesh and for a cloud-only result."""
+    """The preview server returns 200 for a torus mesh and for a cloud-only result."""
 
     @pytest.fixture(autouse=True)
     def _setup_generators(self) -> None:
-        """Register torus if missing."""
+        """Register the torus generator if it is missing from the registry."""
         import mathviz.core.generator as gen_mod
         from mathviz.generators.parametric.torus import TorusGenerator
 
@@ -218,7 +218,7 @@ class TestPreviewServerGeometryRouting:
 
     @pytest.fixture(autouse=True)
     def _clean_cache(self) -> None:
-        """Reset preview cache between tests."""
+        """Reset the preview cache between tests."""
         from mathviz.preview.server import reset_cache
         reset_cache()
 
@@ -243,7 +243,7 @@ class TestPreviewServerGeometryRouting:
         assert data["mesh_url"] is not None
 
     def test_torus_mesh_url_serves_glb(self, client: TestClient) -> None:
-        """Mesh URL for torus returns 200 with a body that starts with b"glTF"."""
+        """The torus mesh URL returns 200 with a response body that starts with b"glTF"."""
         resp = client.post(
             "/api/generate",
             json={
@@ -281,7 +281,7 @@ class TestPreviewServerGeometryRouting:
         assert data["mesh_url"] is None
 
     def test_cloud_only_cloud_url_serves_ply(self, client: TestClient) -> None:
-        """Cloud URL for a cloud-only result returns 200."""
+        """The cloud URL returns 200 for a cloud-only result."""
         from mathviz.core.validator import ValidationResult
         from mathviz.pipeline.runner import PipelineResult
 

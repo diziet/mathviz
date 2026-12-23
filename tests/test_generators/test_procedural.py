@@ -14,7 +14,7 @@ from mathviz.generators.procedural.terrain import TerrainGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and re-register procedural generators for each test."""
+    """Reset the registry and re-register the procedural generators for each test."""
     clear_registry(suppress_discovery=True)
     register(NoiseSurfaceGenerator)
     register(TerrainGenerator)
@@ -34,7 +34,7 @@ _TEST_TIMESTEPS = 2000
 
 
 def test_noise_surface_same_seed_identical() -> None:
-    """Noise surface with same seed produces identical scalar field."""
+    """NoiseSurfaceGenerator produces identical scalar fields for the same seed."""
     gen = NoiseSurfaceGenerator()
     obj1 = gen.generate(seed=123, pixel_resolution=_TEST_PIXEL_RESOLUTION)
     obj2 = gen.generate(seed=123, pixel_resolution=_TEST_PIXEL_RESOLUTION)
@@ -83,7 +83,7 @@ def test_noise_surface_representation() -> None:
 
 
 def test_terrain_plausible_elevation_range() -> None:
-    """Terrain heightmap has plausible range (not flat, not degenerate)."""
+    """The terrain heightmap has a plausible elevation range and is neither flat nor degenerate."""
     gen = TerrainGenerator()
     obj = gen.generate(seed=42, pixel_resolution=_TEST_PIXEL_RESOLUTION)
     obj.validate_or_raise()
@@ -94,13 +94,13 @@ def test_terrain_plausible_elevation_range() -> None:
 
     assert z_max - z_min > 0.01, "Terrain is too flat"
     assert np.all(np.isfinite(obj.scalar_field))
-    # Normalized range should be within [0, height_scale]
+    # Normalized elevations should fall within [0, height_scale].
     assert z_min >= -0.01
     assert z_max <= 1.01  # default height_scale=1.0
 
 
 def test_terrain_same_seed_identical() -> None:
-    """Terrain with same seed produces identical output."""
+    """TerrainGenerator produces identical output for the same seed."""
     gen = TerrainGenerator()
     obj1 = gen.generate(seed=99, pixel_resolution=_TEST_PIXEL_RESOLUTION)
     obj2 = gen.generate(seed=99, pixel_resolution=_TEST_PIXEL_RESOLUTION)
@@ -140,7 +140,7 @@ def test_terrain_custom_params() -> None:
 
 
 def test_reaction_diffusion_non_trivial_pattern() -> None:
-    """Reaction-diffusion produces a non-uniform field (not all same value)."""
+    """Reaction-diffusion produces a non-uniform field."""
     gen = ReactionDiffusionGenerator()
     obj = gen.generate(
         seed=42,
@@ -156,7 +156,7 @@ def test_reaction_diffusion_non_trivial_pattern() -> None:
 
 
 def test_reaction_diffusion_same_seed_identical() -> None:
-    """Reaction-diffusion with same seed produces identical output."""
+    """ReactionDiffusionGenerator produces identical output for the same seed."""
     gen = ReactionDiffusionGenerator()
     kwargs = {"seed": 77, "params": {"timesteps": _TEST_TIMESTEPS}}
     obj1 = gen.generate(**kwargs, grid_size=_TEST_GRID_SIZE)

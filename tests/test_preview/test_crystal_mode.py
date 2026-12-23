@@ -28,22 +28,22 @@ def html() -> str:
 
 
 class TestCrystalViewModeOption:
-    """Crystal option appears in the view mode dropdown."""
+    """The Crystal option appears in the view mode dropdown."""
 
     def test_crystal_option_in_dropdown(self, html: str) -> None:
-        """View mode dropdown contains a Crystal option."""
+        """The view mode dropdown contains a Crystal option."""
         assert 'value="crystal"' in html
 
     def test_crystal_option_label(self, html: str) -> None:
-        """Crystal option has descriptive label text."""
+        """The Crystal option has the label 'Crystal Preview'."""
         assert "Crystal Preview" in html
 
 
 class TestCrystalGlassBlock:
-    """Crystal mode creates a MeshPhysicalMaterial glass block."""
+    """Crystal mode creates a glass block using MeshPhysicalMaterial."""
 
     def test_glass_block_uses_physical_material(self, html: str) -> None:
-        """Glass block uses MeshPhysicalMaterial with transparent opacity."""
+        """The glass block uses MeshPhysicalMaterial with transparent set to true."""
         assert "MeshPhysicalMaterial" in html
         assert re.search(r"transparent:\s*true", html), (
             "Glass block not set to transparent"
@@ -62,7 +62,7 @@ class TestCrystalGlassBlock:
         assert re.search(r"roughness:\s*0\.02", html), "Roughness not 0.02"
 
     def test_glass_block_backside_rendering(self, html: str) -> None:
-        """Glass block uses BackSide so front face doesn't occlude points."""
+        """The glass block uses BackSide so the front face does not hide the points."""
         assert re.search(r"side:\s*THREE\.BackSide", html), "BackSide not set"
 
     def test_glass_block_env_map(self, html: str) -> None:
@@ -75,7 +75,7 @@ class TestCrystalPointsMaterial:
     """Crystal mode uses PointsMaterial or ShaderMaterial for inner points."""
 
     def test_crystal_points_material(self, html: str) -> None:
-        """Crystal mode creates a PointsMaterial for soft glow points."""
+        """Crystal mode creates a PointsMaterial to give the points a soft glow."""
         assert "createCrystalPointsMaterial" in html
         assert re.search(
             r"new THREE\.PointsMaterial\(", html
@@ -121,7 +121,7 @@ class TestCrystalBloomPostProcessing:
         ), "UnrealBloomPass instantiation not found"
 
     def test_bloom_renders_in_crystal(self, html: str) -> None:
-        """Preview HTML calls crystalComposer.render()."""
+        """Preview HTML contains a call to crystalComposer.render()."""
         assert re.search(
             r"crystalComposer\.render\(\)", html
         ), "Crystal composer render call not found"
@@ -135,13 +135,13 @@ class TestCrystalModeExit:
         assert "function exitCrystalMode" in html
 
     def test_exit_removes_glass_block(self, html: str) -> None:
-        """Preview HTML calls scene.remove(state.crystalGlassBlock)."""
+        """Preview HTML contains a call to scene.remove(state.crystalGlassBlock)."""
         assert re.search(
             r"scene\.remove\(state\.crystalGlassBlock\)", html
         ), "Glass block removal not found in exitCrystalMode"
 
     def test_exit_disposes_composer(self, html: str) -> None:
-        """Preview HTML calls crystalComposer.dispose()."""
+        """Preview HTML contains a call to crystalComposer.dispose()."""
         assert re.search(
             r"crystalComposer\.dispose\(\)", html
         ), "Composer dispose not found in exitCrystalMode"
@@ -151,22 +151,22 @@ class TestCrystalModeExit:
         assert "originalMaterial" in html
 
     def test_exit_disposes_env_render_target(self, html: str) -> None:
-        """Preview HTML calls crystalEnvRT.dispose()."""
+        """Preview HTML contains a call to crystalEnvRT.dispose()."""
         assert "crystalEnvRT" in html
         assert re.search(
             r"crystalEnvRT\.dispose\(\)", html
         ), "Environment map RT disposal not found"
 
     def test_exit_disposes_canvas_textures(self, html: str) -> None:
-        """Preview HTML has crystalTemplateMat.map and .dispose() on one
-        line."""
+        """In the preview HTML, crystalTemplateMat.map and .dispose() appear
+        on the same line."""
         assert re.search(
             r"crystalTemplateMat\.map.*\.dispose\(\)", html
         ), "Canvas texture disposal not found in exitCrystalMode"
 
     def test_template_material_disposed_on_exit(self, html: str) -> None:
-        """Preview HTML calls crystalTemplateMat.dispose() and stores
-        crystalMat in state."""
+        """The script in the preview HTML calls crystalTemplateMat.dispose()
+        and stores crystalMat in state."""
         assert re.search(
             r"crystalTemplateMat\.dispose\(\)", html
         ), "Template material disposal not found in exitCrystalMode"
@@ -183,14 +183,14 @@ class TestCrystalLedBase:
         assert 'id="crystal-led-base"' in html
 
     def test_led_base_creates_light(self, html: str) -> None:
-        """LED base adds a PointLight below the glass block."""
+        """The LED base adds a PointLight below the glass block."""
         assert "addCrystalLedLight" in html
         assert re.search(
             r"new THREE\.PointLight\(", html
         ), "PointLight for LED base not found"
 
     def test_led_base_positioned_below(self, html: str) -> None:
-        """LED base light is positioned below the block (negative Y)."""
+        """The LED base light is below the block at a negative Y coordinate."""
         assert re.search(
             r"light\.position\.set\(0,\s*-", html
         ), "LED light not positioned below block"
@@ -205,10 +205,10 @@ class TestCrystalLedBase:
 
 
 class TestCrystalDarkBackground:
-    """Crystal mode forces dark background."""
+    """Crystal mode forces the background to be dark."""
 
     def test_crystal_forces_black_background(self, html: str) -> None:
-        """Crystal mode sets background to black (0x000000)."""
+        """Crystal mode sets the background to black (0x000000)."""
         assert re.search(
             r"scene\.background\s*=\s*new THREE\.Color\(0x000000\)", html
         ), "Crystal mode dark background not found"
@@ -231,13 +231,13 @@ class TestCrystalCompareModeConflict:
     exit call."""
 
     def test_entering_crystal_exits_compare(self, html: str) -> None:
-        """Preview HTML has exitCompareMode somewhere after enterCrystalMode."""
+        """In the preview HTML, exitCompareMode appears after enterCrystalMode."""
         assert re.search(
             r"enterCrystalMode.*exitCompareMode", html, re.DOTALL
         ), "enterCrystalMode should exit compare mode"
 
     def test_entering_compare_exits_crystal(self, html: str) -> None:
-        """Preview HTML has exitCrystalMode somewhere after enterCompareMode."""
+        """In the preview HTML, exitCrystalMode appears after enterCompareMode."""
         assert re.search(
             r"enterCompareMode.*exitCrystalMode", html, re.DOTALL
         ), "enterCompareMode should exit crystal mode"
@@ -247,15 +247,15 @@ class TestCrystalControls:
     """Crystal mode exposes glass tint, bloom, LED, and brightness controls."""
 
     def test_glass_tint_control(self, html: str) -> None:
-        """Glass tint color picker is present."""
+        """Crystal controls include a glass tint color picker."""
         assert 'id="crystal-glass-tint"' in html
 
     def test_bloom_intensity_slider(self, html: str) -> None:
-        """Bloom intensity slider is present."""
+        """Crystal controls include a bloom intensity slider."""
         assert 'id="crystal-bloom"' in html
 
     def test_point_brightness_slider(self, html: str) -> None:
-        """Point brightness slider is present."""
+        """Crystal controls include a point brightness slider."""
         assert 'id="crystal-brightness"' in html
 
     def test_controls_hidden_by_default(self, html: str) -> None:

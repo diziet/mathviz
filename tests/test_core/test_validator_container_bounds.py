@@ -39,12 +39,12 @@ _BOX_FACES = np.array(
 
 
 def _box_corners(low: np.ndarray, high: np.ndarray) -> np.ndarray:
-    """Return the 8 corners of the axis-aligned box [low, high], x varying slowest."""
+    """Return the 8 corners of the axis-aligned box [low, high]. The x coordinate varies slowest."""
     return np.array(list(itertools.product(*zip(low, high))), dtype=np.float64)
 
 
 def _bounds_checks(result_checks: list[CheckResult]) -> list[CheckResult]:
-    """Return the container_bounds checks from a list of checks."""
+    """Return only the container_bounds checks."""
     return [c for c in result_checks if c.name == "container_bounds"]
 
 
@@ -73,7 +73,7 @@ def _fit_box(policy: PlacementPolicy) -> MathObject:
 
 
 def _fitted_checks(fitted: MathObject) -> list[CheckResult]:
-    """Return the mesh and point-cloud container_bounds checks for a fitted object."""
+    """Return the container_bounds checks for the fitted object's mesh and point cloud."""
     mesh_checks = validate_mesh(fitted.mesh, container=_ASYMMETRIC).checks
     cloud_checks = validate_engraving(fitted.point_cloud, EngravingProfile(), _ASYMMETRIC).checks
     return _bounds_checks(mesh_checks) + _bounds_checks(cloud_checks)
@@ -90,7 +90,7 @@ class TestPhysicalBounds:
 
     @pytest.mark.parametrize("kind", _KINDS)
     def test_geometry_on_asymmetric_per_axis_bounds_passes(self, kind: str) -> None:
-        """Corners exactly on each per-axis margin plane pass."""
+        """Corners exactly on the margin planes of each axis pass."""
         corners = _box_corners(_ASYMMETRIC_LOW, _ASYMMETRIC_HIGH)
         assert _check_bounds(kind, corners, _ASYMMETRIC).passed is True
 
@@ -156,7 +156,7 @@ class TestFittedGeometry:
 
     @pytest.mark.parametrize("axis", [0, 1, 2])
     def test_offset_past_a_margin_fails(self, axis: int) -> None:
-        """A 0.5 mm offset on stretched geometry moves it past a margin plane and fails."""
+        """A 0.5 mm offset moves the stretched geometry past a margin plane, so the check fails."""
         offset = [0.0, 0.0, 0.0]
         offset[axis] = 0.5
         policy = PlacementPolicy(preserve_aspect_ratio=False, offset_mm=tuple(offset))
@@ -165,18 +165,18 @@ class TestFittedGeometry:
         assert not any(c.passed for c in checks)
 
     def test_depth_bias_past_usable_depth_fails(self) -> None:
-        """depth_bias=1.5 makes the depth-limited fit 54 mm deep in a 36 mm usable depth."""
+        """With depth_bias=1.5, the depth-limited fit is 54 mm deep. The usable depth is 36 mm."""
         checks = _fitted_checks(_fit_box(PlacementPolicy(depth_bias=1.5)))
         assert not any(c.passed for c in checks)
 
     def test_depth_bias_below_one_passes(self) -> None:
-        """depth_bias=0.5 compresses the fit in z and passes."""
+        """With depth_bias=0.5, the fitted geometry is compressed along z and passes."""
         checks = _fitted_checks(_fit_box(PlacementPolicy(depth_bias=0.5)))
         assert all(c.passed for c in checks)
 
 
 class TestPipelineContainerBounds:
-    """runner.run reports container_bounds against the fitted PHYSICAL geometry."""
+    """runner.run reports the container_bounds check for the fitted PHYSICAL geometry."""
 
     @pytest.mark.parametrize("generator", ["torus", "torus_knot", "heightmap", "sacks_spiral"])
     def test_default_pipeline_reports_no_container_bounds_error(self, generator: str) -> None:

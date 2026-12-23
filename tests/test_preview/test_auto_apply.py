@@ -1,4 +1,4 @@
-"""Tests for Auto-Apply toggle and controls panel layout in preview UI."""
+"""Tests for the Auto-Apply toggle and the controls panel layout in the preview UI."""
 
 import re
 from typing import Generator
@@ -77,7 +77,7 @@ def test_state_includes_auto_apply(preview_html: str) -> None:
     ), "state.autoApply not initialized to false"
 
 
-# --- Auto-apply triggers regeneration on input ---
+# --- Auto-Apply triggers regeneration on input ---
 
 
 def test_auto_apply_input_listener(preview_html: str) -> None:
@@ -99,8 +99,8 @@ def test_auto_apply_input_listener(preview_html: str) -> None:
 
 
 def test_auto_apply_uses_debounce(preview_html: str) -> None:
-    """The script has setTimeout, clearTimeout and an AUTO_APPLY_DEBOUNCE_MS
-    constant."""
+    """The script calls setTimeout and clearTimeout and defines the
+    AUTO_APPLY_DEBOUNCE_MS constant."""
     script = _extract_script(preview_html)
     assert re.search(
         r"setTimeout\s*\(", script
@@ -144,7 +144,7 @@ def test_auto_apply_skips_only_own_checkbox(preview_html: str) -> None:
 
 
 def test_param_panel_below_container_in_dom(preview_html: str) -> None:
-    """Parameter section appears below container dimensions in DOM order."""
+    """The parameter section follows the container dimensions in DOM order."""
     container_pos = preview_html.find('id="container-panel"')
     param_pos = preview_html.find('id="param-panel"')
     assert container_pos > 0, "container-panel not found"
@@ -159,8 +159,8 @@ def test_panels_wrapped_in_left_column(preview_html: str) -> None:
     assert 'id="left-column"' in preview_html
     left_col_start = preview_html.find('id="left-column"')
     assert left_col_start > 0, "left-column not found"
-    # Checks only that both panels come after the left-column opening tag. The
-    # closing tag is not located, so a panel after the column also passes.
+    # The test checks only that both panels follow the left-column opening tag.
+    # It does not locate the closing tag, so a panel after the column also passes.
     container_pos = preview_html.find('id="container-panel"')
     param_pos = preview_html.find('id="param-panel"')
     assert container_pos > left_col_start, (
@@ -175,7 +175,7 @@ def test_panels_wrapped_in_left_column(preview_html: str) -> None:
 
 
 def test_left_column_is_scrollable(preview_html: str) -> None:
-    """Controls panel is scrollable when content overflows."""
+    """The controls panel allows vertical scrolling when its content overflows."""
     assert re.search(
         r"#left-column\s*\{[^}]*overflow-y\s*:\s*auto", preview_html
     ), "left-column should have overflow-y: auto for scrolling"

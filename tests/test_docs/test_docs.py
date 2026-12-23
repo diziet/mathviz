@@ -24,7 +24,7 @@ class TestReadme:
     """Tests for README.md content."""
 
     def test_readme_exists(self) -> None:
-        """README.md exists at project root."""
+        """README.md exists at the project root."""
         assert README_PATH.is_file(), "README.md not found at project root"
 
     def test_readme_not_empty(self) -> None:
@@ -57,7 +57,7 @@ class TestDocsStructure:
     """Tests for docs/ directory structure."""
 
     def test_docs_dir_exists(self) -> None:
-        """docs/ directory exists."""
+        """The docs/ directory exists."""
         assert DOCS_DIR.is_dir(), "docs/ directory not found"
 
     @pytest.mark.parametrize("filename", EXPECTED_DOC_FILES)

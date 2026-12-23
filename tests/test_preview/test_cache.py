@@ -1,4 +1,4 @@
-"""Tests for disk-based generation cache with UI indicator and invalidation."""
+"""Tests for the disk-based generation cache, its UI indicator, and cache invalidation."""
 
 import time
 from pathlib import Path
@@ -27,7 +27,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> None:
-    """Register torus if missing; reset the cache before the test."""
+    """Register torus if it is missing. Reset the cache before the test."""
     _ensure_torus_registered()
     reset_cache()
 
@@ -48,7 +48,7 @@ def tmp_cache_dir(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def disk_cache(tmp_cache_dir: Path) -> DiskCache:
-    """Return a DiskCache using a temp directory."""
+    """Return a DiskCache that uses a temporary directory."""
     return DiskCache(cache_dir=tmp_cache_dir)
 
 
@@ -94,7 +94,7 @@ class TestCacheHit:
     """Same request twice should serve from cache on second call."""
 
     def test_second_call_is_cache_hit(self, client: TestClient) -> None:
-        """Second identical request returns X-Cache: HIT."""
+        """The response to the second identical request includes X-Cache: HIT."""
         payload = _torus_payload()
         resp1 = client.post("/api/generate", json=payload)
         assert resp1.status_code == 200
@@ -106,14 +106,14 @@ class TestCacheHit:
         assert resp1.json()["geometry_id"] == resp2.json()["geometry_id"]
 
 
-# --- Different params produce cache miss ---
+# --- Different parameters produce a cache miss ---
 
 
 class TestCacheMiss:
-    """Different parameters should produce a cache miss."""
+    """Different parameters produce a cache miss."""
 
     def test_different_params_produce_miss(self, client: TestClient) -> None:
-        """Changing params results in X-Cache: MISS."""
+        """When the parameters change, the response includes X-Cache: MISS."""
         resp1 = client.post("/api/generate", json=_torus_payload())
         assert resp1.status_code == 200
         assert resp1.headers["x-cache"] == "MISS"
@@ -127,14 +127,14 @@ class TestCacheMiss:
         assert resp1.json()["geometry_id"] != resp2.json()["geometry_id"]
 
 
-# --- force: true bypasses cache ---
+# --- force: true bypasses the cache ---
 
 
 class TestForceRegenerate:
-    """force: true should bypass the cache."""
+    """force: true bypasses the cache."""
 
     def test_force_bypasses_cache(self, client: TestClient) -> None:
-        """Request with force=true returns MISS even on second call."""
+        """A request with force=true returns MISS even on the second call."""
         payload = _torus_payload()
         resp1 = client.post("/api/generate", json=payload)
         assert resp1.status_code == 200
@@ -150,10 +150,10 @@ class TestForceRegenerate:
 
 
 class TestCacheClear:
-    """POST /api/cache/clear should remove all cached files."""
+    """POST /api/cache/clear removes all cached files."""
 
     def test_clear_removes_entries(self, client: TestClient) -> None:
-        """Clearing cache removes all entries."""
+        """Clearing the cache removes all entries."""
         client.post("/api/generate", json=_torus_payload())
         assert get_cache().size == 1
 
@@ -171,13 +171,13 @@ class TestXCacheHeader:
     """X-Cache header should be present in all generate responses."""
 
     def test_xcache_header_on_miss(self, client: TestClient) -> None:
-        """First request has X-Cache: MISS."""
+        """The response to the first request includes X-Cache: MISS."""
         resp = client.post("/api/generate", json=_torus_payload())
         assert "x-cache" in resp.headers
         assert resp.headers["x-cache"] == "MISS"
 
     def test_xcache_header_on_hit(self, client: TestClient) -> None:
-        """Second identical request has X-Cache: HIT."""
+        """The response to the second identical request includes X-Cache: HIT."""
         payload = _torus_payload()
         client.post("/api/generate", json=payload)
         resp = client.post("/api/generate", json=payload)
@@ -189,10 +189,10 @@ class TestXCacheHeader:
 
 
 class TestDiskCacheAutoCreate:
-    """Cache directory should be created on first use."""
+    """DiskCache creates the cache directory on first use."""
 
     def test_cache_dir_created_on_put(self, tmp_path: Path) -> None:
-        """Cache directory is created when first entry is stored."""
+        """DiskCache creates the cache directory when it stores the first entry."""
         cache_dir = tmp_path / "new_cache"
         assert not cache_dir.exists()
         dc = DiskCache(cache_dir=cache_dir)
@@ -205,7 +205,7 @@ class TestDiskCacheAutoCreate:
 
 
 class TestCacheSizeLimit:
-    """Cache should respect max size and evict oldest entries."""
+    """The cache evicts the oldest entries to stay within its size limit."""
 
     def test_evicts_oldest_when_full(self, tmp_cache_dir: Path) -> None:
         """Oldest entry is evicted when cache exceeds size limit."""
@@ -228,7 +228,7 @@ class TestCacheSizeLimit:
 
 
 class TestRegenerateButton:
-    """Preview HTML should contain a force-regenerate button."""
+    """The preview HTML contains a button to force regeneration."""
 
     def test_regenerate_button_in_html(self, client: TestClient) -> None:
         """The viewer HTML contains a regenerate button."""
@@ -241,7 +241,7 @@ class TestRegenerateButton:
 
 
 class TestCachedBadge:
-    """Preview HTML should contain the Cached badge element."""
+    """The preview HTML contains the Cached badge element."""
 
     def test_cache_badge_in_html(self, client: TestClient) -> None:
         """The viewer HTML contains a cache badge element."""
@@ -258,11 +258,11 @@ class TestDiskCacheUnit:
     """Unit tests for DiskCache operations."""
 
     def test_get_nonexistent_returns_none(self, disk_cache: DiskCache) -> None:
-        """Getting a nonexistent key returns None."""
+        """DiskCache.get returns None if the key does not exist."""
         assert disk_cache.get("nonexistent") is None
 
     def test_put_and_get(self, disk_cache: DiskCache) -> None:
-        """Stored entry can be retrieved."""
+        """DiskCache.get returns the stored entry."""
         _put_entry(
             disk_cache, "abc123",
             params={"r": 1.0}, mesh_data=b"mesh-data", cloud_data=b"cloud-data",
@@ -275,7 +275,7 @@ class TestDiskCacheUnit:
         assert entry.has_cloud is True
 
     def test_mesh_and_cloud_paths(self, disk_cache: DiskCache) -> None:
-        """Mesh and cloud file paths are correct."""
+        """The mesh and cloud file paths point to the stored mesh and cloud data, respectively."""
         _put_entry(
             disk_cache, "pathtest",
             seed=1, mesh_data=b"glb-content", cloud_data=b"ply-content",
@@ -288,7 +288,7 @@ class TestDiskCacheUnit:
         assert cloud_path.read_bytes() == b"ply-content"
 
     def test_clear_removes_all(self, disk_cache: DiskCache) -> None:
-        """Clear removes all cached entries."""
+        """DiskCache.clear removes all cached entries."""
         for i in range(3):
             _put_entry(disk_cache, f"key{i}", generator_name=f"gen{i}", seed=i)
         count = disk_cache.clear()

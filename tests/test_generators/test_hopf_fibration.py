@@ -10,7 +10,7 @@ from mathviz.generators.parametric.hopf_fibration import HopfFibrationGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register Hopf fibration generator for each test."""
+    """Reset the registry and register the Hopf fibration generator for each test."""
     clear_registry(suppress_discovery=True)
     register(HopfFibrationGenerator)
     yield
@@ -58,7 +58,7 @@ class TestHopfFibrationStructure:
     def test_varying_num_circles(
         self, gen: HopfFibrationGenerator,
     ) -> None:
-        """Different num_circles values produce different total curves."""
+        """Changing num_circles changes the total number of curves."""
         results = {}
         for nc in [2, 4, 6]:
             obj = gen.generate(
@@ -85,8 +85,8 @@ class TestHopfFibrationStructure:
         assert obj_a.curves is not None and obj_b.curves is not None
         assert len(obj_a.curves) != len(obj_b.curves)
 
-        # Bounding boxes differ — fibers at different latitudes produce
-        # tori with different spatial extents
+        # Fibers at different latitudes produce tori with different spatial extents.
+        # The bounding boxes therefore differ in size.
         assert obj_a.bounding_box is not None and obj_b.bounding_box is not None
         size_a = np.array(obj_a.bounding_box.size)
         size_b = np.array(obj_b.bounding_box.size)
@@ -115,7 +115,7 @@ class TestHopfFibrationRegistration:
     def test_default_representation_is_tube(
         self, gen: HopfFibrationGenerator,
     ) -> None:
-        """Default representation is TUBE with thin radius."""
+        """The default representation is TUBE with a small tube radius."""
         rep = gen.get_default_representation()
         assert rep.type == RepresentationType.TUBE
         assert rep.tube_radius is not None
@@ -136,7 +136,7 @@ class TestHopfFibrationDeterminism:
     def test_deterministic_across_seeds(
         self, gen: HopfFibrationGenerator,
     ) -> None:
-        """Output is identical regardless of seed (no randomness)."""
+        """The generator uses no randomness, so every seed produces identical output."""
         obj1 = gen.generate(seed=42, fiber_points=_TEST_FIBER_POINTS)
         obj2 = gen.generate(seed=99, fiber_points=_TEST_FIBER_POINTS)
         assert obj1.curves is not None and obj2.curves is not None
@@ -149,7 +149,7 @@ class TestHopfFibrationValidation:
     """Tests for parameter validation and data quality."""
 
     def test_no_nan_values(self, gen: HopfFibrationGenerator) -> None:
-        """No NaN values in output curves."""
+        """The output curves contain no NaN values."""
         obj = gen.generate(fiber_points=_TEST_FIBER_POINTS)
         obj.validate_or_raise()
         assert obj.curves is not None
@@ -157,7 +157,7 @@ class TestHopfFibrationValidation:
             assert not np.any(np.isnan(curve.points))
 
     def test_all_points_finite(self, gen: HopfFibrationGenerator) -> None:
-        """All output points are finite (no infinity)."""
+        """All output points have finite coordinates."""
         obj = gen.generate(fiber_points=_TEST_FIBER_POINTS)
         assert obj.curves is not None
         for curve in obj.curves:
@@ -166,7 +166,7 @@ class TestHopfFibrationValidation:
     def test_bounding_box_finite(
         self, gen: HopfFibrationGenerator,
     ) -> None:
-        """Bounding box has finite corners."""
+        """The bounding box corners have finite coordinates."""
         obj = gen.generate(fiber_points=_TEST_FIBER_POINTS)
         assert obj.bounding_box is not None
         min_c = np.array(obj.bounding_box.min_corner)
@@ -205,7 +205,7 @@ class TestHopfFibrationValidation:
     def test_projection_near_pole_clamps_extreme_points(
         self, gen: HopfFibrationGenerator,
     ) -> None:
-        """Points near the projection pole are clamped, not infinite."""
+        """The generator clamps points near the projection pole to finite values."""
         # Use projection_point with pz=0, which puts the pole inside S³
         obj = gen.generate(
             params={

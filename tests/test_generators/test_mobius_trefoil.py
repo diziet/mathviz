@@ -1,7 +1,7 @@
 """Tests for the Möbius trefoil generator.
 
-Covers mesh validity, boundary edges (the mesh is not watertight), registry
-integration and parameter validation.
+The tests check mesh validity, boundary edges, registry integration and
+parameter validation. The mesh is not watertight.
 """
 
 import numpy as np
@@ -15,7 +15,7 @@ from mathviz.generators.parametric.mobius_trefoil import MobiusTrefoilGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register the Möbius trefoil for each test."""
+    """Reset the registry and register the Möbius trefoil generator for each test."""
     clear_registry(suppress_discovery=True)
     register(MobiusTrefoilGenerator)
     yield
@@ -38,7 +38,7 @@ def mesh_obj_256():
 
 @pytest.fixture()
 def tri_mesh_256(mesh_obj_256):
-    """Build a trimesh from the 256-point Möbius trefoil."""
+    """Build a trimesh.Trimesh from the 256-point Möbius trefoil."""
     return trimesh.Trimesh(
         vertices=mesh_obj_256.mesh.vertices,
         faces=mesh_obj_256.mesh.faces,
@@ -67,7 +67,7 @@ def test_no_nan_or_inf_vertices(mesh_obj_128) -> None:
 
 
 def test_face_indices_in_range(mesh_obj_128) -> None:
-    """All face indices reference valid vertex positions."""
+    """Each face index refers to a vertex in the mesh."""
     assert np.all(mesh_obj_128.mesh.faces >= 0)
     assert np.all(mesh_obj_128.mesh.faces < len(mesh_obj_128.mesh.vertices))
 
@@ -84,7 +84,7 @@ def test_vertices_within_bounding_box(mesh_obj_128) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Surface is open: not watertight, with boundary edges
+# The open surface has boundary edges and is not watertight
 # ---------------------------------------------------------------------------
 
 
@@ -101,7 +101,7 @@ def test_surface_has_single_boundary(tri_mesh_256) -> None:
         key = (int(edge[0]), int(edge[1]))
         edge_counts[key] = edge_counts.get(key, 0) + 1
 
-    # Boundary edges appear exactly once (not shared by two faces)
+    # Each boundary edge belongs to exactly one face.
     boundary_edges = [e for e, c in edge_counts.items() if c == 1]
     assert len(boundary_edges) > 0, "Expected boundary edges for non-orientable surface"
 
@@ -125,7 +125,7 @@ def test_default_representation_surface_shell() -> None:
 
 
 def test_metadata_recorded() -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object records the generator name, category, and parameters."""
     gen = MobiusTrefoilGenerator()
     obj = gen.generate(grid_resolution=16, curve_points=64)
     assert obj.generator_name == "mobius_trefoil"
@@ -135,14 +135,14 @@ def test_metadata_recorded() -> None:
 
 
 def test_seed_recorded() -> None:
-    """Seed is recorded in MathObject."""
+    """MathObject stores the seed."""
     gen = MobiusTrefoilGenerator()
     obj = gen.generate(seed=777, grid_resolution=16, curve_points=64)
     assert obj.seed == 777
 
 
 def test_determinism() -> None:
-    """Same seed and params produce identical geometry."""
+    """The same seed and parameters produce identical geometry."""
     gen = MobiusTrefoilGenerator()
     obj1 = gen.generate(seed=42, grid_resolution=16, curve_points=64)
     obj2 = gen.generate(seed=42, grid_resolution=16, curve_points=64)
@@ -158,14 +158,14 @@ def test_determinism() -> None:
 
 
 def test_negative_width_raises() -> None:
-    """Negative width raises ValueError."""
+    """The generator raises ValueError when width is negative."""
     gen = MobiusTrefoilGenerator()
     with pytest.raises(ValueError, match="width"):
         gen.generate(params={"width": -0.1})
 
 
 def test_zero_width_raises() -> None:
-    """Zero width raises ValueError."""
+    """The generator raises ValueError when width is zero."""
     gen = MobiusTrefoilGenerator()
     with pytest.raises(ValueError, match="width"):
         gen.generate(params={"width": 0.0})
@@ -200,7 +200,7 @@ def test_custom_width() -> None:
         params={"width": 0.8}, grid_resolution=16, curve_points=64,
     )
     assert obj_narrow.mesh is not None and obj_wide.mesh is not None
-    # Wider strip should have larger spatial extent
+    # The wider strip should extend farther along at least one axis.
     narrow_extent = np.ptp(obj_narrow.mesh.vertices, axis=0)
     wide_extent = np.ptp(obj_wide.mesh.vertices, axis=0)
     assert np.any(wide_extent > narrow_extent)

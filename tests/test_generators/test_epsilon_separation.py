@@ -23,7 +23,7 @@ _GRID = 64
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry for each test."""
+    """Reset the registry for each test."""
     clear_registry(suppress_discovery=True)
     for gen_cls in _GENERATORS:
         register(gen_cls)
@@ -34,7 +34,7 @@ def _clean_registry():
 def _count_coincident_pairs(
     vertices: np.ndarray, threshold: float,
 ) -> int:
-    """Count vertex pairs closer than threshold."""
+    """Count vertex pairs closer than the threshold."""
     tree = cKDTree(vertices)
     pairs = tree.query_pairs(threshold, output_type="ndarray")
     return len(pairs)
@@ -47,7 +47,7 @@ def _count_coincident_pairs(
 
 @pytest.mark.parametrize("gen_cls", _GENERATORS, ids=lambda c: c.name)
 def test_default_epsilon_no_coincident_pairs(gen_cls: type) -> None:
-    """Default epsilon produces zero coincident vertex pairs."""
+    """The default epsilon produces zero coincident vertex pairs."""
     gen = gen_cls()
     obj = gen.generate(grid_resolution=_GRID)
     assert obj.mesh is not None
@@ -67,7 +67,7 @@ def test_default_epsilon_no_coincident_pairs(gen_cls: type) -> None:
 
 @pytest.mark.parametrize("gen_cls", _GENERATORS, ids=lambda c: c.name)
 def test_min_nn_distance_positive(gen_cls: type) -> None:
-    """Default epsilon produces positive minimum nearest-neighbor distance."""
+    """With the default epsilon, the minimum nearest-neighbor distance is positive."""
     gen = gen_cls()
     obj = gen.generate(grid_resolution=_GRID)
     assert obj.mesh is not None
@@ -102,7 +102,7 @@ def test_epsilon_zero_has_coincident_pairs(gen_cls: type) -> None:
 
 
 # ------------------------------------------------------------------
-# Vertex/face counts unchanged by separation
+# Separation preserves vertex and face counts
 # ------------------------------------------------------------------
 
 
@@ -169,13 +169,13 @@ def test_validate_still_passes(gen_cls: type) -> None:
 
 
 # ------------------------------------------------------------------
-# Validation rejects negative and excessively large epsilon
+# Validation rejects negative and excessively large epsilon values
 # ------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("gen_cls", _GENERATORS, ids=lambda c: c.name)
 def test_negative_epsilon_raises(gen_cls: type) -> None:
-    """Negative separation_epsilon raises ValueError."""
+    """generate raises ValueError when separation_epsilon is negative."""
     gen = gen_cls()
     with pytest.raises(ValueError, match="separation_epsilon must be >= 0"):
         gen.generate(params={"separation_epsilon": -0.01}, grid_resolution=16)
@@ -183,7 +183,7 @@ def test_negative_epsilon_raises(gen_cls: type) -> None:
 
 @pytest.mark.parametrize("gen_cls", _GENERATORS, ids=lambda c: c.name)
 def test_excessive_epsilon_raises(gen_cls: type) -> None:
-    """Excessively large separation_epsilon raises ValueError."""
+    """generate raises ValueError when separation_epsilon exceeds the maximum."""
     gen = gen_cls()
     with pytest.raises(ValueError, match="separation_epsilon must be <="):
         gen.generate(params={"separation_epsilon": 1000.0}, grid_resolution=16)

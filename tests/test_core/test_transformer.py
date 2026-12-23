@@ -16,7 +16,7 @@ from mathviz.pipeline.transformer import fit
 
 
 def _make_cube_mesh(size: float = 2.0, center: tuple = (0, 0, 0)) -> Mesh:
-    """Create a simple cube mesh centered at the given point."""
+    """Create a cube mesh centered at the given point."""
     half = size / 2.0
     cx, cy, cz = center
     vertices = np.array([
@@ -56,7 +56,7 @@ def _make_abstract_obj(
 
 
 def _fit_with_depth_bias(depth_bias: float) -> BoundingBox:
-    """Run transformer with given depth_bias and return result bounding box."""
+    """Run the transformer with the given depth_bias and return the resulting bounding box."""
     mesh = _make_cube_mesh(size=2.0)
     obj = _make_abstract_obj(mesh=mesh)
     container = Container.with_uniform_margin(w=100, h=100, d=100, margin=5)
@@ -80,7 +80,7 @@ class TestAbstractToPhysical:
         assert result.coord_space == CoordSpace.PHYSICAL
 
     def test_already_physical_raises(self) -> None:
-        """Already-PHYSICAL input raises an error."""
+        """fit() raises an error if the input is already in PHYSICAL space."""
         mesh = _make_cube_mesh()
         obj = MathObject(
             mesh=mesh,
@@ -94,10 +94,10 @@ class TestAbstractToPhysical:
 
 
 class TestBoundingBoxFits:
-    """Test that output fits within the container usable volume."""
+    """Test that the output fits within the container's usable volume."""
 
     def test_output_fits_in_container(self) -> None:
-        """Output bounding box fits within container usable volume."""
+        """The output bounding box fits within the container's usable volume."""
         mesh = _make_cube_mesh(size=10.0)
         obj = _make_abstract_obj(mesh=mesh)
         container = Container()
@@ -115,7 +115,7 @@ class TestBoundingBoxFits:
             )
 
     def test_non_cube_container_fits(self) -> None:
-        """Output fits even with asymmetric container."""
+        """The output fits in an asymmetric container."""
         mesh = _make_cube_mesh(size=5.0)
         obj = _make_abstract_obj(mesh=mesh)
         container = Container(width_mm=200, height_mm=50, depth_mm=80)
@@ -132,7 +132,7 @@ class TestBoundingBoxFits:
 
 
 class TestAspectRatioPreservation:
-    """Test aspect ratio preservation during scaling."""
+    """Test that scaling preserves the aspect ratio."""
 
     def test_aspect_ratio_preserved(self) -> None:
         """A 2:1:1 object in a cube container stays 2:1:1."""
@@ -193,10 +193,10 @@ class TestAspectRatioPreservation:
 
 
 class TestDepthBias:
-    """Test depth_bias z-axis scaling."""
+    """Test how depth_bias scales the z-axis."""
 
     def test_depth_bias_gt_1_stretches_z(self) -> None:
-        """depth_bias > 1.0 stretches z relative to x/y."""
+        """When depth_bias > 1.0, the z dimension increases relative to x and y."""
         bbox_normal = _fit_with_depth_bias(1.0)
         bbox_stretched = _fit_with_depth_bias(1.5)
 
@@ -213,7 +213,7 @@ class TestDepthBias:
         )
 
     def test_depth_bias_lt_1_compresses_z(self) -> None:
-        """depth_bias < 1.0 compresses z relative to x/y."""
+        """When depth_bias < 1.0, the z dimension decreases relative to x and y."""
         bbox_normal = _fit_with_depth_bias(1.0)
         bbox_compressed = _fit_with_depth_bias(0.7)
 
@@ -234,7 +234,7 @@ class TestAnchor:
     """Test anchor positioning."""
 
     def test_anchor_bottom(self) -> None:
-        """Anchor 'bottom' places geometry against the bottom face."""
+        """The 'bottom' anchor places the geometry against the bottom face."""
         mesh = _make_cube_mesh(size=2.0)
         obj = _make_abstract_obj(mesh=mesh)
         container = Container.with_uniform_margin(w=100, h=100, d=100, margin=5)
@@ -249,7 +249,7 @@ class TestAnchor:
         )
 
     def test_anchor_center(self) -> None:
-        """Anchor 'center' centers geometry in x and y within the container."""
+        """The 'center' anchor centers the geometry along the container's x and y axes."""
         mesh = _make_cube_mesh(size=2.0)
         obj = _make_abstract_obj(mesh=mesh)
         container = Container()
@@ -300,7 +300,7 @@ class TestAllGeometryTypes:
     """Test that all three geometry types are transformed when present."""
 
     def test_all_types_transformed(self) -> None:
-        """Mesh, cloud, and curves are all transformed."""
+        """fit() transforms the mesh, point cloud, and curves."""
         mesh = _make_cube_mesh(size=2.0)
         cloud = PointCloud(
             points=np.array([
@@ -329,7 +329,7 @@ class TestAllGeometryTypes:
         assert not np.array_equal(obj.curves[0].points, result.curves[0].points)
 
     def test_original_not_mutated(self) -> None:
-        """Original MathObject is not modified."""
+        """fit() leaves the original MathObject unchanged."""
         mesh = _make_cube_mesh(size=2.0)
         original_verts = mesh.vertices.copy()
         obj = _make_abstract_obj(mesh=mesh)
@@ -344,10 +344,10 @@ class TestAllGeometryTypes:
 
 
 class TestOffset:
-    """Test offset application."""
+    """Test how fit() applies the offset."""
 
     def test_offset_shifts_geometry(self) -> None:
-        """Offset shifts geometry by the specified amount."""
+        """The offset shifts the geometry by the specified amount."""
         mesh = _make_cube_mesh(size=2.0)
         obj = _make_abstract_obj(mesh=mesh)
         container = Container()
@@ -365,10 +365,10 @@ class TestOffset:
 
 
 class TestBoundingBoxUpdated:
-    """Tests that fit() sets the bounding box to the transformed geometry's extents."""
+    """fit() sets the bounding box to the transformed geometry's extents."""
 
     def test_bounding_box_matches_geometry(self) -> None:
-        """Output bounding box matches actual geometry extents."""
+        """The output bounding box matches the geometry's extents."""
         mesh = _make_cube_mesh(size=3.0)
         obj = _make_abstract_obj(mesh=mesh)
         container = Container()

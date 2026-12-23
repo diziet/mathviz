@@ -14,7 +14,7 @@ from mathviz.generators.parametric.dupin_cyclide import DupinCyclideGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register the Dupin cyclide generator."""
+    """Reset the registry and register the Dupin cyclide generator."""
     clear_registry(suppress_discovery=True)
     register(DupinCyclideGenerator)
     yield
@@ -25,7 +25,7 @@ def _clean_registry():
 
 
 def test_default_produces_nonempty_mesh() -> None:
-    """Generator produces a valid, non-empty mesh at defaults."""
+    """With the default parameters, the generator produces a valid, non-empty mesh."""
     gen = DupinCyclideGenerator()
     obj = gen.generate(grid_resolution=32)
     obj.validate_or_raise()
@@ -91,7 +91,7 @@ def test_horn_like_shape() -> None:
 
 
 def test_different_d_produces_different_geometry() -> None:
-    """Changing d parameter produces measurably different geometry."""
+    """Changing d produces a measurable change in the geometry."""
     gen = DupinCyclideGenerator()
     obj1 = gen.generate(params={"d": 0.3}, grid_resolution=16)
     obj2 = gen.generate(params={"d": 0.9}, grid_resolution=16)
@@ -119,7 +119,7 @@ def test_alias_discoverable() -> None:
 
 
 def test_default_representation_surface_shell() -> None:
-    """Default representation is SURFACE_SHELL."""
+    """The default representation is SURFACE_SHELL."""
     gen = DupinCyclideGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.SURFACE_SHELL
@@ -129,7 +129,7 @@ def test_default_representation_surface_shell() -> None:
 
 
 def test_metadata_recorded() -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The object records the generator's name, category, and parameters."""
     gen = DupinCyclideGenerator()
     obj = gen.generate(grid_resolution=16)
     assert obj.generator_name == "dupin_cyclide"
@@ -142,7 +142,7 @@ def test_metadata_recorded() -> None:
 
 
 def test_seed_recorded() -> None:
-    """Seed is recorded in MathObject."""
+    """MathObject records the seed."""
     gen = DupinCyclideGenerator()
     obj = gen.generate(seed=777, grid_resolution=16)
     assert obj.seed == 777
@@ -152,7 +152,7 @@ def test_seed_recorded() -> None:
 
 
 def test_determinism() -> None:
-    """Same seed and params produce identical geometry."""
+    """The same seed and parameters produce identical geometry."""
     gen = DupinCyclideGenerator()
     obj1 = gen.generate(seed=42, grid_resolution=16)
     obj2 = gen.generate(seed=42, grid_resolution=16)
@@ -185,7 +185,7 @@ def test_vertices_within_bounding_box() -> None:
 
 
 def test_a_affects_scale() -> None:
-    """a=3.0 gives different vertices than a=1.0."""
+    """The vertices differ between a=3.0 and a=1.0."""
     gen = DupinCyclideGenerator()
     obj_small = gen.generate(
         params={"a": 1.0, "c": 0.3}, grid_resolution=16,
@@ -198,7 +198,7 @@ def test_a_affects_scale() -> None:
 
 
 def test_b_affects_tube_size() -> None:
-    """Changing b alters the tube cross-section size."""
+    """Changing b changes the size of the tube's cross-section."""
     gen = DupinCyclideGenerator()
     obj_thin = gen.generate(params={"b": 0.3, "c": 0.3}, grid_resolution=16)
     obj_thick = gen.generate(params={"b": 0.9, "c": 0.3}, grid_resolution=16)
@@ -213,7 +213,7 @@ def test_b_affects_tube_size() -> None:
 
 
 def test_invalid_a_raises() -> None:
-    """Non-positive a raises ValueError."""
+    """generate raises ValueError when a is zero or negative."""
     gen = DupinCyclideGenerator()
     with pytest.raises(ValueError, match="a must be positive"):
         gen.generate(params={"a": 0.0})
@@ -222,21 +222,21 @@ def test_invalid_a_raises() -> None:
 
 
 def test_invalid_b_raises() -> None:
-    """Non-positive b raises ValueError."""
+    """generate raises ValueError when b is zero or negative."""
     gen = DupinCyclideGenerator()
     with pytest.raises(ValueError, match="b must be positive"):
         gen.generate(params={"b": 0.0})
 
 
 def test_invalid_c_raises() -> None:
-    """Non-positive c raises ValueError."""
+    """generate raises ValueError when c is zero or negative."""
     gen = DupinCyclideGenerator()
     with pytest.raises(ValueError, match="c must be positive"):
         gen.generate(params={"c": 0.0})
 
 
 def test_c_ge_a_raises() -> None:
-    """c >= a raises ValueError (would cause singularity)."""
+    """generate raises ValueError when c >= a because these values would cause a singularity."""
     gen = DupinCyclideGenerator()
     with pytest.raises(ValueError, match="c must be less than a"):
         gen.generate(params={"a": 1.0, "c": 1.0})
@@ -245,7 +245,7 @@ def test_c_ge_a_raises() -> None:
 
 
 def test_invalid_d_raises() -> None:
-    """Non-positive d raises ValueError."""
+    """generate raises ValueError when d is zero or negative."""
     gen = DupinCyclideGenerator()
     with pytest.raises(ValueError, match="d must be positive"):
         gen.generate(params={"d": 0.0})

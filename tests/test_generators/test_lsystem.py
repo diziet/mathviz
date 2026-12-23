@@ -17,7 +17,7 @@ _runner = CliRunner()
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and re-register L-system generator for each test."""
+    """Reset the registry and re-register LSystemGenerator for each test."""
     clear_registry(suppress_discovery=True)
     register(LSystemGenerator)
     yield
@@ -28,7 +28,7 @@ _LOW_ITERATIONS = 3
 
 
 # ---------------------------------------------------------------------------
-# Tree preset produces a branching curve structure
+# The tree preset produces branching curves
 # ---------------------------------------------------------------------------
 
 
@@ -47,7 +47,7 @@ def test_tree_preset_produces_branching_curves() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Increasing iterations increases segments
+# More iterations produce more segments
 # ---------------------------------------------------------------------------
 
 
@@ -141,7 +141,7 @@ def test_output_is_seed_dependent() -> None:
 
 
 def test_same_seed_identical() -> None:
-    """Same seed produces identical output."""
+    """The same seed produces identical output."""
     gen = LSystemGenerator()
     obj1 = gen.generate(
         params={"preset": "tree", "iterations": _LOW_ITERATIONS}, seed=42,
@@ -160,7 +160,7 @@ def test_same_seed_identical() -> None:
 
 
 def test_hilbert3d_space_filling() -> None:
-    """Hilbert 3D preset points extend more than 0.1 along each of the three axes."""
+    """The points in the Hilbert 3D preset span more than 0.1 along each of the three axes."""
     gen = LSystemGenerator()
     obj = gen.generate(
         params={"preset": "hilbert3d", "iterations": 2, "jitter": 0.0},
@@ -183,7 +183,7 @@ def test_hilbert3d_space_filling() -> None:
 
 
 def test_sierpinski_preset() -> None:
-    """Sierpinski preset produces valid curves."""
+    """The Sierpinski preset produces valid curves."""
     gen = LSystemGenerator()
     obj = gen.generate(
         params={"preset": "sierpinski", "iterations": 4, "jitter": 0.0},
@@ -200,7 +200,7 @@ def test_sierpinski_preset() -> None:
 
 
 def test_generator_registers() -> None:
-    """L-system generator appears in the registry."""
+    """The L-system generator appears in the registry."""
     gen_cls = get_generator("lsystem")
     assert gen_cls is not None
 
@@ -214,7 +214,7 @@ def test_generator_registers() -> None:
 
 
 def test_default_representation_is_tube() -> None:
-    """Default representation is TUBE."""
+    """The default representation is TUBE."""
     gen = LSystemGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.TUBE
@@ -246,13 +246,13 @@ def test_metadata() -> None:
 
 
 def test_rewrite_zero_iterations() -> None:
-    """Zero iterations returns the axiom unchanged."""
+    """With zero iterations, rewrite returns the axiom unchanged."""
     result = rewrite("F", {"F": "FF"}, 0)
     assert result == "F"
 
 
 def test_rewrite_one_iteration() -> None:
-    """One iteration applies rules once."""
+    """With one iteration, rewrite applies the rules once."""
     result = rewrite("F", {"F": "F+F"}, 1)
     assert result == "F+F"
 
@@ -263,7 +263,7 @@ def test_rewrite_one_iteration() -> None:
 
 
 def test_render_2d_cli(tmp_path: Path) -> None:
-    """mathviz render-2d lsystem -o test.png succeeds (or skips if no PyVista)."""
+    """mathviz render-2d lsystem -o test.png succeeds. The test skips if PyVista is unavailable."""
     out_file = str(tmp_path / "lsystem_test.png")
     result = _runner.invoke(app, [
         "render-2d", "lsystem",
@@ -283,21 +283,21 @@ def test_render_2d_cli(tmp_path: Path) -> None:
 
 
 def test_invalid_preset_raises() -> None:
-    """Unknown preset raises ValueError."""
+    """generate raises ValueError for an unknown preset."""
     gen = LSystemGenerator()
     with pytest.raises(ValueError, match="Unknown preset"):
         gen.generate(params={"preset": "nonexistent"})
 
 
 def test_invalid_iterations_raises() -> None:
-    """Too many iterations raises ValueError."""
+    """generate raises ValueError when the iteration count exceeds the maximum."""
     gen = LSystemGenerator()
     with pytest.raises(ValueError, match="iterations"):
         gen.generate(params={"iterations": 99})
 
 
 def test_negative_jitter_raises() -> None:
-    """Negative jitter raises ValueError."""
+    """generate raises ValueError for negative jitter."""
     gen = LSystemGenerator()
     with pytest.raises(ValueError, match="jitter"):
         gen.generate(params={"jitter": -1.0})

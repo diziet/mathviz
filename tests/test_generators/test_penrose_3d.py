@@ -1,8 +1,8 @@
 """Tests for the 3D Penrose tiling generator.
 
-Verifies that PenroseTiling3D produces valid meshes with a thin/thick tile
-ratio between 1.2 and 2.1, that more generations produce more faces, and
-the registration, representation, metadata and parameter checks.
+PenroseTiling3D produces valid meshes with a ratio of thin to thick tiles
+between 1.2 and 2.1. More generations produce more faces. The tests also
+check registration, representation, metadata, and parameter validation.
 """
 
 from typing import Any
@@ -33,7 +33,7 @@ def gen() -> PenroseTiling3D:
 
 
 class TestValidMesh:
-    """Produces a valid mesh with distinct tile heights and a thin/thick ratio."""
+    """Check mesh validity, distinct tile heights, and the ratio of thin to thick tiles."""
 
     def test_produces_valid_mesh(self, gen: PenroseTiling3D) -> None:
         """Default parameters produce a valid mesh."""
@@ -44,12 +44,12 @@ class TestValidMesh:
         assert len(obj.mesh.faces) > 0
 
     def test_no_nan_in_mesh(self, gen: PenroseTiling3D) -> None:
-        """No NaN values in output mesh vertices."""
+        """The output mesh has no NaN vertex coordinates."""
         obj = gen.generate(params={"generations": _TEST_GENERATIONS})
         assert not np.any(np.isnan(obj.mesh.vertices))
 
     def test_all_vertices_finite(self, gen: PenroseTiling3D) -> None:
-        """All mesh vertices are finite."""
+        """All mesh vertex coordinates are finite."""
         obj = gen.generate(params={"generations": _TEST_GENERATIONS})
         assert np.all(np.isfinite(obj.mesh.vertices))
 
@@ -67,8 +67,8 @@ class TestValidMesh:
         """The thin/thick tile ratio is between 1.2 and 2.1 (the golden ratio is 1.618)."""
         obj = gen.generate(params={"generations": 5, "extent": 10.0})
         z_top = obj.mesh.vertices[:, 2]
-        # Each prism has 6 vertices; top 3 have z > 0
-        # Thick tiles have z=1.0, thin have z=0.3
+        # Each prism has 6 vertices. The top 3 have z > 0.
+        # The tops of thick tiles have z=1.0. The tops of thin tiles have z=0.3.
         top_z = z_top[z_top > 0]
         thick_count = np.sum(np.abs(top_z - 1.0) < 0.01)
         thin_count = np.sum(np.abs(top_z - 0.3) < 0.01)
@@ -77,15 +77,15 @@ class TestValidMesh:
         thin_tiles = thin_count / 3
         assert thick_tiles > 0 and thin_tiles > 0
         ratio = thin_tiles / thick_tiles
-        # Ratio should approximate golden ratio (1.618...)
+        # The ratio of thin to thick tiles should approximate the golden ratio (1.618...)
         assert 1.2 < ratio < 2.1, f"Thin/thick ratio {ratio} not near phi"
 
 
 class TestGenerationsScaling:
-    """Higher generations produce more tiles."""
+    """More generations produce more tiles."""
 
     def test_more_generations_more_tiles(self, gen: PenroseTiling3D) -> None:
-        """Increasing generations increases tile count."""
+        """Increasing the number of generations increases the tile count."""
         obj_few = gen.generate(
             params={"generations": 2, "extent": 3.0}, seed=42,
         )
@@ -100,7 +100,7 @@ class TestGenerationsScaling:
 
 
 class TestRegistration:
-    """Tests that the generator is found by name and by alias and produces valid output."""
+    """The registry finds the generator by name and alias. The generator produces valid output."""
 
     def test_registered_by_name(self) -> None:
         """Can look up generator by canonical name."""
@@ -129,20 +129,20 @@ class TestRegistration:
 
 
 class TestRepresentation:
-    """Default representation is SURFACE_SHELL."""
+    """The default representation is SURFACE_SHELL."""
 
     def test_default_representation(self, gen: PenroseTiling3D) -> None:
-        """Default representation should be SURFACE_SHELL."""
+        """The default representation is SURFACE_SHELL."""
         rep = gen.get_default_representation()
         assert rep.type == RepresentationType.SURFACE_SHELL
 
 
 class TestMetadata:
-    """The MathObject has generator_name "penrose_3d", category "procedural", the
-    parameters passed to generate and a bounding box with finite corners."""
+    """The MathObject records generator_name "penrose_3d" and category "procedural".
+    It stores the parameters passed to generate. Its bounding box has finite corners."""
 
     def test_metadata_fields(self, gen: PenroseTiling3D) -> None:
-        """MathObject contains generator name, category, and params."""
+        """The MathObject records the generator's name, category, and parameters."""
         obj = gen.generate(
             params={"generations": 3, "tile_height_ratio": 0.5},
         )
@@ -153,7 +153,7 @@ class TestMetadata:
         assert obj.bounding_box is not None
 
     def test_bounding_box_finite(self, gen: PenroseTiling3D) -> None:
-        """Bounding box is finite."""
+        """Both corners of the bounding box have finite coordinates."""
         obj = gen.generate(params={"generations": _TEST_GENERATIONS})
         assert obj.bounding_box is not None
         min_c = np.array(obj.bounding_box.min_corner)
@@ -163,10 +163,10 @@ class TestMetadata:
 
 
 class TestDeterminism:
-    """Same seed produces identical output."""
+    """The same seed produces identical output."""
 
     def test_same_seed_same_mesh(self, gen: PenroseTiling3D) -> None:
-        """Two runs with identical seed yield the same mesh."""
+        """Two runs with the same seed produce identical meshes."""
         kwargs: dict[str, Any] = dict(
             params={"generations": _TEST_GENERATIONS}, seed=42,
         )
@@ -178,7 +178,7 @@ class TestDeterminism:
     def test_different_seed_different_mesh(
         self, gen: PenroseTiling3D,
     ) -> None:
-        """Different seeds produce different meshes (rotation differs)."""
+        """Different seeds produce meshes with different rotations."""
         obj1 = gen.generate(
             params={"generations": _TEST_GENERATIONS}, seed=42,
         )
@@ -189,24 +189,24 @@ class TestDeterminism:
 
 
 class TestValidation:
-    """Parameter validation raises on invalid input."""
+    """Parameter validation raises an exception for invalid input."""
 
     def test_zero_generations_raises(self, gen: PenroseTiling3D) -> None:
-        """generations=0 raises ValueError."""
+        """generate raises ValueError when generations=0."""
         with pytest.raises(ValueError, match="generations must be >="):
             gen.generate(params={"generations": 0})
 
     def test_too_many_generations_raises(
         self, gen: PenroseTiling3D,
     ) -> None:
-        """generations above max raises ValueError."""
+        """generate raises ValueError when generations exceeds the maximum."""
         with pytest.raises(ValueError, match="generations must be <="):
             gen.generate(params={"generations": 10})
 
     def test_negative_tile_height_ratio_raises(
         self, gen: PenroseTiling3D,
     ) -> None:
-        """Negative tile_height_ratio raises ValueError."""
+        """generate raises ValueError when tile_height_ratio is negative."""
         with pytest.raises(ValueError, match="tile_height_ratio must be >="):
             gen.generate(params={"tile_height_ratio": -0.5})
 
@@ -218,6 +218,6 @@ class TestValidation:
             gen.generate(params={"tile_height_ratio": 1.5})
 
     def test_zero_extent_raises(self, gen: PenroseTiling3D) -> None:
-        """Extent below minimum raises ValueError."""
+        """generate raises ValueError when extent is below the minimum."""
         with pytest.raises(ValueError, match="extent must be >="):
             gen.generate(params={"extent": 0.0})

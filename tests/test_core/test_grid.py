@@ -32,8 +32,8 @@ class TestGridManifestAssign:
     """Tests for assigning blocks and retrieving them."""
 
     def test_assign_and_retrieve(self) -> None:
-        """After assign(1, 2, "lorenz", config_path="my.toml"), get_block(1, 2) has preset
-        "lorenz", config_path "my.toml" and status ASSIGNED."""
+        """After assign(1, 2, "lorenz", config_path="my.toml"), get_block(1, 2) returns a block
+        with preset "lorenz", config_path "my.toml", and status ASSIGNED."""
         manifest = GridManifest.create(4, 4)
         manifest.assign(1, 2, "lorenz", config_path="my.toml")
         block = manifest.get_block(1, 2)
@@ -49,7 +49,7 @@ class TestGridManifestAssign:
         assert block.preset is None
 
     def test_assign_overwrites_previous(self) -> None:
-        """Assigning to an already-assigned position overwrites."""
+        """Assigning a new preset to an assigned position replaces the previous preset."""
         manifest = GridManifest.create(4, 4)
         manifest.assign(0, 0, "lorenz")
         manifest.assign(0, 0, "torus")
@@ -57,7 +57,7 @@ class TestGridManifestAssign:
         assert block.preset == "torus"
 
     def test_out_of_bounds_raises(self) -> None:
-        """Assigning to an out-of-bounds position raises an error."""
+        """assign raises ValueError if the position is out of bounds."""
         manifest = GridManifest.create(4, 4)
         with pytest.raises(ValueError, match="out of bounds"):
             manifest.assign(5, 0, "lorenz")
@@ -79,7 +79,7 @@ class TestGridSummary:
     """Tests for grid summary counts."""
 
     def test_summary_all_empty(self) -> None:
-        """An empty grid has all blocks counted as empty."""
+        """For an empty grid, summary() counts every block as empty."""
         manifest = GridManifest.create(3, 3)
         counts = manifest.summary()
         assert counts["empty"] == 9
@@ -87,7 +87,7 @@ class TestGridSummary:
         assert counts["exported"] == 0
 
     def test_summary_counts_statuses_correctly(self) -> None:
-        """summary() counts each status and counts unassigned blocks as empty."""
+        """summary() counts blocks by status and treats unassigned blocks as empty."""
         manifest = GridManifest.create(3, 3)
         manifest.assign(0, 0, "lorenz")
         manifest.assign(0, 1, "torus")
@@ -111,7 +111,7 @@ class TestGridNeighbors:
     """Tests for neighbor lookup."""
 
     def test_corner_returns_3_neighbors(self) -> None:
-        """Neighbors at corner position returns only 3 neighbors."""
+        """neighbors returns exactly 3 neighbors for a corner position."""
         manifest = GridManifest.create(4, 4)
         nbrs = manifest.neighbors(0, 0)
         assert len(nbrs) == 3
@@ -119,7 +119,7 @@ class TestGridNeighbors:
         assert positions == {(0, 1), (1, 0), (1, 1)}
 
     def test_bottom_right_corner_returns_3(self) -> None:
-        """Bottom-right corner also returns 3 neighbors."""
+        """neighbors returns 3 neighbors for the bottom-right corner."""
         manifest = GridManifest.create(4, 4)
         nbrs = manifest.neighbors(3, 3)
         assert len(nbrs) == 3
@@ -127,26 +127,26 @@ class TestGridNeighbors:
         assert positions == {(2, 2), (2, 3), (3, 2)}
 
     def test_edge_returns_5_neighbors(self) -> None:
-        """A position on an edge (not corner) returns 5 neighbors."""
+        """neighbors returns 5 neighbors for an edge position that is not a corner."""
         manifest = GridManifest.create(4, 4)
         nbrs = manifest.neighbors(0, 1)
         assert len(nbrs) == 5
 
     def test_center_returns_8_neighbors(self) -> None:
-        """A center position returns all 8 neighbors."""
+        """neighbors returns all 8 neighbors for a center position."""
         manifest = GridManifest.create(4, 4)
         nbrs = manifest.neighbors(2, 2)
         assert len(nbrs) == 8
 
     def test_neighbors_out_of_bounds_raises(self) -> None:
-        """Neighbors for out-of-bounds position raises."""
+        """neighbors raises ValueError if the position is out of bounds."""
         manifest = GridManifest.create(4, 4)
         with pytest.raises(ValueError, match="out of bounds"):
             manifest.neighbors(4, 4)
 
 
 class TestGridDimensions:
-    """Tests for non-square and various grid dimensions."""
+    """Tests for grids of different dimensions, including non-square grids."""
 
     def test_non_square_grid(self) -> None:
         """An 8x12 grid accepts presets at all four corners and counts the rest as empty."""
@@ -164,7 +164,7 @@ class TestGridDimensions:
         assert counts["empty"] == 92
 
     def test_single_cell_grid(self) -> None:
-        """A 1x1 grid accepts a preset and has no neighbors."""
+        """The only block in a 1x1 grid accepts a preset and has no neighbors."""
         manifest = GridManifest.create(1, 1)
         manifest.assign(0, 0, "lorenz")
         assert manifest.get_block(0, 0).preset == "lorenz"
@@ -172,7 +172,7 @@ class TestGridDimensions:
         assert len(nbrs) == 0
 
     def test_wide_grid(self) -> None:
-        """A 1xN grid has only left/right neighbors."""
+        """In a 1xN grid, a block can have neighbors only to its left or right."""
         manifest = GridManifest.create(1, 5)
         nbrs = manifest.neighbors(0, 2)
         assert len(nbrs) == 2
@@ -180,12 +180,12 @@ class TestGridDimensions:
         assert positions == {(0, 1), (0, 3)}
 
     def test_zero_dimension_raises(self) -> None:
-        """A grid with zero rows raises."""
+        """GridManifest.create raises ValueError if the grid has zero rows."""
         with pytest.raises(ValueError, match="must be >= 1"):
             GridManifest.create(0, 4)
 
     def test_negative_dimension_raises(self) -> None:
-        """A grid with negative rows raises."""
+        """GridManifest.create raises ValueError if the row count is negative."""
         with pytest.raises(ValueError, match="must be >= 1"):
             GridManifest.create(-1, 4)
 

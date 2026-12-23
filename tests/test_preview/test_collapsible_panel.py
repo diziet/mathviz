@@ -1,4 +1,4 @@
-"""Tests for collapsible panels (Dimensions/Margins, Stretch) in the preview UI."""
+"""Tests for the collapsible Dimensions/Margins and Stretch panels in the preview UI."""
 
 from typing import Generator
 
@@ -21,7 +21,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> Generator[None, None, None]:
-    """Register torus if missing; reset the cache before and after the test."""
+    """Register torus if it is missing. Reset the cache before and after the test."""
     _ensure_torus_registered()
     reset_cache()
     yield
@@ -63,7 +63,7 @@ class TestCollapsiblePanelHTML:
         assert "classList.contains('collapsed')" in preview_html
 
     def test_html_uses_display_none_for_collapsed_body(self, preview_html: str) -> None:
-        """Collapsed body uses display:none, preserving input values in DOM."""
+        """The collapsed body uses display:none so input values remain in the DOM."""
         assert '.collapsed .collapsible-body{display:none}' in preview_html
         assert 'class="collapsible-body"' in preview_html
         assert 'id="dim-w"' in preview_html
@@ -83,7 +83,7 @@ class TestCollapsiblePanelHTML:
 
 
 class TestStretchCollapsiblePanel:
-    """Tests that the Stretch section is collapsible and collapsed by default."""
+    """The Stretch section is collapsible and starts collapsed."""
 
     def test_stretch_panel_has_collapsed_class_by_default(self, preview_html: str) -> None:
         """Stretch panel element starts with the collapsed class in markup."""
@@ -102,7 +102,7 @@ class TestStretchCollapsiblePanel:
         assert 'id="stretch-z"' in preview_html
 
     def test_stretch_panel_initialized_via_shared_function(self, preview_html: str) -> None:
-        """Stretch panel is initialized via the shared initCollapsiblePanel function."""
+        """The shared initCollapsiblePanel function initializes the Stretch panel."""
         assert (
             "initCollapsiblePanel('stretch-panel', 'stretch-toggle', 'stretchPanelCollapsed')"
             in preview_html

@@ -83,18 +83,18 @@ if _STATIC_PATH.is_dir():
     app.mount("/static", StaticFiles(directory=str(_STATIC_PATH)), name="static")
 _ALLOWED_FILE_EXTENSIONS = {".stl", ".ply", ".glb", ".gltf", ".obj"}
 
-# File path configured by the preview CLI for serving local files
+# The preview CLI sets this path to serve a local file.
 _served_file_path: str | None = None
 
 
 def set_served_file(path: str | None) -> None:
-    """Set the file path to serve via /api/file endpoint."""
+    """Set the path of the file that /api/file serves."""
     global _served_file_path  # noqa: PLW0603
     _served_file_path = path
 
 
 def get_served_file() -> str | None:
-    """Return the currently configured served file path."""
+    """Return the configured path of the file that /api/file serves."""
     return _served_file_path
 
 
@@ -210,7 +210,7 @@ class UiState(BaseModel):
     @field_validator("point_size")
     @classmethod
     def clamp_point_size(cls, v: float) -> float:
-        """Clamp point_size to slider range for backwards compat with old snapshots."""
+        """Clamp point_size to the slider range for compatibility with older snapshots."""
         return max(0.02, min(0.25, v))
 
 
@@ -361,7 +361,7 @@ def _build_container(container_params: ContainerParams | None) -> Container:
 
 
 def _container_cache_dict(container_params: ContainerParams | None) -> dict[str, float]:
-    """Return a dict of container params for cache key computation."""
+    """Return the container parameters as a dict for computing the cache key."""
     if container_params is None:
         return ContainerParams().model_dump()
     return container_params.model_dump()
@@ -421,7 +421,7 @@ def _resolve_cached_entry(
     cache: GeometryCache,
     disk_cache: DiskCache,
 ) -> tuple[CacheEntry | None, str]:
-    """Check memory then disk cache. Returns (entry, cache_status)."""
+    """Check the memory cache before the disk cache. Return (entry, cache_status)."""
     if force:
         return None, "MISS"
 
@@ -486,7 +486,7 @@ def _run_generation(
 
 @app.post("/api/cache/clear")
 def clear_cache() -> dict[str, Any]:
-    """Clear all cached entries (memory and disk)."""
+    """Clear all entries from the memory and disk caches."""
     get_cache().clear()
     count = get_disk_cache().clear()
     return {"status": "ok", "entries_removed": count}
@@ -506,7 +506,7 @@ def get_mesh(
     geometry_id: str,
     lod: str = Query(default="preview", pattern="^(preview|full)$"),
 ) -> Response:
-    """Return mesh as GLB binary, optionally decimated for preview."""
+    """Return the mesh as binary GLB. The preview may use a decimated mesh."""
     entry = get_cache().get(geometry_id)
     if entry is None:
         raise HTTPException(status_code=404, detail="Geometry not found in cache.")
@@ -527,7 +527,7 @@ def get_cloud(
     geometry_id: str,
     lod: str = Query(default="preview", pattern="^(preview|full)$"),
 ) -> Response:
-    """Return point cloud as binary PLY, optionally subsampled for preview."""
+    """Return the point cloud as binary PLY. The preview may use a subsampled point cloud."""
     entry = get_cache().get(geometry_id)
     if entry is None:
         raise HTTPException(status_code=404, detail="Geometry not found in cache.")
@@ -579,7 +579,7 @@ def _serve_stl_as_glb(stl_path: Path) -> Response:
 
 @app.post("/api/snapshots", response_model=SnapshotResponse)
 def create_snapshot(req: SnapshotRequest) -> SnapshotResponse:
-    """Save current geometry and configuration as a snapshot."""
+    """Save the current geometry and configuration as a snapshot."""
     entry = get_cache().get(req.geometry_id)
     if entry is None:
         raise HTTPException(

@@ -19,7 +19,7 @@ _TEST_VOXEL_RES = 32
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register only this generator."""
+    """Reset the registry and register only WaveInterferenceGenerator."""
     clear_registry(suppress_discovery=True)
     register(WaveInterferenceGenerator)
     yield
@@ -33,7 +33,7 @@ def gen() -> WaveInterferenceGenerator:
 
 
 class TestValidMesh:
-    """Produces a valid mesh with finite vertices."""
+    """The generator produces a valid mesh with finite vertices."""
 
     def test_produces_valid_mesh(
         self, gen: WaveInterferenceGenerator
@@ -46,7 +46,7 @@ class TestValidMesh:
         assert len(obj.mesh.faces) > 0
 
     def test_no_nan_in_mesh(self, gen: WaveInterferenceGenerator) -> None:
-        """No NaN values in output mesh vertices."""
+        """The output mesh vertices contain no NaN values."""
         obj = gen.generate(voxel_resolution=_TEST_VOXEL_RES)
         assert not np.any(np.isnan(obj.mesh.vertices))
         assert not np.any(np.isnan(obj.mesh.normals))
@@ -87,7 +87,7 @@ class TestComplexity:
             voxel_resolution=_TEST_VOXEL_RES,
         )
         assert obj_few.mesh is not None and obj_many.mesh is not None
-        # More sources create more interference fringes → more faces
+        # More sources produce more interference fringes, which increase the number of mesh faces.
         assert len(obj_many.mesh.faces) > len(obj_few.mesh.faces), (
             f"5 sources ({len(obj_many.mesh.faces)} faces) should produce "
             f"more faces than 2 sources ({len(obj_few.mesh.faces)} faces)"
@@ -95,7 +95,7 @@ class TestComplexity:
 
 
 class TestRegistration:
-    """Tests that the generator is found by name and by alias and produces valid output."""
+    """The generator is available by name and alias and produces valid output."""
 
     def test_registered_by_name(self) -> None:
         """Can look up generator by canonical name."""
@@ -115,7 +115,7 @@ class TestRegistration:
     def test_registers_and_renders(
         self, gen: WaveInterferenceGenerator
     ) -> None:
-        """Generator is registered and generates a valid mesh with vertices."""
+        """The registered generator produces a valid mesh with vertices."""
         gen_cls = get_generator("wave_interference")
         assert gen_cls is WaveInterferenceGenerator
 
@@ -126,22 +126,22 @@ class TestRegistration:
 
 
 class TestRepresentation:
-    """Default representation is SURFACE_SHELL."""
+    """The default representation is SURFACE_SHELL."""
 
     def test_default_representation(
         self, gen: WaveInterferenceGenerator
     ) -> None:
-        """Default representation should be SURFACE_SHELL."""
+        """The default representation is SURFACE_SHELL."""
         rep = gen.get_default_representation()
         assert rep.type == RepresentationType.SURFACE_SHELL
 
 
 class TestMetadata:
-    """The MathObject has generator_name "wave_interference", category "physics", the
-    num_sources passed to generate and a bounding box with finite corners."""
+    """The MathObject has generator_name "wave_interference" and category "physics".
+    It stores the num_sources passed to generate. Its bounding box has finite corners."""
 
     def test_metadata_fields(self, gen: WaveInterferenceGenerator) -> None:
-        """MathObject contains generator name, category, and params."""
+        """The MathObject contains the generator name, category, and params."""
         obj = gen.generate(
             params={"num_sources": 4},
             voxel_resolution=_TEST_VOXEL_RES,
@@ -154,7 +154,7 @@ class TestMetadata:
     def test_bounding_box_finite(
         self, gen: WaveInterferenceGenerator
     ) -> None:
-        """Bounding box is finite."""
+        """Both corners of the bounding box have finite coordinates."""
         obj = gen.generate(voxel_resolution=_TEST_VOXEL_RES)
         assert obj.bounding_box is not None
         min_c = np.array(obj.bounding_box.min_corner)
@@ -164,12 +164,12 @@ class TestMetadata:
 
 
 class TestDeterminism:
-    """Same seed produces identical output."""
+    """The same seed produces identical output."""
 
     def test_same_seed_same_mesh(
         self, gen: WaveInterferenceGenerator
     ) -> None:
-        """Two runs with identical seed yield the same mesh."""
+        """Two runs with the same seed produce identical meshes."""
         kwargs = dict(
             params={"num_sources": 3},
             seed=42,
@@ -196,7 +196,7 @@ class TestDeterminism:
 
 
 class TestValidation:
-    """Parameter validation raises on invalid input."""
+    """Parameter validation raises an exception for invalid input."""
 
     def test_zero_sources_raises(
         self, gen: WaveInterferenceGenerator
@@ -208,35 +208,35 @@ class TestValidation:
     def test_negative_wavelength_raises(
         self, gen: WaveInterferenceGenerator
     ) -> None:
-        """Negative wavelength raises ValueError."""
+        """generate raises ValueError when wavelength is negative."""
         with pytest.raises(ValueError, match="wavelength must be >="):
             gen.generate(params={"wavelength": -1.0})
 
     def test_zero_spacing_raises(
         self, gen: WaveInterferenceGenerator
     ) -> None:
-        """Zero source_spacing raises ValueError."""
+        """generate raises ValueError when source_spacing is zero."""
         with pytest.raises(ValueError, match="source_spacing must be > 0"):
             gen.generate(params={"source_spacing": 0.0})
 
     def test_negative_iso_level_raises(
         self, gen: WaveInterferenceGenerator
     ) -> None:
-        """Negative iso_level raises ValueError."""
+        """generate raises ValueError when iso_level is negative."""
         with pytest.raises(ValueError, match="iso_level must be > 0"):
             gen.generate(params={"iso_level": -0.1})
 
     def test_too_many_sources_raises(
         self, gen: WaveInterferenceGenerator
     ) -> None:
-        """num_sources above maximum raises ValueError."""
+        """generate raises ValueError when num_sources exceeds the maximum."""
         with pytest.raises(ValueError, match="num_sources must be <="):
             gen.generate(params={"num_sources": 100})
 
     def test_iso_level_ge_one_raises(
         self, gen: WaveInterferenceGenerator
     ) -> None:
-        """iso_level >= 1.0 raises ValueError (field normalized to [-1,1])."""
+        """generate raises ValueError when iso_level >= 1.0. The field is normalized to [-1,1]."""
         with pytest.raises(ValueError, match="iso_level must be < 1.0"):
             gen.generate(params={"iso_level": 1.0})
         with pytest.raises(ValueError, match="iso_level must be < 1.0"):
