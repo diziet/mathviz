@@ -12,7 +12,7 @@ from mathviz.pipeline.runner import run
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register the Hilbert 3D generator."""
+    """Reset the registry and register the Hilbert 3D generator for each test."""
     clear_registry(suppress_discovery=True)
     register(Hilbert3DGenerator)
     yield
@@ -50,7 +50,7 @@ def test_order_n_produces_8_to_the_n_points() -> None:
 
 
 def _to_grid(points: np.ndarray, order: int) -> np.ndarray:
-    """Reverse-normalize curve points back to integer grid coordinates."""
+    """Convert normalized curve points back to integer grid coordinates."""
     grid_max = (1 << order) - 1
     return np.round(points / points.max() * grid_max).astype(int)
 
@@ -61,7 +61,7 @@ def _to_grid(points: np.ndarray, order: int) -> np.ndarray:
 
 
 def test_visits_each_grid_cell_exactly_once() -> None:
-    """Curve visits each grid cell exactly once (no duplicates)."""
+    """The curve visits each grid cell exactly once."""
     gen = Hilbert3DGenerator()
     for order in range(1, 4):
         obj = gen.generate(params={"order": order})
@@ -79,7 +79,7 @@ def test_visits_each_grid_cell_exactly_once() -> None:
 
 
 def test_consecutive_points_are_adjacent() -> None:
-    """Consecutive points on the curve are grid-adjacent (distance 1)."""
+    """Consecutive points on the curve are 1 grid unit apart."""
     gen = Hilbert3DGenerator()
     for order in range(1, 4):
         obj = gen.generate(params={"order": order})
@@ -116,7 +116,7 @@ def test_bounding_box_finite() -> None:
 
 
 def test_curve_is_open() -> None:
-    """Hilbert curve is an open curve (not closed)."""
+    """The Hilbert curve is open."""
     gen = Hilbert3DGenerator()
     obj = gen.generate(params={"order": 2})
     assert not obj.curves[0].closed
@@ -147,21 +147,21 @@ def test_default_representation_is_tube() -> None:
 
 
 def test_order_below_minimum_raises() -> None:
-    """Order below 1 raises ValueError."""
+    """generate raises ValueError when order is below 1."""
     gen = Hilbert3DGenerator()
     with pytest.raises(ValueError, match="order must be >= 1"):
         gen.generate(params={"order": 0})
 
 
 def test_order_above_maximum_raises() -> None:
-    """Order above 6 raises ValueError."""
+    """generate raises ValueError when order exceeds 6."""
     gen = Hilbert3DGenerator()
     with pytest.raises(ValueError, match="order must be <= 6"):
         gen.generate(params={"order": 7})
 
 
 def test_negative_size_raises() -> None:
-    """Negative size raises ValueError."""
+    """generate raises ValueError when size is negative."""
     gen = Hilbert3DGenerator()
     with pytest.raises(ValueError, match="size must be positive"):
         gen.generate(params={"size": -1.0})
@@ -173,7 +173,7 @@ def test_negative_size_raises() -> None:
 
 
 def test_registers_and_renders() -> None:
-    """hilbert_3d runs through the pipeline with a tube representation and returns a mesh."""
+    """The pipeline returns a mesh for hilbert_3d with a tube representation."""
     result = run(
         "hilbert_3d",
         container=Container.with_uniform_margin(),

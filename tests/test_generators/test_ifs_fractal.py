@@ -16,7 +16,7 @@ _TEST_NUM_POINTS = 5_000
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register IFS fractal for each test."""
+    """Reset the registry and register the IFS fractal generator for each test."""
     clear_registry(suppress_discovery=True)
     register(IFSFractalGenerator)
     yield
@@ -30,12 +30,12 @@ def gen() -> IFSFractalGenerator:
 
 
 # ---------------------------------------------------------------------------
-# Barnsley fern produces expected shape bounds
+# Barnsley fern bounds
 # ---------------------------------------------------------------------------
 
 
 def test_barnsley_fern_shape_bounds(gen: IFSFractalGenerator) -> None:
-    """Barnsley fern point cloud has tall-and-narrow shape."""
+    """The Barnsley fern point cloud is taller than it is wide."""
     obj = gen.generate(num_points=_TEST_NUM_POINTS)
     obj.validate_or_raise()
     assert obj.point_cloud is not None
@@ -53,7 +53,7 @@ def test_barnsley_fern_shape_bounds(gen: IFSFractalGenerator) -> None:
 
 
 def test_barnsley_fern_2d_extruded(gen: IFSFractalGenerator) -> None:
-    """2D extruded mode produces thin z-extent."""
+    """In 2D extruded mode, the fern has a small extent along the z-axis."""
     obj = gen.generate(
         params={"dimensions": "2d_extruded"},
         num_points=_TEST_NUM_POINTS,
@@ -65,7 +65,7 @@ def test_barnsley_fern_2d_extruded(gen: IFSFractalGenerator) -> None:
     assert bbox is not None
     z_extent = bbox.max_corner[2] - bbox.min_corner[2]
     y_extent = bbox.max_corner[1] - bbox.min_corner[1]
-    # Z should be much thinner than Y (fern height)
+    # The fern's thickness along the z-axis should be less than half its height along the y-axis.
     assert z_extent < y_extent * 0.5
 
 
@@ -87,7 +87,7 @@ def test_different_presets_produce_distinct_distributions(
         )
         centroids.append(obj.point_cloud.points.mean(axis=0))
 
-    # Each pair of presets should have different centroids
+    # No two presets should produce point clouds with the same centroid.
     for i in range(len(centroids)):
         for j in range(i + 1, len(centroids)):
             assert not np.allclose(centroids[i], centroids[j], atol=0.1), (
@@ -97,12 +97,12 @@ def test_different_presets_produce_distinct_distributions(
 
 
 # ---------------------------------------------------------------------------
-# Output is seed-dependent
+# The output depends on the seed
 # ---------------------------------------------------------------------------
 
 
 def test_seed_determinism(gen: IFSFractalGenerator) -> None:
-    """Same seed produces identical output."""
+    """The same seed produces identical output."""
     obj1 = gen.generate(seed=42, num_points=_TEST_NUM_POINTS)
     obj2 = gen.generate(seed=42, num_points=_TEST_NUM_POINTS)
     np.testing.assert_array_equal(
@@ -120,7 +120,7 @@ def test_different_seeds_differ(gen: IFSFractalGenerator) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Registers and renders successfully
+# Registration and rendering
 # ---------------------------------------------------------------------------
 
 
@@ -173,7 +173,7 @@ def test_default_representation(gen: IFSFractalGenerator) -> None:
 
 
 def test_metadata_recorded(gen: IFSFractalGenerator) -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The object records the generator's name, category, and parameters."""
     obj = gen.generate(num_points=_TEST_NUM_POINTS)
     assert obj.generator_name == "ifs_fractal"
     assert obj.category == "fractals"
@@ -188,13 +188,13 @@ def test_metadata_recorded(gen: IFSFractalGenerator) -> None:
 
 
 def test_invalid_preset_raises(gen: IFSFractalGenerator) -> None:
-    """Invalid preset raises ValueError."""
+    """generate raises ValueError when preset is invalid."""
     with pytest.raises(ValueError, match="preset must be one of"):
         gen.generate(params={"preset": "invalid"})
 
 
 def test_invalid_dimensions_raises(gen: IFSFractalGenerator) -> None:
-    """Invalid dimensions raises ValueError."""
+    """generate raises ValueError when dimensions is invalid."""
     with pytest.raises(ValueError, match="dimensions must be one of"):
         gen.generate(params={"dimensions": "4d"})
 
@@ -212,13 +212,13 @@ def test_no_nan_in_output(gen: IFSFractalGenerator) -> None:
 
 
 def test_custom_missing_params_raises(gen: IFSFractalGenerator) -> None:
-    """Custom preset without required params raises ValueError."""
+    """generate raises ValueError if the custom preset lacks required parameters."""
     with pytest.raises(ValueError, match="Custom preset requires"):
         gen.generate(params={"preset": "custom"})
 
 
 def test_custom_negative_probs_raises(gen: IFSFractalGenerator) -> None:
-    """Custom preset with negative probabilities raises ValueError."""
+    """generate raises ValueError if the custom preset includes negative probabilities."""
     with pytest.raises(ValueError, match="non-negative"):
         gen.generate(params={
             "preset": "custom",
@@ -229,7 +229,7 @@ def test_custom_negative_probs_raises(gen: IFSFractalGenerator) -> None:
 
 
 def test_custom_invalid_matrix_shape_raises(gen: IFSFractalGenerator) -> None:
-    """Custom preset with non-square matrix raises ValueError."""
+    """generate raises ValueError if the custom preset includes a non-square matrix."""
     with pytest.raises(ValueError, match="shape"):
         gen.generate(params={
             "preset": "custom",
@@ -240,7 +240,7 @@ def test_custom_invalid_matrix_shape_raises(gen: IFSFractalGenerator) -> None:
 
 
 def test_custom_mixed_matrix_dims_raises(gen: IFSFractalGenerator) -> None:
-    """Custom preset with mixed 2×2 and 3×3 matrices raises ValueError."""
+    """generate raises ValueError if the custom preset mixes 2×2 and 3×3 matrices."""
     with pytest.raises(ValueError, match="differs"):
         gen.generate(params={
             "preset": "custom",
@@ -251,7 +251,7 @@ def test_custom_mixed_matrix_dims_raises(gen: IFSFractalGenerator) -> None:
 
 
 def test_custom_3d_with_2d_extruded_raises(gen: IFSFractalGenerator) -> None:
-    """3×3 custom matrices with 2d_extruded raises ValueError."""
+    """generate raises ValueError if the custom preset uses 3×3 matrices with 2d_extruded."""
     with pytest.raises(ValueError, match="incompatible"):
         gen.generate(params={
             "preset": "custom",
