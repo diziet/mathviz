@@ -57,31 +57,31 @@ def _read_static_file(filename: str) -> str:
 
 @pytest.fixture()
 def demo_html() -> str:
-    """Read demo.html content."""
+    """Read demo.html."""
     return _read_static_file("demo.html")
 
 
 @pytest.fixture()
 def gallery_js() -> str:
-    """Read demo-gallery.js content."""
+    """Read demo-gallery.js."""
     return _read_static_file("demo-gallery.js")
 
 
 @pytest.fixture()
 def scene_js() -> str:
-    """Read demo-scene.js content."""
+    """Read demo-scene.js."""
     return _read_static_file("demo-scene.js")
 
 
 @pytest.fixture()
 def controls_js() -> str:
-    """Read demo-controls.js content."""
+    """Read demo-controls.js."""
     return _read_static_file("demo-controls.js")
 
 
 @pytest.fixture()
 def display_js() -> str:
-    """Read demo-display.js content."""
+    """Read demo-display.js."""
     return _read_static_file("demo-display.js")
 
 
@@ -104,7 +104,7 @@ def test_gallery_filter_bar_exists(demo_html: str) -> None:
 
 
 def test_gallery_toggle_button_exists(demo_html: str) -> None:
-    """demo.html has a toggle button to show/hide gallery."""
+    """demo.html has a button to show or hide the gallery."""
     assert 'id="gallery-toggle"' in demo_html
 
 
@@ -117,13 +117,13 @@ def test_gallery_close_button_exists(demo_html: str) -> None:
 
 
 def test_gallery_js_exists() -> None:
-    """demo-gallery.js module exists and is non-empty."""
+    """demo-gallery.js exists and is not empty."""
     content = _read_static_file("demo-gallery.js")
     assert len(content) > 0
 
 
 def test_gallery_exports_build_gallery(gallery_js: str) -> None:
-    """demo-gallery.js exports buildGallery function."""
+    """demo-gallery.js exports the buildGallery function."""
     assert "export function buildGallery" in gallery_js
 
 
@@ -137,7 +137,7 @@ def test_gallery_exports_resolve_paths(gallery_js: str) -> None:
     assert "export function resolveItemPaths" in gallery_js
 
 
-# ── Card rendering: card dataset, thumbnail, title and description code ──
+# ── Card rendering: dataset, thumbnail, title and description ──
 
 
 def test_gallery_creates_card_elements_with_dataset_name(gallery_js: str) -> None:
@@ -157,7 +157,7 @@ def test_gallery_renders_thumbnail_with_lazy_loading(gallery_js: str) -> None:
 
 
 def test_gallery_renders_display_name_in_title(gallery_js: str) -> None:
-    """Card title uses display_name with name as fallback."""
+    """The card title uses display_name or falls back to name."""
     assert "item.display_name || item.name" in gallery_js
 
 
@@ -177,7 +177,7 @@ def test_card_click_finds_item_by_dataset_name(gallery_js: str) -> None:
 
 
 def test_card_click_skips_already_selected(gallery_js: str) -> None:
-    """demo-gallery.js compares name === selectedName."""
+    """demo-gallery.js checks whether name === selectedName."""
     assert "name === selectedName" in gallery_js
 
 
@@ -187,7 +187,7 @@ def test_card_click_highlights_and_calls_onselect(gallery_js: str) -> None:
     assert "_highlightCard" in gallery_js
 
 
-# ── Scene integration: resolved paths are passed to loadVisualization ──
+# ── Scene integration: demo-scene.js passes resolved paths to loadVisualization ──
 
 
 def test_scene_gallery_onselect_resolves_paths(scene_js: str) -> None:
@@ -199,12 +199,12 @@ def test_scene_gallery_onselect_resolves_paths(scene_js: str) -> None:
 
 def test_scene_passes_three_args_to_load(scene_js: str) -> None:
     """loadVisualization is called with (name, meshUrl, cloudUrl)."""
-    # Match loadVisualization call with 3 arguments
+    # Match a call to loadVisualization with 3 arguments.
     pattern = r"loadVisualization\([^)]+,\s*paths\.mesh,\s*paths\.cloud\)"
     assert re.search(pattern, scene_js), "loadVisualization should receive 3 args"
 
 
-# ── Query param deep-link ──
+# ── Deep links via query parameters ──
 
 
 def test_scene_reads_query_param(scene_js: str) -> None:
@@ -233,7 +233,7 @@ def test_gallery_filter_extracts_sorted_categories(gallery_js: str) -> None:
 
 
 def test_gallery_filter_creates_buttons_with_data_category(gallery_js: str) -> None:
-    """Filter bar buttons have data-category matching category names."""
+    """Each filter button's data-category matches its category name."""
     assert "btn.dataset.category = cat" in gallery_js
 
 
@@ -251,7 +251,7 @@ def test_gallery_filter_hides_non_matching_cards(gallery_js: str) -> None:
 
 
 def test_gallery_all_category_shows_all_cards(gallery_js: str) -> None:
-    """demo-gallery.js compares category === ALL_CATEGORY."""
+    """demo-gallery.js checks whether category === ALL_CATEGORY."""
     assert "category === ALL_CATEGORY" in gallery_js
 
 
@@ -278,7 +278,7 @@ def test_controls_dropdown_uses_resolved_paths_directly(controls_js: str) -> Non
     """Dropdown handler uses dataset.mesh/cloud without redundant fallback."""
     assert "selected.dataset.mesh" in controls_js
     assert "selected.dataset.cloud" in controls_js
-    # dataset.path was the old fallback, which was broken.
+    # The old fallback to dataset.path did not work.
     assert "dataset.path" not in controls_js
 
 
@@ -303,7 +303,7 @@ def test_gallery_toggle_uses_css_class_not_inline_style(scene_js: str) -> None:
     assert "classList.remove('hidden')" in scene_js
 
 
-# ── Manifest schema fields handled ──
+# ── Manifest schema fields ──
 
 
 def test_manifest_schema_fields(gallery_js: str) -> None:
