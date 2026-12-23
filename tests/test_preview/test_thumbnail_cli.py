@@ -24,7 +24,7 @@ class TestRenderThumbnailCli:
     """Tests for `mathviz render-thumbnail`."""
 
     def test_render_thumbnail_single(self, runner: CliRunner) -> None:
-        """With generate_thumbnail stubbed, render-thumbnail torus exits 0."""
+        """When the test stubs generate_thumbnail, render-thumbnail torus exits with status 0."""
         with patch(
             "mathviz.cli_thumbnail.generate_thumbnail",
             side_effect=create_fake_thumbnail,
@@ -44,7 +44,7 @@ class TestRenderThumbnailCli:
         assert "generated" in result.output.lower()
 
     def test_render_thumbnail_invalid_view_mode(self, runner: CliRunner) -> None:
-        """Invalid view_mode exits with error."""
+        """render-thumbnail exits with an error if view_mode is invalid."""
         result = runner.invoke(
             app, ["render-thumbnail", "torus", "--view-mode", "invalid"],
         )
@@ -52,12 +52,12 @@ class TestRenderThumbnailCli:
         assert "invalid" in result.output.lower()
 
     def test_render_thumbnail_no_args(self, runner: CliRunner) -> None:
-        """No name and no --all exits with error."""
+        """render-thumbnail exits with an error if the caller supplies neither a name nor --all."""
         result = runner.invoke(app, ["render-thumbnail"])
         assert result.exit_code != 0
 
     def test_render_thumbnail_unknown_generator(self, runner: CliRunner) -> None:
-        """Unknown generator name exits with error."""
+        """render-thumbnail exits with an error if the generator name is unknown."""
         with patch(
             "mathviz.cli_thumbnail.generate_thumbnail",
             side_effect=KeyError("not_real"),

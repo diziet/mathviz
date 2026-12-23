@@ -119,7 +119,7 @@ class TestThumbnailSubprocessEndpoint:
         assert "failed" in resp.json()["detail"].lower()
 
     def test_subprocess_timeout_returns_503(self, client) -> None:
-        """Subprocess timeout returns 503."""
+        """The endpoint returns 503 if the subprocess times out."""
         with patch(
             "mathviz.preview.thumbnails.generate_thumbnail_subprocess",
             side_effect=ThumbnailTimeoutError("timed out"),

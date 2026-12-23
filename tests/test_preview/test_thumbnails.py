@@ -1,4 +1,4 @@
-"""Tests for generator thumbnail endpoint and persistent disk cache."""
+"""Tests for the generator thumbnail endpoint and the persistent disk cache."""
 
 import io
 from collections.abc import Generator
@@ -23,7 +23,7 @@ from tests.test_preview.conftest import create_fake_thumbnail
 
 
 def _make_test_math_object() -> MathObject:
-    """Create a simple mesh MathObject for testing."""
+    """Create a MathObject with a simple mesh for testing."""
     phi = (1 + np.sqrt(5)) / 2
     verts = np.array(
         [[-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0]],
@@ -75,7 +75,7 @@ def _mock_rendering() -> Generator[MagicMock, None, None]:
 
 
 def _fetch_torus_thumbnail(client: TestClient) -> httpx.Response:
-    """Fetch torus thumbnail and assert 200."""
+    """Fetch the torus thumbnail and assert that the endpoint returns 200."""
     resp = client.get("/api/generators/torus/thumbnail")
     assert resp.status_code == 200
     return resp
@@ -87,7 +87,7 @@ class TestThumbnailEndpoint:
     def test_thumbnail_route_returns_webp(
         self, _mock_rendering: MagicMock, client: TestClient,
     ) -> None:
-        """Thumbnail endpoint returns WebP content type."""
+        """The thumbnail endpoint returns the content type image/webp."""
         resp = _fetch_torus_thumbnail(client)
         assert resp.headers["content-type"] == "image/webp"
 
@@ -102,13 +102,13 @@ class TestThumbnailEndpoint:
     def test_thumbnail_dimensions(
         self, _mock_rendering: MagicMock, client: TestClient,
     ) -> None:
-        """Output image is 472x472 pixels."""
+        """The output image is 472x472 pixels."""
         resp = _fetch_torus_thumbnail(client)
         img = Image.open(io.BytesIO(resp.content))
         assert img.size == (THUMBNAIL_SIZE, THUMBNAIL_SIZE)
 
     def test_unknown_generator_returns_404(self, client: TestClient) -> None:
-        """Thumbnail endpoint returns 404 for unknown generators."""
+        """The thumbnail endpoint returns 404 for unknown generators."""
         resp = client.get("/api/generators/nonexistent_xyz_999/thumbnail")
         assert resp.status_code == 404
         assert "not found" in resp.json()["detail"].lower()
@@ -116,7 +116,7 @@ class TestThumbnailEndpoint:
     def test_thumbnail_cached_on_disk(
         self, _mock_rendering: MagicMock, client: TestClient,
     ) -> None:
-        """Second call returns cached file without re-rendering."""
+        """The second call returns the cached file without rendering the thumbnail again."""
         resp1 = client.get("/api/generators/torus/thumbnail")
         assert resp1.status_code == 200
         assert _mock_rendering.call_count == 1
@@ -150,7 +150,7 @@ class TestThumbnailEndpoint:
         assert "Invalid view_mode" in resp.json()["detail"]
 
     def test_thumbnail_missing_pyvista_returns_501(self, client: TestClient) -> None:
-        """When render unavailable, endpoint returns 501 not 500."""
+        """When rendering is unavailable, the endpoint returns 501 instead of 500."""
         with patch(
             "mathviz.preview.thumbnails.generate_thumbnail_subprocess",
             side_effect=ImportError("No module named 'pyvista'"),
@@ -198,7 +198,7 @@ class TestBatchThumbnails:
 
 
 class TestThumbnailDiskPath:
-    """Tests for thumbnail disk storage paths."""
+    """Tests for thumbnail paths on disk."""
 
     def test_stored_at_expected_path(
         self, _mock_rendering: MagicMock, client: TestClient,
