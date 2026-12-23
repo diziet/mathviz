@@ -1,7 +1,7 @@
 """Tests for edge sampling and Edge Cloud view mode.
 
-Verifies edge-only sampling, combined dense+edge sampling, determinism,
-proportional allocation, sample caps, and server integration.
+The tests cover edge-only sampling, combined dense and edge sampling,
+determinism, proportional allocation, sample caps, and server integration.
 """
 
 import numpy as np
@@ -22,7 +22,7 @@ from mathviz.preview.server import app, get_cache, reset_cache
 
 
 def _make_cube_mesh() -> Mesh:
-    """Create a simple cube mesh for testing."""
+    """Create a cube mesh for testing."""
     vertices = np.array([
         [0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0],
         [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1],
@@ -78,7 +78,7 @@ class TestEdgeSamplingPointsOnEdges:
 def _min_distance_to_edges(
     point: np.ndarray, verts: np.ndarray, edges: np.ndarray,
 ) -> float:
-    """Compute minimum distance from point to any edge segment."""
+    """Compute the minimum distance from the point to any edge segment."""
     min_dist = float("inf")
     for e in edges:
         a, b = verts[e[0]], verts[e[1]]
@@ -93,10 +93,10 @@ def _min_distance_to_edges(
 
 
 class TestEdgeSamplingCap:
-    """Point count respects the max_samples cap."""
+    """The point count never exceeds max_samples."""
 
     def test_cap_respected(self) -> None:
-        """Edge sampling never exceeds max_samples."""
+        """Edge sampling returns at most max_samples points."""
         mesh = _make_cube_mesh()
         obj = _make_obj_with_mesh(mesh)
         cap = 50
@@ -108,7 +108,7 @@ class TestEdgeSamplingCap:
         mesh = _make_cube_mesh()
         obj = _make_obj_with_mesh(mesh)
         cloud = _sample_mesh_edges(obj, max_samples=1000)
-        # Cube has 18 unique edges; the check requires more than 100 of the 1000
+        # The cube has 18 unique edges. The test requires more than 100 points with a cap of 1000.
         assert len(cloud.points) > 100
 
 
@@ -122,7 +122,7 @@ class TestEdgeSamplingProportional:
         cloud = _sample_mesh_edges(obj, max_samples=200)
 
         verts = mesh.vertices
-        # Edge 0-1 is length 10, edge 0-2 is length 0.1, edge 1-2 is ~10
+        # Edge 0-1 has length 10, edge 0-2 has length 0.1, and edge 1-2 has length ~10.
 
         # Count points near the long edge (0→1)
         near_long = 0
@@ -133,8 +133,8 @@ class TestEdgeSamplingProportional:
             if dist < 1e-6:
                 near_long += 1
 
-        # Edge 0-1 is about 50% of the total edge length; the check requires
-        # more than 30% of the points.
+        # Edge 0-1 accounts for about 50% of the total edge length.
+        # The test requires more than 30% of the points to lie near that edge.
         assert near_long > len(cloud.points) * 0.3
 
 
@@ -157,8 +157,8 @@ class TestDenseCombined:
     def test_dense_includes_more_sources_than_edge_only(
         self, client: TestClient,
     ) -> None:
-        """With max_samples=5000, the dense cloud has more than 80% of the edge-only
-        count and more than half the cap."""
+        """With max_samples=5000, the dense point count exceeds 80% of the edge-only
+        point count and half the cap."""
         # Use a low cap so neither source saturates
         cap = 5000
         edge_data = _generate(client, sampling="edge", max_samples=cap)
@@ -173,18 +173,18 @@ class TestDenseCombined:
         assert dense_entry is not None
         dense_count = len(dense_entry.math_object.point_cloud.points)
 
-        # Dense sampling gives 70% of the budget to surface points and 30% to edge
-        # points, so its total should be close to the cap.
+        # Dense sampling allocates 70% of the budget to surface points and 30% to edge
+        # points. The total point count should be close to the cap.
         assert dense_count > edge_count * 0.8
-        # Dense should have more than half the cap
+        # The dense point count should exceed half the cap.
         assert dense_count > cap * 0.5
 
 
 class TestNoFacesError:
-    """Mesh with no faces raises ValueError."""
+    """Edge sampling raises ValueError when the mesh has no faces."""
 
     def test_no_faces_raises(self) -> None:
-        """Edge sampling raises ValueError for mesh without faces."""
+        """Edge sampling raises ValueError for a mesh without faces."""
         mesh = Mesh(
             vertices=np.array([[0, 0, 0], [1, 0, 0]], dtype=np.float64),
             faces=np.empty((0, 3), dtype=np.int64),
@@ -195,10 +195,10 @@ class TestNoFacesError:
 
 
 class TestDeterminism:
-    """Result is deterministic for the same input."""
+    """Edge sampling produces identical points for the same input."""
 
     def test_deterministic_output(self) -> None:
-        """Two calls with same input produce identical points."""
+        """Two calls with the same input produce identical points."""
         mesh = _make_cube_mesh()
         obj = _make_obj_with_mesh(mesh)
 
@@ -221,7 +221,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> None:
-    """Register torus if missing; reset the cache before and after the test."""
+    """Register the torus generator if it is missing. Reset the cache before and after the test."""
     _ensure_torus_registered()
     reset_cache()
     yield
@@ -256,7 +256,7 @@ class TestEdgeCloudServer:
     """Edge Cloud mode works through the server endpoint."""
 
     def test_edge_cloud_produces_cloud(self, client: TestClient) -> None:
-        """Edge sampling via API produces a point cloud."""
+        """An API request for edge sampling produces a point cloud."""
         data = _generate(client, sampling="edge")
         entry = get_cache().get(data["geometry_id"])
         assert entry is not None
@@ -264,7 +264,7 @@ class TestEdgeCloudServer:
         assert len(entry.math_object.point_cloud.points) > 0
 
     def test_edge_cloud_respects_max_samples(self, client: TestClient) -> None:
-        """Edge Cloud respects the max_samples parameter."""
+        """Edge Cloud generates at most max_samples points."""
         cap = 5000
         data = _generate(client, sampling="edge", max_samples=cap)
         entry = get_cache().get(data["geometry_id"])
@@ -272,7 +272,7 @@ class TestEdgeCloudServer:
         assert len(entry.math_object.point_cloud.points) <= cap
 
     def test_edge_cloud_cache_key_differs(self) -> None:
-        """Edge sampling has a different cache key from default and dense."""
+        """The cache key for edge sampling differs from the keys for default and dense sampling."""
         params = {"major_radius": 1.0, "minor_radius": 0.4}
         container = Container()
         ckw = {
@@ -297,10 +297,10 @@ class TestEdgeCloudServer:
 
 
 class TestEdgeCloudFrontend:
-    """Edge Cloud option appears in the HTML dropdown."""
+    """The Edge Cloud option appears in the HTML dropdown."""
 
     def test_edge_cloud_option_present(self, client: TestClient) -> None:
-        """The edge_cloud option exists in the view-mode select."""
+        """The view-mode dropdown includes the edge_cloud option."""
         resp = client.get("/")
         assert resp.status_code == 200
         assert '<option value="edge_cloud">Edge Cloud</option>' in resp.text
