@@ -1,8 +1,8 @@
 """3D Voronoi cell boundaries as wireframe geometry.
 
-Generates N random seed points via default_rng(seed), computes the 3D
-Voronoi tessellation with scipy.spatial.Voronoi, and extracts finite
-cell ridges as Curve edges for wireframe rendering.
+The generator uses default_rng(seed) to generate N random seed points.
+It computes the 3D tessellation with scipy.spatial.Voronoi and extracts
+finite cell ridges as Curve edges for wireframe rendering.
 """
 
 import logging
@@ -24,7 +24,7 @@ _MIN_NUM_POINTS = 4
 
 
 def _validate_params(num_points: int, scale: float) -> None:
-    """Validate voronoi parameters."""
+    """Validate Voronoi parameters."""
     if num_points < _MIN_NUM_POINTS:
         raise ValueError(
             f"num_points must be >= {_MIN_NUM_POINTS}, got {num_points}"
@@ -66,7 +66,7 @@ def _build_curves_from_ridges(ridges: list[np.ndarray]) -> list[Curve]:
 
 
 def _collect_all_points(curves: list[Curve]) -> np.ndarray:
-    """Gather all points from curves into a single array for bounding box."""
+    """Collect all curve points in one array to compute the bounding box."""
     if not curves:
         return np.zeros((1, 3), dtype=np.float64)
     return np.concatenate([c.points for c in curves], axis=0)

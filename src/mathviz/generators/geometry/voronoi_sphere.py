@@ -1,12 +1,12 @@
-"""Spherical Voronoi tessellation with raised cell boundary ridges.
+"""Spherical Voronoi tessellation with raised ridges along cell boundaries.
 
-Distributes seed points on a sphere using a perturbed Fibonacci spiral,
-computes the spherical Voronoi diagram via scipy.spatial.SphericalVoronoi,
-and produces either ridge curves, cell face meshes, or both.
+The generator distributes seed points on a sphere using a perturbed Fibonacci
+spiral. It computes the diagram with scipy.spatial.SphericalVoronoi and
+returns ridge curves, meshes of cell faces, or both.
 
-For ``ridges_only``, the generator returns curves and the representation
-layer thickens them, as for voronoi_3d.
-For ``cells_only`` and ``both``, it returns triangle meshes directly.
+For ``ridges_only``, the generator returns curves. The representation
+layer thickens them as it does for voronoi_3d.
+For ``cells_only`` and ``both``, the generator returns triangle meshes directly.
 """
 
 import logging
@@ -65,7 +65,7 @@ def _validate_params(
 def _fibonacci_sphere_points(
     num_points: int, radius: float, seed: int,
 ) -> np.ndarray:
-    """Generate points on a sphere via perturbed Fibonacci spiral."""
+    """Generate points on a sphere using a perturbed Fibonacci spiral."""
     rng = default_rng(seed)
     golden_ratio = (1.0 + np.sqrt(5.0)) / 2.0
     indices = np.arange(num_points, dtype=np.float64)
@@ -87,7 +87,7 @@ def _fibonacci_sphere_points(
 def _compute_spherical_voronoi(
     points: np.ndarray, radius: float,
 ) -> SphericalVoronoi:
-    """Compute spherical Voronoi diagram and sort region vertices."""
+    """Compute the spherical Voronoi diagram and sort each region's vertices."""
     center = np.array([0.0, 0.0, 0.0])
     sv = SphericalVoronoi(points, radius=radius, center=center)
     sv.sort_vertices_of_regions()
@@ -148,7 +148,7 @@ def _arc_on_sphere(
 def _normalize_cell_verts(
     verts: np.ndarray, radius: float,
 ) -> np.ndarray:
-    """Project Voronoi cell vertices onto the sphere at exact radius."""
+    """Project Voronoi cell vertices onto a sphere of exactly the specified radius."""
     cell_verts = verts.astype(np.float64)
     norms = np.linalg.norm(cell_verts, axis=1, keepdims=True)
     norms = np.maximum(norms, 1e-12)
@@ -178,7 +178,7 @@ def _fan_triangulate(num_verts: int) -> np.ndarray:
 
 
 def _merge_meshes(meshes: list[Mesh]) -> Mesh:
-    """Merge multiple meshes into one with offset face indices."""
+    """Merge meshes and offset each mesh's face indices to match the merged vertices."""
     all_verts: list[np.ndarray] = []
     all_faces: list[np.ndarray] = []
     offset = 0
@@ -193,7 +193,7 @@ def _merge_meshes(meshes: list[Mesh]) -> Mesh:
 
 
 def _collect_all_curve_points(curves: list[Curve]) -> np.ndarray:
-    """Gather all points from curves into a single array for bounding box."""
+    """Collect all curve points in one array to compute the bounding box."""
     if not curves:
         return np.zeros((1, 3), dtype=np.float64)
     return np.concatenate([c.points for c in curves], axis=0)
@@ -201,7 +201,7 @@ def _collect_all_curve_points(curves: list[Curve]) -> np.ndarray:
 
 @register
 class VoronoiSphereGenerator(GeneratorBase):
-    """Spherical Voronoi tessellation with raised cell boundary ridges."""
+    """Spherical Voronoi tessellation with raised ridges along cell boundaries."""
 
     name = "voronoi_sphere"
     category = "geometry"
@@ -279,7 +279,7 @@ def _build_ridges_only(
     radius: float, edge_height: float, arc_resolution: int,
     merged: dict[str, Any], seed: int,
 ) -> MathObject:
-    """Return ridge curves; the representation layer thickens them."""
+    """Return ridge curves. The representation layer thickens them."""
     curves = _extract_ridge_curves(sv, radius, edge_height, arc_resolution)
     all_pts = _collect_all_curve_points(curves)
     bbox = BoundingBox.from_points(all_pts)
@@ -302,7 +302,7 @@ def _build_cells_only(
     gen: VoronoiSphereGenerator, sv: SphericalVoronoi,
     radius: float, merged: dict[str, Any], seed: int,
 ) -> MathObject:
-    """Return mesh of triangulated cell faces."""
+    """Return a mesh of triangulated cell faces."""
     mesh = _build_cell_faces_mesh(sv, radius)
     bbox = BoundingBox.from_points(mesh.vertices)
 
@@ -325,7 +325,7 @@ def _build_both(
     radius: float, edge_height: float,
     arc_resolution: int, merged: dict[str, Any], seed: int,
 ) -> MathObject:
-    """Return mesh of cell faces plus curves for ridges."""
+    """Return a mesh of cell faces and curves for the ridges."""
     mesh = _build_cell_faces_mesh(sv, radius)
     curves = _extract_ridge_curves(sv, radius, edge_height, arc_resolution)
     all_pts = np.concatenate(
