@@ -12,7 +12,7 @@ from tests.test_generators.conftest import TEST_TRANSIENT_FAST as _TEST_TRANSIEN
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register double_pendulum for each test."""
+    """Reset the registry and register double_pendulum for each test."""
     clear_registry(suppress_discovery=True)
     register(DoublePendulumGenerator)
     yield
@@ -26,7 +26,7 @@ def gen() -> DoublePendulumGenerator:
 
 
 def test_finite_nondegenerate(gen: DoublePendulumGenerator) -> None:
-    """Double pendulum produces finite, non-degenerate geometry."""
+    """The double pendulum generator produces finite, non-degenerate geometry."""
     obj = gen.generate(integration_steps=_TEST_STEPS)
     assert obj.bounding_box is not None
     min_c = np.array(obj.bounding_box.min_corner)
@@ -38,14 +38,14 @@ def test_finite_nondegenerate(gen: DoublePendulumGenerator) -> None:
 
 
 def test_no_nan(gen: DoublePendulumGenerator) -> None:
-    """Trajectory contains no NaN values."""
+    """The trajectory contains no NaN values."""
     obj = gen.generate(integration_steps=_TEST_STEPS)
     assert obj.curves is not None
     assert not np.any(np.isnan(obj.curves[0].points))
 
 
 def test_produces_3d_points(gen: DoublePendulumGenerator) -> None:
-    """Projection produces 3D points (not collapsed to a plane)."""
+    """The projection produces 3D points that do not all lie in one plane."""
     obj = gen.generate(integration_steps=_TEST_STEPS)
     assert obj.curves is not None
     points = obj.curves[0].points
@@ -58,7 +58,7 @@ def test_produces_3d_points(gen: DoublePendulumGenerator) -> None:
 
 
 def test_deterministic(gen: DoublePendulumGenerator) -> None:
-    """Same seed produces identical output."""
+    """The same seed produces identical output."""
     obj1 = gen.generate(seed=42, integration_steps=_TEST_STEPS)
     obj2 = gen.generate(seed=42, integration_steps=_TEST_STEPS)
     assert obj1.curves is not None and obj2.curves is not None
@@ -78,13 +78,13 @@ def test_different_seeds_diverge(gen: DoublePendulumGenerator) -> None:
 def test_default_representation_is_raw_point_cloud(
     gen: DoublePendulumGenerator,
 ) -> None:
-    """Default representation is RAW_POINT_CLOUD."""
+    """The default representation is RAW_POINT_CLOUD."""
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.RAW_POINT_CLOUD
 
 
 def test_point_count(gen: DoublePendulumGenerator) -> None:
-    """Point count matches integration_steps - transient_steps."""
+    """The point count equals integration_steps - transient_steps."""
     obj = gen.generate(
         integration_steps=_TEST_STEPS,
         params={"transient_steps": _TEST_TRANSIENT},
@@ -95,7 +95,7 @@ def test_point_count(gen: DoublePendulumGenerator) -> None:
 
 
 def test_metadata_recorded(gen: DoublePendulumGenerator) -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The object records the generator's name, category, and parameters."""
     obj = gen.generate(integration_steps=_TEST_STEPS)
     assert obj.generator_name == "double_pendulum"
     assert obj.category == "attractors"

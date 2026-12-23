@@ -10,7 +10,7 @@ from mathviz.generators.parametric.dna_helix import DNAHelixGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register DNA helix generator for each test."""
+    """Reset the registry and register the DNA helix generator for each test."""
     clear_registry(suppress_discovery=True)
     register(DNAHelixGenerator)
     yield
@@ -27,7 +27,7 @@ _TEST_CURVE_POINTS = 128
 
 
 class TestDNAHelixStructure:
-    """Tests for helix structure — two backbones plus rungs."""
+    """Tests for the two backbones and rungs of the helix."""
 
     def test_produces_two_helix_curves_plus_rungs(
         self, gen: DNAHelixGenerator,
@@ -61,12 +61,12 @@ class TestDNAHelixStructure:
 
 
 class TestDNAHelixLength:
-    """Tests for helix length scaling with turns."""
+    """Tests for how helix length changes with the number of turns."""
 
     def test_more_turns_produce_longer_structure(
         self, gen: DNAHelixGenerator,
     ) -> None:
-        """More turns produce a taller structure along z-axis."""
+        """More turns increase the height of the helix along the z-axis."""
         obj_short = gen.generate(
             params={"turns": 2}, curve_points=_TEST_CURVE_POINTS,
         )
@@ -91,8 +91,8 @@ class TestDNAHelixRegistration:
     """Tests for registration, aliases, representation and metadata."""
 
     def test_registers_and_renders(self, gen: DNAHelixGenerator) -> None:
-        """get_generator finds dna_helix, and its output validates with at
-        least one curve."""
+        """get_generator finds dna_helix. The generated object passes validation
+        and contains at least one curve."""
         gen_cls = get_generator("dna_helix")
         assert gen_cls is DNAHelixGenerator
 
@@ -109,7 +109,7 @@ class TestDNAHelixRegistration:
     def test_default_representation_is_tube(
         self, gen: DNAHelixGenerator,
     ) -> None:
-        """Default representation is TUBE."""
+        """The default representation is TUBE."""
         rep = gen.get_default_representation()
         assert rep.type == RepresentationType.TUBE
 
@@ -124,7 +124,7 @@ class TestDNAHelixDeterminism:
     """Tests for deterministic output."""
 
     def test_deterministic_across_seeds(self, gen: DNAHelixGenerator) -> None:
-        """Output is identical regardless of seed (no randomness involved)."""
+        """The generator uses no randomness, so every seed produces identical output."""
         obj1 = gen.generate(seed=42, curve_points=_TEST_CURVE_POINTS)
         obj2 = gen.generate(seed=99, curve_points=_TEST_CURVE_POINTS)
         assert obj1.curves is not None and obj2.curves is not None
@@ -137,7 +137,7 @@ class TestDNAHelixValidation:
     """Tests for parameter validation and data quality."""
 
     def test_no_nan_values(self, gen: DNAHelixGenerator) -> None:
-        """No NaN values in output curves."""
+        """The output curves contain no NaN values."""
         obj = gen.generate(curve_points=_TEST_CURVE_POINTS)
         obj.validate_or_raise()
         assert obj.curves is not None
@@ -154,11 +154,11 @@ class TestDNAHelixValidation:
         assert np.all(np.isfinite(max_c))
 
     def test_invalid_turns_raises(self, gen: DNAHelixGenerator) -> None:
-        """Too-small turns raises ValueError."""
+        """generate raises ValueError when turns is below the minimum."""
         with pytest.raises(ValueError, match="turns must be"):
             gen.generate(params={"turns": 0.1})
 
     def test_invalid_radius_raises(self, gen: DNAHelixGenerator) -> None:
-        """Too-small radius raises ValueError."""
+        """generate raises ValueError when radius is below the minimum."""
         with pytest.raises(ValueError, match="radius must be"):
             gen.generate(params={"radius": 0.0})

@@ -1,7 +1,7 @@
 """Tests for Dini's surface generator.
 
-Covers: mesh validity, spiral length scaling with turns, registration,
-representation, determinism, parameter validation, and bounding box.
+The tests check mesh validity, registration, representation, determinism, parameter validation,
+and the bounding box. They also check how spiral length changes with the number of turns.
 """
 
 import numpy as np
@@ -14,7 +14,7 @@ from mathviz.generators.parametric.dini_surface import DiniSurfaceGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register the Dini surface generator."""
+    """Reset the registry and register the Dini surface generator."""
     clear_registry(suppress_discovery=True)
     register(DiniSurfaceGenerator)
     yield
@@ -25,7 +25,7 @@ def _clean_registry():
 
 
 def test_default_produces_nonempty_mesh() -> None:
-    """Generator produces a valid, non-empty mesh at defaults."""
+    """The generator produces a valid, non-empty mesh with the default parameters."""
     gen = DiniSurfaceGenerator()
     obj = gen.generate(grid_resolution=32)
     obj.validate_or_raise()
@@ -60,13 +60,13 @@ def test_more_turns_longer_spiral() -> None:
 
 
 def test_turns_scales_u_range() -> None:
-    """The z extent at turns=5 is more than 1.3 times that at turns=2."""
+    """The z extent at turns=5 is more than 1.3 times the z extent at turns=2."""
     gen = DiniSurfaceGenerator()
     obj2 = gen.generate(params={"turns": 2}, grid_resolution=16)
     obj5 = gen.generate(params={"turns": 5}, grid_resolution=16)
 
     assert obj2.mesh is not None and obj5.mesh is not None
-    # With b*u contribution to z, more turns means larger z extent
+    # More turns increase the z extent because z includes the term b*u.
     extent_2 = np.ptp(obj2.mesh.vertices[:, 2])
     extent_5 = np.ptp(obj5.mesh.vertices[:, 2])
     assert extent_5 > extent_2 * 1.3
@@ -82,7 +82,7 @@ def test_registered_and_discoverable() -> None:
 
 
 def test_alias_discoverable() -> None:
-    """Generator is discoverable via the dini alias."""
+    """The registry returns DiniSurfaceGenerator for the alias dini."""
     found = get_generator("dini")
     assert found is DiniSurfaceGenerator
 
@@ -91,7 +91,7 @@ def test_alias_discoverable() -> None:
 
 
 def test_default_representation_surface_shell() -> None:
-    """Default representation is SURFACE_SHELL."""
+    """The default representation is SURFACE_SHELL."""
     gen = DiniSurfaceGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.SURFACE_SHELL
@@ -101,7 +101,7 @@ def test_default_representation_surface_shell() -> None:
 
 
 def test_metadata_recorded() -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object records the generator name, category, and parameters."""
     gen = DiniSurfaceGenerator()
     obj = gen.generate(grid_resolution=16)
     assert obj.generator_name == "dini_surface"
@@ -113,7 +113,7 @@ def test_metadata_recorded() -> None:
 
 
 def test_seed_recorded() -> None:
-    """Seed is recorded in MathObject."""
+    """The MathObject records the seed."""
     gen = DiniSurfaceGenerator()
     obj = gen.generate(seed=777, grid_resolution=16)
     assert obj.seed == 777
@@ -123,7 +123,7 @@ def test_seed_recorded() -> None:
 
 
 def test_determinism() -> None:
-    """Same seed and params produce identical geometry."""
+    """The same seed and params produce identical geometry."""
     gen = DiniSurfaceGenerator()
     obj1 = gen.generate(seed=42, grid_resolution=16)
     obj2 = gen.generate(seed=42, grid_resolution=16)
@@ -156,7 +156,7 @@ def test_vertices_within_bounding_box() -> None:
 
 
 def test_scale_affects_extent() -> None:
-    """Larger a produces larger mesh extent in x/y."""
+    """Increasing a increases the mesh extent in the xy-plane."""
     gen = DiniSurfaceGenerator()
     obj_small = gen.generate(params={"a": 0.5}, grid_resolution=16)
     obj_large = gen.generate(params={"a": 2.0}, grid_resolution=16)
@@ -168,7 +168,7 @@ def test_scale_affects_extent() -> None:
 
 
 def test_twist_rate_affects_z() -> None:
-    """Larger b (twist rate) stretches the spiral along z."""
+    """Increasing the twist rate b increases the spiral's extent along the z-axis."""
     gen = DiniSurfaceGenerator()
     obj_lo = gen.generate(params={"b": 0.1}, grid_resolution=16)
     obj_hi = gen.generate(params={"b": 0.5}, grid_resolution=16)
@@ -183,7 +183,7 @@ def test_twist_rate_affects_z() -> None:
 
 
 def test_invalid_a_raises() -> None:
-    """Non-positive a raises ValueError."""
+    """generate raises ValueError when a is zero or negative."""
     gen = DiniSurfaceGenerator()
     with pytest.raises(ValueError, match="a must be positive"):
         gen.generate(params={"a": 0.0})
@@ -192,14 +192,14 @@ def test_invalid_a_raises() -> None:
 
 
 def test_invalid_b_raises() -> None:
-    """Non-positive b raises ValueError."""
+    """generate raises ValueError when b is zero or negative."""
     gen = DiniSurfaceGenerator()
     with pytest.raises(ValueError, match="b must be positive"):
         gen.generate(params={"b": 0.0})
 
 
 def test_invalid_turns_raises() -> None:
-    """Turns below minimum raises ValueError."""
+    """generate raises ValueError when turns is below the minimum."""
     gen = DiniSurfaceGenerator()
     with pytest.raises(ValueError, match="turns must be"):
         gen.generate(params={"turns": 0})
@@ -216,7 +216,7 @@ def test_invalid_grid_resolution_raises() -> None:
 
 
 def test_pseudospherical_shape() -> None:
-    """With a=1.0, every vertex lies within xy radius 1.0 of the z axis."""
+    """When a=1.0, every vertex is at most 1.0 unit from the z-axis."""
     gen = DiniSurfaceGenerator()
     obj = gen.generate(params={"a": 1.0}, grid_resolution=64)
     assert obj.mesh is not None
