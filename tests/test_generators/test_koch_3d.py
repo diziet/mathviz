@@ -13,7 +13,7 @@ from mathviz.generators.fractals.koch_3d import Koch3DGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register Koch 3D for each test."""
+    """Reset the registry and register Koch3DGenerator for each test."""
     clear_registry(suppress_discovery=True)
     register(Koch3DGenerator)
     yield
@@ -56,7 +56,7 @@ def test_level_0_revolve(gen: Koch3DGenerator) -> None:
 
 
 def test_vertex_count_scales_with_level(gen: Koch3DGenerator) -> None:
-    """Levels 1 to 3 each have 4x the extruded vertices of the level before."""
+    """At levels 1 to 3, each extruded mesh has 4 times as many vertices as the previous level."""
     counts = []
     for level in range(4):
         obj = gen.generate(params={"level": level, "mode": "extrude"})
@@ -73,7 +73,7 @@ def test_curve_point_count_formula(gen: Koch3DGenerator) -> None:
     for level in range(5):
         obj = gen.generate(params={"level": level, "mode": "extrude"})
         expected_curve_pts = 3 * (4 ** level)
-        # Extrusion has 2x curve points (top + bottom)
+        # Extrusion creates 2 vertices per curve point, one on top and one on the bottom.
         assert len(obj.mesh.vertices) == 2 * expected_curve_pts
 
 
@@ -98,15 +98,15 @@ def test_extrude_and_revolve_produce_distinct_geometry(
     rev_bbox = obj_revolve.bounding_box
     assert ext_bbox is not None
     assert rev_bbox is not None
-    # Revolved geometry has rotational symmetry, so z-extent should be
-    # comparable to x-extent; extruded geometry has small z-extent
+    # Rotational symmetry should give the revolved mesh comparable x- and z-extents.
+    # The extruded mesh has a small z-extent.
     ext_z = ext_bbox.max_corner[2] - ext_bbox.min_corner[2]
     rev_z = rev_bbox.max_corner[2] - rev_bbox.min_corner[2]
     assert rev_z > ext_z
 
 
 def test_extrude_z_extent_matches_height(gen: Koch3DGenerator) -> None:
-    """Extruded geometry z-range equals the height parameter."""
+    """The extruded mesh's z-range equals the height parameter."""
     height = 0.5
     obj = gen.generate(params={"level": 1, "mode": "extrude", "height": height})
     bbox = obj.bounding_box
@@ -170,7 +170,7 @@ def test_default_representation(gen: Koch3DGenerator) -> None:
 
 
 def test_metadata_recorded(gen: Koch3DGenerator) -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object records the generator name, category, and parameters."""
     obj = gen.generate(params={"level": 2})
     assert obj.generator_name == "koch_3d"
     assert obj.category == "fractals"
@@ -185,7 +185,7 @@ def test_metadata_recorded(gen: Koch3DGenerator) -> None:
 
 
 def test_determinism(gen: Koch3DGenerator) -> None:
-    """Same params produce identical output (deterministic, no seed dep)."""
+    """The same params produce identical output regardless of the seed."""
     obj1 = gen.generate(params={"level": 3})
     obj2 = gen.generate(params={"level": 3})
     np.testing.assert_array_equal(obj1.mesh.vertices, obj2.mesh.vertices)
@@ -216,7 +216,7 @@ def test_invalid_mode_raises(gen: Koch3DGenerator) -> None:
 
 
 def test_tiny_height_raises_in_extrude(gen: Koch3DGenerator) -> None:
-    """Height 0.0 raises ValueError in extrude mode."""
+    """In extrude mode, the generator raises ValueError when height is 0.0."""
     with pytest.raises(ValueError, match="height must be"):
         gen.generate(params={"mode": "extrude", "height": 0.0})
 
@@ -234,12 +234,12 @@ def test_height_ignored_in_revolve(gen: Koch3DGenerator) -> None:
 
 
 def test_no_nan_in_extrude(gen: Koch3DGenerator) -> None:
-    """Extruded output contains no NaN values."""
+    """The extruded mesh's vertices contain no NaN values."""
     obj = gen.generate(params={"level": 3, "mode": "extrude"})
     assert not np.any(np.isnan(obj.mesh.vertices))
 
 
 def test_no_nan_in_revolve(gen: Koch3DGenerator) -> None:
-    """Revolved output contains no NaN values."""
+    """The revolved mesh's vertices contain no NaN values."""
     obj = gen.generate(params={"level": 3, "mode": "revolve"})
     assert not np.any(np.isnan(obj.mesh.vertices))
