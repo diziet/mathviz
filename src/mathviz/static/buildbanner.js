@@ -132,7 +132,7 @@
   function createLogger(debugEnabled) {
     let callCount = 0;
     return {
-      /** Emit a diagnostic message, respecting the session cap. */
+      /** Emit a diagnostic message unless the session has reached its message limit. */
       log(message) {
         if (callCount >= LOG_CAP) {
           return;

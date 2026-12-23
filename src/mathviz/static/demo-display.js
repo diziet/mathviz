@@ -8,7 +8,7 @@ import {
   enterColorMapMode, exitColorMapMode,
 } from './demo-crystal.js';
 
-/** Create display manager bound to a specific scene context. */
+/** Create a display manager for the given scene context. */
 export function createDisplayManager(ctx) {
   const {state, scene, renderer, camera, controls, container, DARK_COLOR, LIGHT_COLOR} = ctx;
 
