@@ -1,8 +1,8 @@
 """Shared base class for triply periodic minimal surface (TPMS) generators.
 
-All TPMS generators share the same parameters (periods, voxel_resolution),
-bounds computation, validation, and generate() steps. Each subclass supplies
-only its scalar field evaluation function.
+All TPMS generators use the same parameters (periods, voxel_resolution).
+They compute bounds, validate parameters, and run generate() the same way.
+Each subclass supplies only the function that evaluates its scalar field.
 """
 
 import logging
@@ -35,7 +35,7 @@ def compute_tpms_bounds(periods: int) -> SpatialBounds:
 
 
 def validate_tpms_params(periods: int, voxel_resolution: int) -> None:
-    """Validate TPMS parameters, raising ValueError for invalid inputs."""
+    """Raise ValueError if any TPMS parameter is invalid."""
     if periods < MIN_PERIODS:
         raise ValueError(
             f"periods must be >= {MIN_PERIODS}, got {periods}"
@@ -48,11 +48,11 @@ def validate_tpms_params(periods: int, voxel_resolution: int) -> None:
 
 
 class TPMSGeneratorBase(GeneratorBase):
-    """Base class for TPMS generators sharing periods/voxel_resolution.
+    """Base class for TPMS generators that share periods and voxel_resolution.
 
-    Subclasses must implement ``evaluate_field`` to provide the scalar field
-    for their specific TPMS equation. This base class implements the rest:
-    parameter handling, bounds, validation, marching cubes and metadata.
+    Each subclass must implement ``evaluate_field`` to evaluate the scalar field
+    for its TPMS equation. The base class processes and validates parameters,
+    computes bounds, runs marching cubes, and provides metadata.
     """
 
     category = "implicit"
@@ -80,7 +80,7 @@ class TPMSGeneratorBase(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate a TPMS mesh via marching cubes on the implicit field."""
+        """Apply marching cubes to the implicit field to generate a TPMS mesh."""
         merged = self.get_default_params()
         if params:
             merged.update(params)
