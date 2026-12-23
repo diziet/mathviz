@@ -1,6 +1,6 @@
 """Tests for the Roman (Steiner) surface generator.
 
-Covers: mesh validity, self-intersections, registration, representation,
+The tests check mesh validity, self-intersections, registration, representation,
 determinism, parameter validation, and bounding box correctness.
 """
 
@@ -14,7 +14,7 @@ from mathviz.generators.parametric.roman_surface import RomanSurfaceGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register the Roman surface generator."""
+    """Reset the registry and register the Roman surface generator."""
     clear_registry(suppress_discovery=True)
     register(RomanSurfaceGenerator)
     yield
@@ -22,7 +22,7 @@ def _clean_registry():
 
 
 def test_default_produces_nonempty_mesh() -> None:
-    """Generator produces a valid, non-empty mesh at defaults."""
+    """The generator produces a valid, non-empty mesh with default parameters."""
     gen = RomanSurfaceGenerator()
     obj = gen.generate(grid_resolution=32)
     obj.validate_or_raise()
@@ -57,7 +57,7 @@ def test_registered_and_discoverable() -> None:
 
 
 def test_alias_discoverable() -> None:
-    """Generator is discoverable via the steiner_surface alias."""
+    """The registry returns RomanSurfaceGenerator for the alias steiner_surface."""
     found = get_generator("steiner_surface")
     assert found is RomanSurfaceGenerator
 
@@ -70,7 +70,7 @@ def test_default_representation_surface_shell() -> None:
 
 
 def test_metadata_recorded() -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object stores the generator name, category, and parameters."""
     gen = RomanSurfaceGenerator()
     obj = gen.generate(grid_resolution=16)
     assert obj.generator_name == "roman_surface"
@@ -80,14 +80,14 @@ def test_metadata_recorded() -> None:
 
 
 def test_seed_recorded() -> None:
-    """Seed is recorded in MathObject."""
+    """MathObject stores the seed."""
     gen = RomanSurfaceGenerator()
     obj = gen.generate(seed=777, grid_resolution=16)
     assert obj.seed == 777
 
 
 def test_determinism() -> None:
-    """Same seed and params produce identical geometry."""
+    """The same seed and parameters produce identical geometry."""
     gen = RomanSurfaceGenerator()
     obj1 = gen.generate(seed=42, grid_resolution=16)
     obj2 = gen.generate(seed=42, grid_resolution=16)
@@ -114,7 +114,7 @@ def test_vertices_within_bounding_box() -> None:
 
 
 def test_scale_affects_extent() -> None:
-    """Larger scale produces larger mesh extent."""
+    """Increasing the scale increases the mesh extent."""
     gen = RomanSurfaceGenerator()
     obj_small = gen.generate(params={"scale": 0.5}, grid_resolution=16)
     obj_large = gen.generate(params={"scale": 2.0}, grid_resolution=16)
@@ -126,7 +126,7 @@ def test_scale_affects_extent() -> None:
 
 
 def test_invalid_scale_raises() -> None:
-    """Negative or zero scale raises ValueError."""
+    """The generator raises ValueError if scale is negative or zero."""
     gen = RomanSurfaceGenerator()
     with pytest.raises(ValueError, match="scale must be positive"):
         gen.generate(params={"scale": 0.0})
@@ -142,11 +142,11 @@ def test_invalid_grid_resolution_raises() -> None:
 
 
 def test_implicit_equation() -> None:
-    """Vertices satisfy the Roman surface implicit equation.
+    """Vertices satisfy the implicit equation for the Roman surface.
 
-    The Roman surface satisfies x²y² + y²z² + x²z² = scale² · xyz.
-    We verify this for vertices away from the origin where the
-    equation is numerically stable.
+    The equation is x²y² + y²z² + x²z² = scale² · xyz.
+    The test checks vertices away from the origin because the
+    equation is numerically stable there.
     """
     gen = RomanSurfaceGenerator()
     obj = gen.generate(

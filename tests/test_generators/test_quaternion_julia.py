@@ -15,7 +15,7 @@ from mathviz.pipeline.runner import ExportConfig, run
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and re-register quaternion Julia for each test."""
+    """Reset the registry and re-register QuaternionJuliaGenerator for each test."""
     clear_registry(suppress_discovery=True)
     register(QuaternionJuliaGenerator)
     yield
@@ -32,7 +32,7 @@ _TEST_VOXEL_RESOLUTION = 32
 
 
 def _assert_meshes_differ(mesh_a, mesh_b, reason: str) -> None:  # noqa: ANN001
-    """Assert two meshes are not identical (by vertex count or positions)."""
+    """Assert that the meshes differ in vertex count or vertex positions."""
     differs = len(mesh_a.vertices) != len(mesh_b.vertices)
     if not differs:
         differs = not np.allclose(mesh_a.vertices, mesh_b.vertices)
@@ -61,8 +61,8 @@ def test_produces_valid_mesh(qjulia: QuaternionJuliaGenerator) -> None:
 def test_different_c_values_produce_distinct_shapes(
     qjulia: QuaternionJuliaGenerator,
 ) -> None:
-    """Different c constants give meshes whose vertex counts or positions
-    differ."""
+    """Different values of c produce meshes that differ in vertex count
+    or vertex positions."""
     obj_a = qjulia.generate(
         params={"c_real": -0.2, "c_i": 0.8, "c_j": 0.0, "c_k": 0.0},
         voxel_resolution=_TEST_VOXEL_RESOLUTION,
@@ -79,7 +79,7 @@ def test_different_c_values_produce_distinct_shapes(
 
 
 # ---------------------------------------------------------------------------
-# Higher voxel_resolution produces more detailed mesh
+# Higher voxel_resolution produces a mesh with more vertices
 # ---------------------------------------------------------------------------
 
 
@@ -99,13 +99,13 @@ def test_higher_resolution_more_detail(
 
 
 def test_registered() -> None:
-    """quaternion_julia is discoverable via the registry."""
+    """The registry returns QuaternionJuliaGenerator for quaternion_julia."""
     gen_cls = get_generator("quaternion_julia")
     assert gen_cls is QuaternionJuliaGenerator
 
 
 def test_alias_registered() -> None:
-    """qjulia alias is discoverable via the registry."""
+    """The registry returns QuaternionJuliaGenerator for the qjulia alias."""
     gen_cls = get_generator("qjulia")
     assert gen_cls is QuaternionJuliaGenerator
 
@@ -140,7 +140,7 @@ def test_full_pipeline_renders(tmp_path: Path) -> None:
 
 
 def test_determinism(qjulia: QuaternionJuliaGenerator) -> None:
-    """Same seed + params produces identical output."""
+    """The same seed and parameters produce identical output."""
     obj1 = qjulia.generate(seed=42, voxel_resolution=_TEST_VOXEL_RESOLUTION)
     obj2 = qjulia.generate(seed=42, voxel_resolution=_TEST_VOXEL_RESOLUTION)
     assert obj1.mesh is not None and obj2.mesh is not None
@@ -154,7 +154,7 @@ def test_determinism(qjulia: QuaternionJuliaGenerator) -> None:
 
 
 def test_metadata_recorded(qjulia: QuaternionJuliaGenerator) -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object records the generator name, category, and parameters."""
     obj = qjulia.generate(voxel_resolution=_TEST_VOXEL_RESOLUTION)
     assert obj.generator_name == "quaternion_julia"
     assert obj.category == "fractals"
@@ -181,7 +181,7 @@ def test_default_representation(qjulia: QuaternionJuliaGenerator) -> None:
 
 
 def test_bounding_box_set(qjulia: QuaternionJuliaGenerator) -> None:
-    """Bounding box is populated after generation."""
+    """The generated object has a bounding box."""
     obj = qjulia.generate(voxel_resolution=_TEST_VOXEL_RESOLUTION)
     assert obj.bounding_box is not None
 

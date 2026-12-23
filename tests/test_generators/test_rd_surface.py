@@ -13,7 +13,7 @@ _TEST_ITERATIONS = 500
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register rd_surface for each test."""
+    """Reset the registry and register rd_surface for each test."""
     clear_registry(suppress_discovery=True)
     register(ReactionDiffusionSurface)
     yield
@@ -38,7 +38,7 @@ def _default_params(**overrides: object) -> dict:
 
 
 def test_produces_valid_mesh() -> None:
-    """Generator produces a valid mesh with expected vertex count."""
+    """The generator produces a valid mesh with the expected vertex count."""
     gen = _make_generator()
     obj = gen.generate(
         params=_default_params(),
@@ -49,7 +49,7 @@ def test_produces_valid_mesh() -> None:
 
     assert obj.mesh is not None
     n = _TEST_RESOLUTION
-    expected_verts = n * n  # torus default: n*n vertices
+    expected_verts = n * n  # The default torus has n*n vertices.
     assert len(obj.mesh.vertices) == expected_verts
     assert obj.mesh.faces.shape[1] == 3
     assert obj.mesh.normals is not None
@@ -57,7 +57,7 @@ def test_produces_valid_mesh() -> None:
 
 
 def test_sphere_produces_valid_mesh() -> None:
-    """Sphere base surface produces valid mesh with pole vertices."""
+    """The sphere base surface produces a valid mesh with vertices at both poles."""
     gen = _make_generator()
     obj = gen.generate(
         params=_default_params(base_surface="sphere"),
@@ -68,7 +68,7 @@ def test_sphere_produces_valid_mesh() -> None:
 
     assert obj.mesh is not None
     n = _TEST_RESOLUTION
-    # Sphere: n_lat*n_lon body + 2 poles
+    # The sphere has n_lat*n_lon vertices between the poles and 2 pole vertices.
     expected_verts = n * n + 2
     assert len(obj.mesh.vertices) == expected_verts
 
@@ -79,7 +79,7 @@ def test_sphere_produces_valid_mesh() -> None:
 
 
 def test_different_fk_rates_produce_different_displacements() -> None:
-    """Different feed/kill rates produce different vertex displacements."""
+    """Different feed and kill rates produce different vertex displacements."""
     gen = _make_generator()
     # Spots preset
     obj_spots = gen.generate(
@@ -107,7 +107,7 @@ def test_different_fk_rates_produce_different_displacements() -> None:
 
 
 def test_same_seed_identical() -> None:
-    """Same seed produces identical output."""
+    """The same seed produces identical output."""
     gen = _make_generator()
     kwargs = {
         "params": _default_params(),
@@ -158,13 +158,13 @@ def test_base_surface_switch(surface: str) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Displacement scale of 0 gives unmodified base surface
+# A displacement scale of 0 leaves the base surface unchanged
 # ---------------------------------------------------------------------------
 
 
 def test_zero_displacement_matches_base() -> None:
-    """With displacement_scale=0, vertices differ from a displacement_scale=5.0
-    run, and normals are set."""
+    """With displacement_scale=0, the mesh has normals and its vertex positions
+    differ from those of the mesh generated with displacement_scale=5.0."""
     gen = _make_generator()
     obj = gen.generate(
         params=_default_params(displacement_scale=0.0),
@@ -173,7 +173,7 @@ def test_zero_displacement_matches_base() -> None:
     )
     obj.validate_or_raise()
 
-    # Generate with large displacement to verify difference
+    # Generate a mesh with a large displacement to compare vertex positions.
     obj_displaced = gen.generate(
         params=_default_params(
             displacement_scale=5.0,
@@ -187,7 +187,7 @@ def test_zero_displacement_matches_base() -> None:
 
     assert obj.mesh is not None
     assert obj_displaced.mesh is not None
-    # Zero displacement should differ from a heavily displaced version
+    # Vertex positions should differ between the undisplaced and heavily displaced meshes.
     assert not np.allclose(
         obj.mesh.vertices, obj_displaced.mesh.vertices, atol=1e-3,
     )
