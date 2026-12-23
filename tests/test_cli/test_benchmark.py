@@ -30,7 +30,7 @@ def _run_benchmark(
     runs: str = "1",
     workers: str = "1",
 ) -> tuple[Result, Path]:
-    """Run benchmark command and return (result, output_path)."""
+    """Run the benchmark command and return (result, output_path)."""
     output = tmp_path / "report.html"
     result = runner.invoke(
         app,
@@ -50,7 +50,7 @@ def _build_benchmark(
     name: str,
     **kwargs: str,
 ) -> BenchmarkResult:
-    """Run benchmark once and wrap in BenchmarkResult."""
+    """Run the benchmark once and return its output as a BenchmarkResult."""
     tmp_path = tmp_path_factory.mktemp(name)
     result, output = _run_benchmark(tmp_path, **kwargs)
     html_content = output.read_text(encoding="utf-8") if output.exists() else ""
@@ -59,7 +59,7 @@ def _build_benchmark(
 
 @pytest.fixture(scope="class")
 def shared_benchmark(tmp_path_factory: pytest.TempPathFactory) -> BenchmarkResult:
-    """Run the default benchmark once and share across TestBenchmarkCommand."""
+    """Run the default benchmark once and share the result across TestBenchmarkCommand tests."""
     return _build_benchmark(tmp_path_factory, "benchmark")
 
 
@@ -78,7 +78,7 @@ class TestBenchmarkCommand:
     def test_html_file_created_with_table(
         self, shared_benchmark: BenchmarkResult,
     ) -> None:
-        """Output HTML file is created and contains a <table> element."""
+        """The benchmark creates an HTML file containing a <table> element."""
         assert shared_benchmark.result.exit_code == 0
         assert shared_benchmark.output_path.exists()
         assert "<table" in shared_benchmark.html_content
@@ -96,7 +96,7 @@ class TestBenchmarkCommand:
     def test_report_contains_exactly_requested_generators(
         self, shared_benchmark: BenchmarkResult,
     ) -> None:
-        """Report names both requested generators and has at least 3 <tr> tags."""
+        """The report names both requested generators and contains at least 3 <tr> tags."""
         assert shared_benchmark.result.exit_code == 0
         html = shared_benchmark.html_content
         for name in FAST_GENERATORS.split(","):
@@ -108,7 +108,7 @@ class TestBenchmarkCommand:
     def test_single_run_produces_results(
         self, shared_benchmark: BenchmarkResult,
     ) -> None:
-        """Default single-run benchmark includes run count in output."""
+        """The default single-run benchmark report includes the run count."""
         assert shared_benchmark.result.exit_code == 0
         assert "torus" in shared_benchmark.html_content
         assert "Runs: 1" in shared_benchmark.html_content
@@ -116,7 +116,7 @@ class TestBenchmarkCommand:
     def test_text_summary_printed_to_stdout(
         self, shared_benchmark: BenchmarkResult,
     ) -> None:
-        """Text summary is printed to stdout."""
+        """The benchmark prints a text summary to stdout."""
         assert shared_benchmark.result.exit_code == 0
         assert "Benchmark" in shared_benchmark.result.output
         assert "torus" in shared_benchmark.result.output
@@ -124,7 +124,7 @@ class TestBenchmarkCommand:
 
 @pytest.fixture(scope="class")
 def error_benchmark(tmp_path_factory: pytest.TempPathFactory) -> BenchmarkResult:
-    """Run a benchmark with one valid + one invalid generator."""
+    """Run a benchmark with one valid and one invalid generator."""
     return _build_benchmark(
         tmp_path_factory, "benchmark_error",
         generators="torus,nonexistent_generator_xyz",
@@ -132,7 +132,7 @@ def error_benchmark(tmp_path_factory: pytest.TempPathFactory) -> BenchmarkResult
 
 
 class TestBenchmarkErrorHandling:
-    """Test error handling and generator filtering in benchmark command."""
+    """Test error handling and generator filtering in the benchmark command."""
 
     def test_failed_generator_in_report_not_crash(
         self, error_benchmark: BenchmarkResult,
@@ -145,10 +145,10 @@ class TestBenchmarkErrorHandling:
     def test_generators_flag_excludes_unrequested(
         self, error_benchmark: BenchmarkResult,
     ) -> None:
-        """--generators flag actively excludes generators not in the list."""
+        """The --generators flag excludes generators outside the list."""
         assert error_benchmark.result.exit_code == 0
-        # Only torus and nonexistent_generator_xyz were requested, so lorenz must be
-        # absent — proving the flag filters, not just includes
+        # The request lists only torus and nonexistent_generator_xyz.
+        # The report must exclude lorenz to show that --generators filters the results.
         assert "lorenz" not in error_benchmark.html_content
 
 

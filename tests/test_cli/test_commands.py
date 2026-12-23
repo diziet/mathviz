@@ -11,7 +11,7 @@ runner = CliRunner()
 
 
 class TestGenerateJson:
-    """Test generate command with --json output."""
+    """Test the generate command with --json output."""
 
     def test_generate_torus_json_valid(self) -> None:
         """mathviz generate torus --json outputs valid JSON with timing and metadata."""
@@ -37,10 +37,10 @@ class TestGenerateJson:
 
 
 class TestGenerateDryRun:
-    """Test generate command with --dry-run."""
+    """Test the generate command with --dry-run."""
 
     def test_dry_run_writes_no_files(self, tmp_path: Path) -> None:
-        """--dry-run exits 0 and does not write the --output file."""
+        """With --dry-run, generate exits with code 0 without writing the --output file."""
         output_file = tmp_path / "should_not_exist.ply"
         result = runner.invoke(
             app,
@@ -50,7 +50,7 @@ class TestGenerateDryRun:
         assert not output_file.exists()
 
     def test_dry_run_json_output(self) -> None:
-        """--dry-run --json produces valid JSON with dry_run flag."""
+        """With --dry-run --json, generate produces valid JSON with the dry_run flag."""
         result = runner.invoke(app, ["generate", "torus", "--dry-run", "--json"])
         assert result.exit_code == 0
         data = json.loads(result.output)
@@ -69,17 +69,17 @@ class TestGenerateDryRun:
         assert data["parameters"]["major_radius"] == 3.0
 
     def test_dry_run_includes_sample_stage(self) -> None:
-        """--dry-run stages list includes the sample stage."""
+        """With --dry-run, the stages list includes the sample stage."""
         result = runner.invoke(app, ["generate", "torus", "--dry-run", "--json"])
         data = json.loads(result.output)
         assert "sample" in data["stages"]
 
 
 class TestGenerateReport:
-    """Test generate command with --report."""
+    """Test the generate command with --report."""
 
     def test_report_writes_valid_json(self, tmp_path: Path) -> None:
-        """--report path.json writes valid JSON report."""
+        """With --report path.json, generate writes a valid JSON report."""
         report_path = tmp_path / "report.json"
         result = runner.invoke(
             app,
@@ -106,10 +106,10 @@ class TestGenerateReport:
 
 
 class TestListCommand:
-    """Test list command."""
+    """Test the list command."""
 
     def test_list_json_valid_array(self) -> None:
-        """mathviz list --json produces valid JSON array of generator info."""
+        """mathviz list --json produces a valid JSON array of generator information."""
         result = runner.invoke(app, ["list", "--json"])
         assert result.exit_code == 0
         data = json.loads(result.output)
@@ -129,14 +129,14 @@ class TestListCommand:
         assert "torus" in names
 
     def test_list_rich_output(self) -> None:
-        """List without --json exits 0 and names torus."""
+        """Without --json, list exits with code 0 and names torus."""
         result = runner.invoke(app, ["list"])
         assert result.exit_code == 0
         assert "torus" in result.output
 
 
 class TestInfoCommand:
-    """Test info command."""
+    """Test the info command."""
 
     def test_info_torus_json_valid(self) -> None:
         """mathviz info torus --json outputs its name, category and default params."""
@@ -150,7 +150,7 @@ class TestInfoCommand:
         assert "minor_radius" in data["default_params"]
 
     def test_info_unknown_generator(self) -> None:
-        """Info for unknown generator exits with code 2."""
+        """The info command exits with code 2 for an unknown generator."""
         result = runner.invoke(app, ["info", "nonexistent", "--json"])
         assert result.exit_code == 2
         data = json.loads(result.output)
@@ -169,7 +169,7 @@ class TestUnknownGenerator:
         assert "nonexistent_gen" in data["error"]
 
     def test_generate_unknown_rich_output(self) -> None:
-        """Unknown generator with rich output shows error."""
+        """For an unknown generator, generate shows an error in Rich output."""
         result = runner.invoke(app, ["generate", "nonexistent_gen"])
         assert result.exit_code == 2
         assert "nonexistent_gen" in result.output
@@ -228,10 +228,10 @@ class TestParamParsing:
 
 
 class TestValidateCommand:
-    """Test validate command."""
+    """Test the validate command."""
 
     def test_validate_torus_json(self) -> None:
-        """Validate command outputs JSON with validation results."""
+        """With --json, validate outputs the validation results as JSON."""
         result = runner.invoke(app, ["validate", "torus", "--json"])
         assert result.exit_code in (0, 1)
         data = json.loads(result.output)
@@ -240,7 +240,7 @@ class TestValidateCommand:
         assert isinstance(data["checks"], list)
 
     def test_validate_unknown_generator(self) -> None:
-        """Validate unknown generator exits with code 2."""
+        """The validate command exits with code 2 for an unknown generator."""
         result = runner.invoke(app, ["validate", "nonexistent", "--json"])
         assert result.exit_code == 2
 
@@ -249,11 +249,11 @@ class TestExitCodes:
     """Test exit code semantics."""
 
     def test_success_exit_code(self) -> None:
-        """Successful dry-run returns exit code 0."""
+        """A successful dry run returns exit code 0."""
         result = runner.invoke(app, ["generate", "torus", "--dry-run"])
         assert result.exit_code == 0
 
     def test_error_exit_code_unknown_generator(self) -> None:
-        """Unknown generator returns exit code 2."""
+        """The generate command exits with code 2 for an unknown generator."""
         result = runner.invoke(app, ["generate", "nonexistent"])
         assert result.exit_code == 2
