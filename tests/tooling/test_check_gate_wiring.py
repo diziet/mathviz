@@ -189,7 +189,7 @@ def test_unwired_blocking_target_fails_then_passes_when_added_to_gate(
 def test_blocking_target_named_only_in_a_string_fails_by_name(
     mini_repo: Path, path: str, text: str
 ) -> None:
-    """A target name inside a message is not a stage; only the stage list counts."""
+    """Only targets in the stage list count as stages. A target name in a message does not count."""
     (mini_repo / "Makefile").write_text(
         MAKEFILE + "typecheck: ## Blocking gate: mypy\n\tmypy .\n"
     )

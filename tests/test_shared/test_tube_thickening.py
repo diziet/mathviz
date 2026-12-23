@@ -20,7 +20,7 @@ def _circle_curve(n: int = 64, r: float = 1.0) -> Curve:
 def _helix_curve(
     n: int = 100, radius: float = 1.0, pitch: float = 0.5, turns: int = 3
 ) -> Curve:
-    """Create an open helix curve."""
+    """Create an open helix."""
     t = np.linspace(0, turns * 2 * np.pi, n)
     points = np.column_stack([
         radius * np.cos(t),
@@ -41,7 +41,7 @@ def _line_curve(n: int = 10) -> Curve:
 
 
 class TestClosedCircleTorus:
-    """Closed circular curve produces a torus-like mesh with no seam gap."""
+    """A closed circular curve produces a torus-like mesh with no gap at the seam."""
 
     def test_torus_mesh_has_no_seam_gap(self) -> None:
         """All vertices at the seam should be shared, not duplicated."""
@@ -62,7 +62,7 @@ class TestClosedCircleTorus:
         sides = 16
         mesh = thicken_curve(curve, radius=0.1, sides=sides)
 
-        # Compare first ring and last ring distances
+        # Compare the gap between the first and last rings with the gap between the first two rings.
         first_ring = mesh.vertices[:sides]
         last_ring = mesh.vertices[-sides:]
         ring_second = mesh.vertices[sides : 2 * sides]
@@ -75,7 +75,7 @@ class TestClosedCircleTorus:
 
 
 class TestWatertightClosedCurves:
-    """Output mesh is watertight for closed curves."""
+    """Closed curves produce watertight meshes."""
 
     def test_closed_circle_is_watertight(self) -> None:
         curve = _circle_curve(n=32)
@@ -86,7 +86,7 @@ class TestWatertightClosedCurves:
         assert tm.is_watertight
 
     def test_closed_trefoil_is_watertight(self) -> None:
-        """A trefoil knot (closed, non-planar) should also be watertight."""
+        """A closed, non-planar trefoil knot should produce a watertight mesh."""
         t = np.linspace(0, 2 * np.pi, 100, endpoint=False)
         points = np.column_stack([
             np.sin(t) + 2 * np.sin(2 * t),
@@ -102,7 +102,7 @@ class TestWatertightClosedCurves:
 
 
 class TestVertexCount:
-    """Vertex count equals curve_points x sides (plus caps for open)."""
+    """The tube rings have curve_points x sides vertices. Open curves also have cap vertices."""
 
     def test_closed_curve_vertex_count(self) -> None:
         n_points = 32
@@ -116,22 +116,22 @@ class TestVertexCount:
         sides = 8
         curve = _line_curve(n=n_points)
         mesh = thicken_curve(curve, radius=0.05, sides=sides)
-        # Tube ring verts + 2 center verts for caps
+        # Add 2 vertices to the ring vertices, one at the center of each cap.
         expected = n_points * sides + 2
         assert len(mesh.vertices) == expected
 
 
 class TestHelixNoTwist:
-    """A helix (high curvature) produces no twisting artifacts."""
+    """A helix with high curvature produces no twisting artifacts."""
 
     def test_helix_ring_normals_are_consistent(self) -> None:
-        """Adjacent rings should have smoothly varying orientations."""
+        """Ring orientation should change smoothly between adjacent rings."""
         curve = _helix_curve(n=200, radius=1.0, pitch=0.3, turns=5)
         sides = 16
         mesh = thicken_curve(curve, radius=0.05, sides=sides)
 
-        # For each pair of adjacent rings, the ring vertices should be
-        # rotated by roughly the same small angle, not a large jump
+        # Between adjacent rings, corresponding vertices should rotate by roughly
+        # the same small angle. No pair should show a large change in angle.
         max_angular_jump = 0.0
         for i in range(len(curve.points) - 1):
             ring_a = mesh.vertices[i * sides : (i + 1) * sides]
@@ -211,7 +211,7 @@ class TestValidation:
             thicken_curve(curve, radius=0.1)
 
     def test_output_mesh_validates(self) -> None:
-        """Output mesh passes its own validate()."""
+        """The output mesh's validate() method returns an empty list of errors."""
         curve = _circle_curve(n=32)
         mesh = thicken_curve(curve, radius=0.1, sides=8)
         errors = mesh.validate()

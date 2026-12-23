@@ -33,7 +33,7 @@ def _reference_initial_normal(tangent: np.ndarray) -> np.ndarray:
 
 
 def _reference_rotate(vec: np.ndarray, axis: np.ndarray, angle: float) -> np.ndarray:
-    """Rodrigues' rotation formula on NumPy 3-vectors."""
+    """Rotate a NumPy 3-vector using Rodrigues' rotation formula."""
     cos_a = np.cos(angle)
     sin_a = np.sin(angle)
     return vec * cos_a + np.cross(axis, vec) * sin_a + axis * np.dot(axis, vec) * (1.0 - cos_a)
@@ -42,7 +42,7 @@ def _reference_rotate(vec: np.ndarray, axis: np.ndarray, angle: float) -> np.nda
 def _reference_transport(
     prev_normal: np.ndarray, prev_tangent: np.ndarray, curr_tangent: np.ndarray
 ) -> np.ndarray:
-    """Transport one normal with per-step NumPy calls."""
+    """Transport one normal using NumPy calls at each step."""
     axis = np.cross(prev_tangent, curr_tangent)
     axis_len = np.linalg.norm(axis)
     cos_angle = np.clip(np.dot(prev_tangent, curr_tangent), -1.0, 1.0)
@@ -121,8 +121,8 @@ FRAME_CASES = {
                                                  np.zeros(20)]), False), False),
     "helix": (_tangents(_helix_points(), False), False),
     "nearly_parallel": (_nearly_parallel_tangents(), False),
-    # Tangents turn from +z to +x, then reverse to -x, which takes the anti-parallel branch.
-    # The normal there is +y, so the 180-degree turn about +z changes it.
+    # The tangents turn from +z to +x. The reversal to -x triggers the anti-parallel branch.
+    # The 180-degree turn about +z changes the normal from +y to -y.
     "hairpin": (_tangents([[0, 0, 0], [0, 0, 1], [1, 0, 1], [3, 0, 1], [2, 0, 1], [0, 0, 1],
                            [-2, 0, 1]], False), False),
     # A zero tangent carries the +z normal onto a +z tangent, so the next step falls back to
@@ -140,7 +140,7 @@ FRAME_CASES = {
 
 @pytest.mark.parametrize("case", sorted(FRAME_CASES))
 def test_bishop_frames_match_per_step_numpy_reference(case: str) -> None:
-    """Normals and binormals equal the reference within FRAME_ATOL."""
+    """Normals and binormals match the reference within FRAME_ATOL."""
     tangents, closed = FRAME_CASES[case]
     normals, binormals = tube_thickening._compute_bishop_frames(tangents, closed)
     ref_normals, ref_binormals = _reference_frames(tangents, closed)
@@ -151,7 +151,7 @@ def test_bishop_frames_match_per_step_numpy_reference(case: str) -> None:
 
 @pytest.mark.parametrize("case", ["helix", "hairpin", "random_walk_open", "trefoil_closed"])
 def test_bishop_frames_are_orthonormal(case: str) -> None:
-    """Each normal is a unit vector perpendicular to its tangent, and binormal = t x n."""
+    """Each normal is a unit vector perpendicular to its tangent. Each binormal equals t x n."""
     tangents, closed = FRAME_CASES[case]
     normals, binormals = tube_thickening._compute_bishop_frames(tangents, closed)
     np.testing.assert_allclose(np.linalg.norm(normals, axis=1), 1.0, atol=1e-12)
@@ -193,13 +193,13 @@ def test_lorenz_pipeline_mesh_matches_reference_frames(monkeypatch: pytest.Monke
     mesh, ref_mesh = result.math_object.mesh, reference.math_object.mesh
     assert mesh.vertices.shape == ref_mesh.vertices.shape
     np.testing.assert_array_equal(mesh.faces, ref_mesh.faces)
-    # Coordinates are in container millimetres; FRAME_ATOL scales with the tube radius there.
+    # Container coordinates use millimetres. FRAME_ATOL scales with the tube radius in millimetres.
     np.testing.assert_allclose(mesh.vertices, ref_mesh.vertices, rtol=0, atol=FRAME_ATOL)
     assert result.validation == reference.validation
 
 
 def test_lorenz_pipeline_mesh_depends_only_on_seed() -> None:
-    """The same seed repeats the tube mesh exactly; another seed changes it."""
+    """The same seed produces an identical tube mesh. A different seed changes the mesh."""
     first = _run_lorenz_tube(seed=42).math_object.mesh
     repeat = _run_lorenz_tube(seed=42).math_object.mesh
     other = _run_lorenz_tube(seed=43).math_object.mesh

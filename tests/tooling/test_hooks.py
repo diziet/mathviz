@@ -22,7 +22,7 @@ FACT_DOC = "Version <!-- fact:version -->{}<!-- /fact -->.\n"
 
 
 def _fake_venv_ruff(clone: Path) -> None:
-    """A .venv/bin/ruff wrapper that execs the real ruff (a script, not a symlink)."""
+    """The .venv/bin/ruff wrapper is a script that execs the real ruff. It is not a symlink."""
     bin_dir = clone / ".venv" / "bin"
     bin_dir.mkdir(parents=True)
     wrapper = bin_dir / "ruff"
@@ -31,7 +31,7 @@ def _fake_venv_ruff(clone: Path) -> None:
 
 
 def _install_doc_facts(git_repo: GitFixture) -> None:
-    """Commit doc_facts.py and its modules, a one-fact registry and a current doc.
+    """Commit doc_facts.py and its modules, a registry with one fact and an up-to-date document.
 
     `.venv/bin/python` is a symlink to the interpreter that runs the tests.
     """
@@ -243,7 +243,7 @@ def test_hooks_are_executable_in_the_repo() -> None:
 def test_hookless_commit_on_main_is_possible_for_fixture_setup(
     git_repo: GitFixture,
 ) -> None:
-    """Sanity: the NO_HOOKS override that other tests rely on bypasses the guard."""
+    """Verify that the NO_HOOKS override used by other tests bypasses the guard."""
     (git_repo.clone / "raw.txt").write_text("raw\n")
     git_repo.git("add", "raw.txt")
     result = git_repo.git(*NO_HOOKS, "commit", "-q", "-m", "bypass", check=False)
