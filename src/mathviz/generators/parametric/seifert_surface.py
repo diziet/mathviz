@@ -1,8 +1,8 @@
-"""Seifert surface generator using Milnor fiber parameterization.
+"""Generate orientable Seifert surfaces bounded by knots.
 
-Generates orientable surfaces bounded by knots. For the trefoil (a torus
-knot), uses the Milnor fiber of z1^p + z2^q on S³ with stereographic
-projection. For the figure-eight knot, uses a spanning surface construction.
+For the trefoil (a torus knot), the generator uses stereographic projection
+of the Milnor fiber of z1^p + z2^q on S³. For the figure-eight knot,
+the generator uses a spanning surface construction.
 """
 
 import logging
@@ -52,7 +52,7 @@ def _validate_params(knot_type: str, theta: float, grid_resolution: int) -> None
 def _stereographic_project(
     s3w: np.ndarray, s3x: np.ndarray, s3y: np.ndarray, s3z: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Stereographic projection from S³ south pole to R³."""
+    """Project S³ stereographically onto R³ from the south pole of S³."""
     raw_denom = 1.0 + s3w
     n_clamped = int(np.sum(raw_denom < 1e-8))
     if n_clamped > 0:
@@ -67,7 +67,7 @@ def _stereographic_project(
 def _build_surface_mesh(
     x: np.ndarray, y: np.ndarray, z: np.ndarray, n: int,
 ) -> Mesh:
-    """Build a mesh from coordinate grids with open-u / wrapped-v topology."""
+    """Build a mesh from coordinate grids that stay open in u and wrap in v."""
     vertices = np.column_stack(
         [x.ravel(), y.ravel(), z.ravel()]
     ).astype(np.float64)
@@ -76,7 +76,7 @@ def _build_surface_mesh(
 
 
 def _generate_trefoil_fiber(theta: float, n: int) -> Mesh:
-    """Generate trefoil Seifert surface via Milnor fiber of z1² + z2³."""
+    """Generate the trefoil Seifert surface using the Milnor fiber of z1² + z2³."""
     p, q = _TREFOIL_P, _TREFOIL_Q
 
     alpha = np.linspace(_ALPHA_MIN, _ALPHA_MAX, n)
@@ -95,7 +95,7 @@ def _generate_trefoil_fiber(theta: float, n: int) -> Mesh:
     psi = np.arcsin(ratio)
     re_check = big_a * np.cos(phase) + big_b * np.cos(psi)
 
-    # Use complementary arcsin branch where real part is non-positive
+    # Use the complementary arcsin branch where the real part is non-positive.
     psi_alt = np.pi - psi
     use_alt = re_check <= 0
     psi_final = np.where(use_alt, psi_alt, psi)
@@ -123,20 +123,20 @@ def _figure_eight_knot(
 
 
 def _generate_figure_eight_surface(theta: float, n: int) -> Mesh:
-    """Generate figure-eight Seifert surface via spanning construction."""
+    """Generate a Seifert surface for the figure-eight knot using a spanning construction."""
     r_vals = np.linspace(0, 1, n)
     t_vals = np.linspace(0, 2 * np.pi, n, endpoint=False)
     rr, tt = np.meshgrid(r_vals, t_vals, indexing="ij")
 
     kx, ky, kz = _figure_eight_knot(tt)
 
-    # Center curve: small circle with theta-dependent phase
+    # The center curve is a small circle with a phase shift of theta.
     center_radius = 0.3
     cx = center_radius * np.cos(tt + theta)
     cy = center_radius * np.sin(tt + theta)
     cz = np.zeros_like(tt)
 
-    # Quadratic easing for smooth convergence toward center
+    # Use quadratic easing so the surface approaches the center curve smoothly.
     s = rr ** 2
     x = (1.0 - s) * cx + s * kx
     y = (1.0 - s) * cy + s * ky
@@ -146,7 +146,7 @@ def _generate_figure_eight_surface(theta: float, n: int) -> Mesh:
 
 
 def _trefoil_reference_knot(n_points: int) -> np.ndarray:
-    """Reference trefoil knot via stereographic projection from S³."""
+    """Generate the reference trefoil knot by stereographic projection from S³."""
     t = np.linspace(0, 2 * np.pi, n_points, endpoint=False)
     z1 = np.exp(2j * t) / np.sqrt(2)
     z2 = np.exp(3j * t) / np.sqrt(2)
@@ -223,7 +223,7 @@ class SeifertSurfaceGenerator(GeneratorBase):
         )
 
     def get_param_ranges(self) -> dict[str, dict[str, float]]:
-        """Return parameter ranges for Seifert surface."""
+        """Return parameter ranges for the Seifert surface."""
         return {
             "theta": {"min": 0.0, "max": 2 * np.pi, "step": 0.1},
         }

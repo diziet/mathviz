@@ -80,7 +80,7 @@ def _build_shell_spiral_mesh(
     curve_points: int,
     radial_segments: int,
 ) -> Mesh:
-    """Build triangle mesh for the shell spiral."""
+    """Build a triangle mesh for the shell spiral."""
     centerline, theta = _compute_spiral_centerline(
         growth_rate, turns, curve_points,
     )
@@ -93,7 +93,7 @@ def _build_shell_spiral_mesh(
     cos_phi = np.cos(phi)  # (radial_segments,)
     sin_phi = np.sin(phi)  # (radial_segments,)
 
-    # Radial offsets scaled by ellipticity on the binormal axis
+    # Scale the binormal component of each radial offset by ellipticity.
     r_normal = tube_radius[:, np.newaxis] * cos_phi[np.newaxis, :]
     r_binormal = (
         tube_radius[:, np.newaxis] * ellipticity * sin_phi[np.newaxis, :]
