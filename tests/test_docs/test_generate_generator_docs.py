@@ -37,12 +37,12 @@ def _get_all_generators() -> list[GeneratorMeta]:
 
 
 def _extract_h3_headings(content: str) -> set[str]:
-    """Extract all h3 headings from markdown."""
+    """Extract all h3 headings from Markdown."""
     return {m.group(1) for m in re.finditer(r"^### (\S+)", content, re.MULTILINE)}
 
 
 def _get_section(content: str, name: str) -> str:
-    """Extract the section for a generator between its h3 and the next h2/h3."""
+    """Extract the text between a generator's h3 heading and the next h2 or h3 heading."""
     pattern = rf"^### {re.escape(name)}\s*\n(.*?)(?=^###? |\Z)"
     match = re.search(pattern, content, re.MULTILINE | re.DOTALL)
     if match is None:
@@ -54,7 +54,7 @@ class TestScriptRuns:
     """The doc generation script runs without errors."""
 
     def test_script_produces_output(self) -> None:
-        """Running the script with --stdout produces markdown output."""
+        """The script produces Markdown output when run with --stdout."""
         result = subprocess.run(
             [sys.executable, str(SCRIPT_PATH), "--stdout"],
             capture_output=True,
@@ -68,7 +68,7 @@ class TestScriptRuns:
         assert len(result.stdout) > 1000
 
     def test_script_check_mode(self) -> None:
-        """--check exits 0 when generators.md is up to date."""
+        """With --check, the script exits with status 0 when generators.md is up to date."""
         result = subprocess.run(
             [sys.executable, str(SCRIPT_PATH), "--check"],
             capture_output=True,
@@ -97,7 +97,7 @@ class TestEveryGeneratorHasSection:
             )
 
     def test_no_extra_generators(self) -> None:
-        """No h3 heading exists that isn't a registered generator."""
+        """Every h3 heading names a registered generator."""
         content = _read_generators_md()
         headings = _extract_h3_headings(content)
         registered = {m.name for m in _get_all_generators()}
@@ -118,8 +118,8 @@ class TestParameterTablesMatchDefaults:
     def test_defaults_match(self, meta: GeneratorMeta) -> None:
         """The section names each parameter and contains its default as text.
 
-        Only float, bool, int and non-empty str defaults are checked, anywhere
-        in the section.
+        The test looks anywhere in the section for default values.
+        It checks only float, bool, int and non-empty str defaults.
         """
         content = _read_generators_md()
         section = _get_section(content, meta.name)
@@ -150,7 +150,7 @@ class TestThumbnailsExist:
     """Thumbnail images exist for all generators."""
 
     def test_images_directory_exists(self) -> None:
-        """docs/images/generators/ directory exists."""
+        """The docs/images/generators/ directory exists."""
         assert IMAGES_DIR.is_dir(), (
             "docs/images/generators/ directory not found"
         )
@@ -182,7 +182,7 @@ class TestThumbnailsExist:
 
 
 class TestDocStructure:
-    """The generated docs have proper structure."""
+    """Tests for the structure of docs/generators.md."""
 
     def test_has_table_of_contents(self) -> None:
         """docs/generators.md has a table of contents section."""
