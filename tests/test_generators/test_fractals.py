@@ -20,7 +20,7 @@ from mathviz.pipeline.runner import ExportConfig, run
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and re-register fractal generators for each test."""
+    """Reset the registry and re-register the fractal generators for each test."""
     clear_registry(suppress_discovery=True)
     register(MandelbrotHeightmapGenerator)
     register(MandelbulbGenerator)
@@ -36,7 +36,7 @@ def mandelbrot() -> MandelbrotHeightmapGenerator:
     return MandelbrotHeightmapGenerator()
 
 
-# Use low resolution for test speed
+# Use a low resolution to speed up the tests
 _TEST_PIXEL_RESOLUTION = 64
 
 
@@ -48,7 +48,7 @@ _TEST_PIXEL_RESOLUTION = 64
 def test_default_produces_nonempty_scalar_field(
     mandelbrot: MandelbrotHeightmapGenerator,
 ) -> None:
-    """Default parameters produce a non-empty scalar field of correct shape."""
+    """The default parameters produce a non-empty scalar field with the expected shape."""
     obj = mandelbrot.generate(pixel_resolution=_TEST_PIXEL_RESOLUTION)
     obj.validate_or_raise()
 
@@ -76,11 +76,11 @@ def test_smooth_iteration_produces_non_integer_values(
     )
     assert obj.scalar_field is not None
 
-    # Filter to escaped points (non-zero iteration count)
+    # Select escaped points by their non-zero iteration counts
     escaped = obj.scalar_field[obj.scalar_field > 0]
     assert len(escaped) > 0
 
-    # At least some escaped points should have fractional parts
+    # At least some escaped points should have non-integer iteration counts
     fractional_parts = escaped - np.floor(escaped)
     has_fractional = np.any(fractional_parts > 1e-10)
     assert has_fractional, "Smoothing should produce non-integer iteration counts"
@@ -136,14 +136,14 @@ def test_full_pipeline_heightmap_relief(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# height_scale multiplier scales z-range proportionally
+# The z-range is proportional to height_scale
 # ---------------------------------------------------------------------------
 
 
 def test_height_scale_scales_z_range(
     mandelbrot: MandelbrotHeightmapGenerator,
 ) -> None:
-    """height_scale multiplier scales the z-range of the scalar field."""
+    """The scalar field's z-range is proportional to height_scale."""
     obj_1x = mandelbrot.generate(
         params={"height_scale": 1.0},
         pixel_resolution=_TEST_PIXEL_RESOLUTION,
@@ -167,7 +167,7 @@ def test_height_scale_scales_z_range(
 
 
 def test_height_scale_affects_mesh_z_range(tmp_path: Path) -> None:
-    """height_scale multiplier scales z-range of the resulting mesh."""
+    """The resulting mesh's z-range is proportional to height_scale."""
     from mathviz.pipeline import representation_strategy
 
     gen = MandelbrotHeightmapGenerator()
@@ -197,7 +197,7 @@ def test_height_scale_affects_mesh_z_range(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Zooming in changes the detail pattern
+# Zooming in changes the scalar field
 # ---------------------------------------------------------------------------
 
 
@@ -227,7 +227,7 @@ def test_zoom_changes_scalar_field(
 def test_metadata_recorded(
     mandelbrot: MandelbrotHeightmapGenerator,
 ) -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object records the generator name, category, and parameters."""
     obj = mandelbrot.generate(pixel_resolution=_TEST_PIXEL_RESOLUTION)
     assert obj.generator_name == "mandelbrot_heightmap"
     assert obj.category == "fractals"
@@ -241,7 +241,7 @@ def test_metadata_recorded(
 def test_seed_recorded(
     mandelbrot: MandelbrotHeightmapGenerator,
 ) -> None:
-    """Seed is recorded in the MathObject."""
+    """The MathObject records the seed."""
     obj = mandelbrot.generate(seed=999, pixel_resolution=_TEST_PIXEL_RESOLUTION)
     assert obj.seed == 999
 
@@ -260,7 +260,7 @@ def test_mandelbrot_registered() -> None:
 def test_default_representation_is_heightmap_relief(
     mandelbrot: MandelbrotHeightmapGenerator,
 ) -> None:
-    """Default representation is HEIGHTMAP_RELIEF."""
+    """The default representation is HEIGHTMAP_RELIEF."""
     rep = mandelbrot.get_default_representation()
     assert rep.type == RepresentationType.HEIGHTMAP_RELIEF
 
@@ -273,7 +273,7 @@ def test_default_representation_is_heightmap_relief(
 def test_determinism(
     mandelbrot: MandelbrotHeightmapGenerator,
 ) -> None:
-    """Same parameters produce identical scalar fields."""
+    """The same parameters produce identical scalar fields."""
     obj1 = mandelbrot.generate(seed=42, pixel_resolution=_TEST_PIXEL_RESOLUTION)
     obj2 = mandelbrot.generate(seed=42, pixel_resolution=_TEST_PIXEL_RESOLUTION)
 
@@ -289,7 +289,7 @@ def test_determinism(
 def test_zero_zoom_raises(
     mandelbrot: MandelbrotHeightmapGenerator,
 ) -> None:
-    """Zero zoom raises ValueError."""
+    """generate raises ValueError when zoom is zero."""
     with pytest.raises(ValueError, match="zoom must be positive"):
         mandelbrot.generate(params={"zoom": 0.0})
 
@@ -297,7 +297,7 @@ def test_zero_zoom_raises(
 def test_negative_zoom_raises(
     mandelbrot: MandelbrotHeightmapGenerator,
 ) -> None:
-    """Negative zoom raises ValueError."""
+    """generate raises ValueError when zoom is negative."""
     with pytest.raises(ValueError, match="zoom must be positive"):
         mandelbrot.generate(params={"zoom": -1.0})
 
@@ -329,7 +329,7 @@ def test_zero_height_scale_raises(
 def test_negative_height_scale_raises(
     mandelbrot: MandelbrotHeightmapGenerator,
 ) -> None:
-    """Negative height_scale raises ValueError."""
+    """generate raises ValueError when height_scale is negative."""
     with pytest.raises(ValueError, match="height_scale must be positive"):
         mandelbrot.generate(params={"height_scale": -1.0})
 
@@ -342,7 +342,7 @@ def test_negative_height_scale_raises(
 def test_smoothing_no_negative_values(
     mandelbrot: MandelbrotHeightmapGenerator,
 ) -> None:
-    """Smoothed field has no negative values, even at low zoom."""
+    """The smoothed scalar field has no negative values, even at low zoom."""
     obj = mandelbrot.generate(
         params={"zoom": 0.5, "smoothing": True},
         pixel_resolution=_TEST_PIXEL_RESOLUTION,
@@ -384,7 +384,7 @@ def mandelbulb() -> MandelbulbGenerator:
 def test_mandelbulb_produces_nonempty_mesh(
     mandelbulb: MandelbulbGenerator,
 ) -> None:
-    """Mandelbulb at voxel_resolution=32 produces a non-empty mesh."""
+    """MandelbulbGenerator produces a non-empty mesh when voxel_resolution=32."""
     obj = mandelbulb.generate(voxel_resolution=_TEST_VOXEL_RESOLUTION)
     obj.validate_or_raise()
     assert obj.mesh is not None
@@ -395,7 +395,7 @@ def test_mandelbulb_produces_nonempty_mesh(
 def test_mandelbulb_determinism(
     mandelbulb: MandelbulbGenerator,
 ) -> None:
-    """Same seed + params produces identical output."""
+    """The same seed and parameters produce identical output."""
     obj1 = mandelbulb.generate(seed=42, voxel_resolution=_TEST_VOXEL_RESOLUTION)
     obj2 = mandelbulb.generate(seed=42, voxel_resolution=_TEST_VOXEL_RESOLUTION)
     assert obj1.mesh is not None and obj2.mesh is not None
@@ -406,7 +406,7 @@ def test_mandelbulb_determinism(
 def test_mandelbulb_default_representation(
     mandelbulb: MandelbulbGenerator,
 ) -> None:
-    """Default representation is SPARSE_SHELL."""
+    """The default representation is SPARSE_SHELL."""
     rep = mandelbulb.get_default_representation()
     assert rep.type == RepresentationType.SPARSE_SHELL
 
@@ -420,7 +420,7 @@ def test_mandelbulb_registered() -> None:
 def test_mandelbulb_metadata(
     mandelbulb: MandelbulbGenerator,
 ) -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object records the generator name, category, and parameters."""
     obj = mandelbulb.generate(voxel_resolution=_TEST_VOXEL_RESOLUTION)
     assert obj.generator_name == "mandelbulb"
     assert obj.category == "fractals"
@@ -442,7 +442,7 @@ def julia3d() -> Julia3DGenerator:
 def test_julia3d_produces_geometry(
     julia3d: Julia3DGenerator,
 ) -> None:
-    """Julia 3D with known c value produces geometry."""
+    """Julia3DGenerator produces geometry for a known value of c."""
     obj = julia3d.generate(
         params={"c_re": -0.2, "c_im": 0.6, "c_z": 0.2},
         voxel_resolution=_TEST_VOXEL_RESOLUTION,
@@ -467,7 +467,7 @@ def test_julia3d_determinism(
 def test_julia3d_default_representation(
     julia3d: Julia3DGenerator,
 ) -> None:
-    """Default representation is SPARSE_SHELL."""
+    """The default representation is SPARSE_SHELL."""
     rep = julia3d.get_default_representation()
     assert rep.type == RepresentationType.SPARSE_SHELL
 
@@ -486,7 +486,7 @@ def test_julia3d_registered() -> None:
 def test_sparse_shell_produces_point_cloud(
     mandelbulb: MandelbulbGenerator,
 ) -> None:
-    """SPARSE_SHELL produces a point cloud with fewer points than full surface."""
+    """SPARSE_SHELL produces a point cloud with fewer points than the full surface has vertices."""
     from mathviz.pipeline import representation_strategy
 
     obj = mandelbulb.generate(voxel_resolution=_TEST_VOXEL_RESOLUTION)
@@ -523,7 +523,7 @@ def test_fractal_slice_produces_nontrivial_heightmap(
     assert obj.scalar_field is not None
     assert obj.scalar_field.ndim == 2
     assert obj.scalar_field.shape == (64, 64)
-    # Non-trivial means has both zero and non-zero values
+    # A non-trivial heightmap contains both zero and non-zero values.
     assert np.any(obj.scalar_field > 0)
     assert np.any(obj.scalar_field == 0)
 
@@ -531,7 +531,7 @@ def test_fractal_slice_produces_nontrivial_heightmap(
 def test_fractal_slice_determinism(
     fractal_slice: FractalSliceGenerator,
 ) -> None:
-    """Same seed + params produces identical output."""
+    """The same seed and parameters produce identical output."""
     obj1 = fractal_slice.generate(seed=42, pixel_resolution=64)
     obj2 = fractal_slice.generate(seed=42, pixel_resolution=64)
     assert obj1.scalar_field is not None and obj2.scalar_field is not None
@@ -558,7 +558,7 @@ def test_fractal_slice_registered() -> None:
 
 
 def test_numba_jit_is_active() -> None:
-    """Verify the numba kernel is JIT-compiled, not run as plain Python."""
+    """Numba JIT-compiles the kernel."""
     import numba
 
     from mathviz.generators.fractals._escape_kernel import (
