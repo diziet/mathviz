@@ -37,11 +37,11 @@ def _build_prime_gaps_cloud(
     points = np.zeros((num_gaps, 3), dtype=np.float64)
     points[:, 0] = np.arange(num_gaps, dtype=np.float64) * x_spacing
     points[:, 1] = gaps * y_scale
-    # Z varies sinusoidally for a ribbon shape
+    # The z-coordinate varies sinusoidally to form the ribbon.
     t = np.linspace(0.0, 2.0 * np.pi, num_gaps)
     points[:, 2] = np.sin(t) * ribbon_width
 
-    # Intensity proportional to gap size (normalized)
+    # Each point's intensity is its gap size divided by the largest gap size.
     max_gap = gaps.max() if gaps.max() > 0 else 1.0
     intensities = (gaps / max_gap).astype(np.float64)
 
@@ -50,7 +50,7 @@ def _build_prime_gaps_cloud(
 
 @register
 class PrimeGapsGenerator(GeneratorBase):
-    """Prime gaps: consecutive gaps mapped to a 3D ribbon."""
+    """Map consecutive prime gaps to a 3D ribbon."""
 
     name = "prime_gaps"
     category = "number_theory"
@@ -75,7 +75,7 @@ class PrimeGapsGenerator(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate a prime gaps ribbon point cloud."""
+        """Generate a point cloud that represents prime gaps as a ribbon."""
         merged = self.get_default_params()
         if params:
             merged.update(params)

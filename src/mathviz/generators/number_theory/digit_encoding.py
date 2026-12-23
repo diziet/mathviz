@@ -1,8 +1,8 @@
 """Digit encoding generator.
 
-Maps digits of mathematical constants (π, e, φ) to 3D point positions.
-Each digit determines the z-height, while x/y follow a linear or spiral
-layout. Default representation: WEIGHTED_CLOUD.
+The generator maps the digits of π, e, or φ to 3D points. Each digit sets
+the z-coordinate. The x- and y-coordinates follow a linear or spiral layout.
+The default representation is WEIGHTED_CLOUD.
 """
 
 import logging
@@ -18,8 +18,8 @@ logger = logging.getLogger(__name__)
 
 _DEFAULT_NUM_DIGITS = 100
 
-# Pre-computed digit strings for mathematical constants.
-# mpmath would give arbitrary precision, but these suffice for typical use.
+# These precomputed strings contain enough digits for typical use.
+# mpmath could compute the constants to arbitrary precision.
 _PI_DIGITS = (
     "3141592653589793238462643383279502884197169399375105820974944592307816"
     "4062862089986280348253421170679821480865132823066470938446095505822317"
@@ -81,7 +81,7 @@ def _build_digit_cloud(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Build 3D points and intensities from digit values."""
     num_digits = len(digits)
-    # Lay out digits in a grid, wrapped into rows
+    # Arrange the digits in rows on a grid.
     cols = int(np.ceil(np.sqrt(num_digits)))
 
     idx = np.arange(num_digits)
@@ -97,7 +97,7 @@ def _build_digit_cloud(
 
 @register
 class DigitEncodingGenerator(GeneratorBase):
-    """Digit encoding: digits of π, e, or φ mapped to 3D point positions."""
+    """Map the digits of π, e, or φ to 3D points."""
 
     name = "digit_encoding"
     category = "number_theory"
