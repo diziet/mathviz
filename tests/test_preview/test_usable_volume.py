@@ -1,4 +1,4 @@
-"""Tests for usable volume display correctness on page load."""
+"""Tests what the preview displays for usable volume when the page loads."""
 
 from typing import Generator
 
@@ -25,7 +25,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> Generator[None, None, None]:
-    """Register torus if missing; reset the cache before and after the test."""
+    """Register torus if the registry lacks it. Reset the cache before and after the test."""
     _ensure_torus_registered()
     reset_cache()
     yield
@@ -46,14 +46,14 @@ def preview_html(client: TestClient) -> str:
     return resp.text
 
 
-# --- Initial HTML usable volume text ---
+# --- Usable volume text in the initial HTML ---
 
 
 class TestInitialUsableVolumeText:
-    """Initial HTML usable volume text uses a neutral placeholder."""
+    """The initial HTML uses a neutral placeholder for usable volume."""
 
     def test_initial_text_is_placeholder(self, preview_html: str) -> None:
-        """Hardcoded text is a neutral placeholder, not dimension-specific."""
+        """The hardcoded placeholder shows no specific dimensions."""
         assert "Usable: — x — x — mm" in preview_html
 
     def test_no_stale_30mm_depth(self, preview_html: str) -> None:
@@ -65,10 +65,10 @@ class TestInitialUsableVolumeText:
 
 
 class TestUsableVolumeInitCall:
-    """updateUsableVolume() is called during page initialization."""
+    """The page calls updateUsableVolume() during initialization."""
 
     def test_update_called_after_init_params(self, preview_html: str) -> None:
-        """updateUsableVolume() is called after query params are applied."""
+        """The page calls updateUsableVolume() after it applies the query parameters."""
         init_idx = preview_html.find("/* ── Init: load from URL params ── */")
         call_idx = preview_html.find("updateUsableVolume()", init_idx)
         parse_idx = preview_html.find("parseQueryParams()", init_idx)
@@ -83,14 +83,14 @@ class TestUsableVolumeInitCall:
         assert "function updateUsableVolume()" in preview_html
 
 
-# --- Usable volume calculation correctness ---
+# --- Usable volume calculation ---
 
 
 class TestUsableVolumeCalculation:
-    """Usable volume calculation is correct: dimension - 2 * margin per axis."""
+    """The usable dimension on each axis is dimension - 2 * margin."""
 
     def test_usable_volume_formula(self) -> None:
-        """Usable volume is dimension - 2*margin per axis."""
+        """The usable dimension on each axis is dimension - 2*margin."""
         c = Container(
             width_mm=120, height_mm=80, depth_mm=60,
             margin_x_mm=10, margin_y_mm=5, margin_z_mm=3,
@@ -103,8 +103,8 @@ class TestUsableVolumeCalculation:
         assert c.usable_volume == (90.0, 90.0, 90.0)
 
     def test_js_formula_matches_python(self, preview_html: str) -> None:
-        """The preview HTML has dimension - 2 * margin for each axis,
-        the formula of Python Container."""
+        """The preview HTML uses the same formula as the Python Container class
+        for each axis: dimension - 2 * margin."""
         assert "cp.width_mm - 2 * cp.margin_x_mm" in preview_html
         assert "cp.height_mm - 2 * cp.margin_y_mm" in preview_html
         assert "cp.depth_mm - 2 * cp.margin_z_mm" in preview_html
@@ -114,10 +114,10 @@ class TestUsableVolumeCalculation:
 
 
 class TestDepthInputUpdatesVolume:
-    """Changing depth input updates the usable volume display."""
+    """Changing the depth input updates the usable volume display."""
 
     def test_depth_input_has_event_listener(self, preview_html: str) -> None:
-        """Depth input (dim-d) triggers updateUsableVolume on input event."""
+        """An input event on the depth field (dim-d) triggers updateUsableVolume."""
         assert 'id="dim-d"' in preview_html
         assert "dimD" in preview_html
         assert "[dimW, dimH, dimD]" in preview_html

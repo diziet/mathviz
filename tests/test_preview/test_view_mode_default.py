@@ -63,21 +63,21 @@ class TestViewModeDefault:
         assert "selected" in match.group(0)
 
     def test_shaded_option_not_selected(self, client: TestClient) -> None:
-        """The shaded option should not have the selected attribute."""
+        """The shaded option lacks the selected attribute."""
         html = _get_html(client)
         match = re.search(r'<option\s+value="shaded"[^>]*>', html)
         assert match is not None, "shaded option not found"
         assert "selected" not in match.group(0)
 
     def test_js_state_initializes_viewmode_to_vertex(self, client: TestClient) -> None:
-        """JavaScript state object initializes viewMode to 'vertex'."""
+        """The JavaScript state object initializes viewMode to 'vertex'."""
         html = _get_html(client)
         assert "viewMode: 'vertex'" in html
 
     def test_initial_mesh_visibility_uses_state_viewmode(
         self, client: TestClient,
     ) -> None:
-        """Mesh children visibility is set based on state.viewMode at creation."""
+        """state.viewMode determines which mesh children are visible at creation."""
         html = _get_html(client)
         assert "shadedMesh.visible = (state.viewMode === 'shaded')" in html
         assert "pts.visible = (state.viewMode === 'vertex')" in html
@@ -91,10 +91,10 @@ class TestViewModeDefault:
 
 
 class TestViewModeNotOverridden:
-    """Tests that view mode is preserved when compatible with available data."""
+    """Tests that the view mode stays the same when it is compatible with the available data."""
 
     def test_view_mode_needs_mesh_helper_exists(self, client: TestClient) -> None:
-        """The viewModeNeedsMesh helper is defined, and the page has 'shaded' and 'wireframe'."""
+        """The page defines viewModeNeedsMesh and contains 'shaded' and 'wireframe'."""
         html = _get_html(client)
         assert "function viewModeNeedsMesh()" in html
         assert "'shaded'" in html
@@ -107,7 +107,7 @@ class TestViewModeNotOverridden:
         assert "state.viewMode = 'shaded'" not in html
 
     def test_mesh_only_preserves_vertex_mode(self, client: TestClient) -> None:
-        """For mesh-only generators, displayGenerateResult does not force shaded."""
+        """displayGenerateResult does not force shaded mode for mesh-only generators."""
         html = _get_html(client)
         gen_fn = re.search(
             r"async function displayGenerateResult.*?^}",
@@ -117,7 +117,7 @@ class TestViewModeNotOverridden:
         assert gen_fn is not None
         fn_body = gen_fn.group(0)
         assert "state.viewMode = 'shaded'" not in fn_body
-        # The function calls the viewModeNeedsMesh() helper
+        # displayGenerateResult calls viewModeNeedsMesh().
         assert "viewModeNeedsMesh()" in fn_body
 
     def test_cloud_only_preserves_vertex_mode(self, client: TestClient) -> None:
@@ -130,8 +130,8 @@ class TestViewModeNotOverridden:
         )
         assert gen_fn is not None
         fn_body = gen_fn.group(0)
-        # Cloud-only means !hasMesh, so the guard fires only if mode needs mesh.
-        # Vertex mode (the default) does not need mesh, so no override occurs.
+        # For cloud-only data, !hasMesh is true. The guard applies only if the mode requires a mesh.
+        # Vertex mode is the default and needs no mesh, so the view mode stays unchanged.
         assert "viewModeNeedsMesh() && !hasMesh" in fn_body
         # The dropdown takes its value from state.viewMode, not a hard-coded mode.
         assert "document.getElementById('view-mode').value = state.viewMode" in fn_body
@@ -157,9 +157,9 @@ class TestViewModeNotOverridden:
     def test_load_from_file_mesh_preserves_mode(
         self, client: TestClient,
     ) -> None:
-        """loadFromFile for mesh formats preserves current view mode."""
+        """loadFromFile preserves the current view mode when loading a mesh format."""
         html = _get_html(client)
-        # Mesh formats (STL/GLB/GLTF) support all view modes — no override
+        # STL, GLB and GLTF support all view modes, so loadFromFile preserves the current mode.
         # An earlier version set `state.viewMode = 'shaded'` after displayMesh.
         mesh_block = re.search(
             r"ext === 'stl'.*?else if.*?ext === 'ply'",
@@ -187,7 +187,7 @@ class TestViewModeNotOverridden:
     def test_user_wireframe_preserved_across_mesh_regeneration(
         self, client: TestClient,
     ) -> None:
-        """User-selected wireframe is preserved when regenerating mesh-only."""
+        """Regenerating mesh-only data preserves wireframe mode if the user selected it."""
         html = _get_html(client)
         # Wireframe requires mesh — mesh-only data has mesh, so it's compatible.
         # Verify no unconditional override to shaded or points for mesh data.
