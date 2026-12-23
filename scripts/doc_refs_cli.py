@@ -41,7 +41,7 @@ TEST_DIR_NAMES = frozenset({"tests", "test"})
 
 @dataclass(frozen=True)
 class Program:
-    """A command the repo defines: its label in findings, flags and subcommands."""
+    """A repo command has a label for findings, a set of flags and a set of subcommands."""
 
     label: str
     flags: frozenset[str]
@@ -49,7 +49,7 @@ class Program:
 
 
 def _call_name(node: ast.expr) -> str:
-    """Return the called attribute or function name, or '' for other callees."""
+    """Return the name of the called attribute or function. Return '' for other callees."""
     if isinstance(node, ast.Attribute):
         return node.attr
     return node.id if isinstance(node, ast.Name) else ""
@@ -126,7 +126,7 @@ def is_test_path(relative: str) -> bool:
 
 
 class ProgramIndex:
-    """Lazily parses a repo's Python files and answers which program defines what."""
+    """Parse the repo's Python files on demand to identify each program's flags and subcommands."""
 
     def __init__(self, root: Path) -> None:
         """Read console scripts from pyproject.toml; parse modules on demand."""
@@ -142,7 +142,7 @@ class ProgramIndex:
             self.console_scripts = {str(k): str(v) for k, v in scripts.items()}
 
     def _tree(self, path: Path) -> ast.Module | None:
-        """Parse a file once; None when it is not valid Python."""
+        """Parse each file once. Return None if the file is not valid Python."""
         if path not in self._trees:
             try:
                 self._trees[path] = ast.parse(path.read_text(encoding="utf-8"))
@@ -187,7 +187,7 @@ class ProgramIndex:
         return [p for p in found if p is not None]
 
     def _python_program(self, label: str, entry: Path) -> Program:
-        """Union the definitions of an entry file and every repo module it imports."""
+        """Combine flags and subcommands from the entry file and every repo module it imports."""
         flags, subcommands = set(BUILTIN_FLAGS), set()
         queue, seen = [entry], {entry}
         while queue:
@@ -231,7 +231,7 @@ class ProgramIndex:
         return Program(relative, shell_flags(text), frozenset())
 
     def subcommand_owner(self, word: str) -> Program | None:
-        """Return the only console script with 2+ subcommands that has `word` as one."""
+        """Return the unique console script that defines 2 or more subcommands including `word`."""
         owners = [
             program
             for name in sorted(self.console_scripts)
@@ -242,7 +242,7 @@ class ProgramIndex:
         return owners[0] if len(owners) == 1 else None
 
     def all_flags(self) -> frozenset[str]:
-        """Every flag a non-test Python file or shell script in the repo defines."""
+        """Return all flags defined by non-test Python files or shell scripts in the repo."""
         if self._all_flags is None:
             flags = set(BUILTIN_FLAGS)
             listed = git_lines(self.root, "ls-files", "--", "*.py", "*.sh", "*.bash")
