@@ -3,17 +3,17 @@
 ## Mathematical Visualization & Laser Engraving Pipeline
 
 **Version:** 0.4
-**Purpose:** Programmatic generation of 3D mathematical forms for subsurface laser engraving in crystal glass blocks, with interactive preview and multi-format export.
+**Purpose:** Generate 3D mathematical forms programmatically for subsurface laser engraving in crystal glass blocks. Provide an interactive preview and export the forms in multiple formats.
 
 ---
 
 ## 1. Project Context
 
-The project is a wall-mounted installation of 100–256 crystal glass blocks. Each block contains a different three-dimensional mathematical form, made by subsurface laser engraving. The blocks are arranged in a grid, nominally 10×10, and adjacent blocks show related forms. For example, knot complexity increases across one region, fractal zoom depth varies in another, and prime spirals change density elsewhere.
+The wall-mounted installation consists of 100–256 crystal glass blocks. Each block contains a different three-dimensional mathematical form made by subsurface laser engraving. The blocks form a grid, nominally 10×10. Adjacent blocks show related forms. For example, knot complexity increases across one region, fractal zoom depth varies in another, and prime spirals change density elsewhere.
 
-Each block is a separate sub-project. This system generates one object at a time, with configurable parameters. The human operator maps objects to grid positions outside the system.
+Each block is a separate sub-project. MathViz generates one object at a time with configurable parameters. The operator assigns objects to grid positions outside MathViz.
 
-Subsurface laser engraving focuses a laser at discrete (x, y, z) coordinates inside the glass, which creates micro-fractures. Under backlighting, the result is a monochrome point cloud of glowing fracture points. The system must produce both surface meshes (STL) and point clouds. Engraver software may accept either format, but the physical output is always a point cloud.
+Subsurface laser engraving creates micro-fractures by focusing a laser at discrete (x, y, z) coordinates inside the glass. Under backlighting, the fractures appear as a monochrome point cloud of glowing points. MathViz must produce both surface meshes (STL) and point clouds. Engraver software may accept either format, but the physical output is always a point cloud.
 
 ---
 
@@ -35,17 +35,17 @@ Generator ──▶ MathObject(raw) ──▶ RepresentationStrategy ──▶ T
 
 3. **Transform** — The `Transformer` scales and centers the geometry and fits it into a physical container, defined in millimeters, according to a `PlacementPolicy`. It preserves aspect ratio by default. Depth bias, anchor mode, and perceptual corrections for the glass block are optional.
 
-4. **Sample** — The `Sampler` converts surface meshes or volumes into point clouds at a specified density. The stage is skipped when the object is already a point cloud and no resampling is requested.
+4. **Sample** — The `Sampler` converts surface meshes or volumes into point clouds at a specified density. The pipeline skips this stage if the object is already a point cloud and no resampling is requested.
 
-5. **Engraving Optimization** — Adjustments after sampling that are specific to the engraving medium: volumetric occlusion thinning, so that a dense object does not engrave as an opaque white volume; depth-dependent density compensation, because deeper points are less visible; and point budget enforcement.
+5. **Engraving Optimization** — After sampling, the pipeline adjusts the points for the engraving medium. Volumetric occlusion thinning prevents a dense object from appearing as an opaque white volume when engraved. Depth-dependent density compensation accounts for the lower visibility of deeper points. The pipeline also enforces the point budget.
 
 6. **Validate** — Check mesh properties (watertight, manifold, no degenerate faces, bounding box within container) and engraving properties (point count within budget, density distribution, no degenerate clusters, visibility estimate).
 
-7. **Export** — Write to disk in the requested format or formats. Export requires the requested representation to exist on the MathObject and never converts silently. Pass `--auto-sample` to permit implicit conversion.
+7. **Export** — Write to disk in the requested format or formats. The MathObject must already contain the requested representation unless you pass `--auto-sample` to permit implicit conversion. Export never converts silently.
 
 8. **Preview** — Launch an interactive 3D viewer in the browser. It manages level of detail so that interaction stays responsive.
 
-Each stage can be called on its own. The pipeline is composable, not monolithic.
+You can call each stage independently or combine stages into a pipeline.
 
 ---
 
@@ -53,13 +53,13 @@ Each stage can be called on its own. The pipeline is composable, not monolithic.
 
 ### Validation Strategy: Pydantic for Config, Dataclasses for Geometry
 
-The system uses two data-modeling approaches, chosen by what each model contains:
+The data in each model determines which of two modeling approaches MathViz uses.
 
 **Pydantic `BaseModel`** for configuration, metadata, and API boundaries: Container, PlacementPolicy, EngravingProfile, RepresentationConfig, Preset, all CLI/API request/response models. For these models, Pydantic's automatic validation, JSON serialization, and schema generation are useful, because they contain scalar fields (floats, ints, strings, enums) that Pydantic can fully validate.
 
 **Plain `@dataclass`** for geometry containers: Mesh, PointCloud, Curve, MathObject. These carry `np.ndarray` fields. Pydantic's `arbitrary_types_allowed` would disable validation for those fields, which matter most. Instead, these dataclasses have explicit `validate()` methods that check array shape, dtype, NaN presence, and dimensional consistency. Code calls the validation explicitly at construction boundaries (generator output, pipeline stage transitions), not implicitly through Pydantic.
 
-This avoids paying Pydantic's model construction overhead on million-point arrays without getting any validation from it.
+Dataclasses avoid the cost of constructing Pydantic models for million-point arrays that Pydantic would not validate.
 
 ### 3.1 Geometry Containers
 
@@ -195,7 +195,7 @@ class MathObject:
 **Coordinate space enforcement:**
 - Generators return MathObjects with `coord_space=CoordSpace.ABSTRACT`
 - The Transformer accepts ABSTRACT and returns PHYSICAL
-- Exporters check `coord_space == CoordSpace.PHYSICAL` and raise if not
+- Exporters raise an exception if `coord_space == CoordSpace.PHYSICAL` is false
 
 This is a runtime check on an enum field, not a generic type parameter. The generic approach (`MathObject[CoordSpace.ABSTRACT]`) added complexity without benefit: mypy cannot enforce it on dataclasses in a useful way, and the runtime check is simple and reliable. Agents get this error message: "Cannot export: MathObject is in abstract coordinate space, run the transformer first."
 
@@ -255,7 +255,7 @@ class PlacementPolicy(BaseModel):
 
 Margins are always per-axis. The convenience constructor `Container.with_uniform_margin()` covers the common case of equal margins. No code path checks for None to choose between a uniform margin and per-axis margins.
 
-Default: 100×100×100mm block with 5mm margins → 90×90×90mm usable volume.
+Default: A 100×100×100mm block with 5mm margins has a usable volume of 90×90×90mm.
 
 ### 3.3 RepresentationStrategy
 
@@ -310,11 +310,11 @@ class RepresentationStrategy:
 
 **Why this matters:** Without this layer, each generator would collect its own fabrication-specific workarounds. The Lorenz generator should not know about tube thickening, and the gyroid generator should not know about slab clipping. The generator produces the mathematical geometry. The representation strategy turns it into physical geometry for engraving.
 
-The operator can override the default representation per object with the CLI flag `--representation surface_shell` or in the config file. `--representation candidates` outputs several representations to compare visually in the preview.
+The operator can override the default representation for each object with the CLI flag `--representation surface_shell` or in the config file. `--representation candidates` produces several representations for visual comparison in the preview.
 
 ### 3.4 EngravingOptimizer
 
-Adjustments after sampling that are specific to the laser engraving medium.
+These adjustments apply after sampling and are specific to laser engraving.
 
 ```python
 class EngravingProfile(BaseModel):
@@ -406,11 +406,11 @@ A generator may use several resolution types. For example, Mandelbulb uses both 
 
 **Deterministic seeding:** Every generator that uses randomness (Voronoi seed points, noise fields, reaction-diffusion initial conditions, n-body with chaotic sensitivity) must accept a `seed` parameter and use only `numpy.random.default_rng(seed)`. It must never call the global `np.random.seed()`. The seed is recorded in `MathObject.seed` and in the sidecar metadata, so the object can be reproduced exactly.
 
-Deterministic generators (parametric surfaces, knots, pure-math fractals) accept the seed parameter but do not use it. The seed still appears in their metadata, for consistency across the pipeline.
+Deterministic generators (parametric surfaces, knots, pure-math fractals) accept the seed parameter but do not use it. Their metadata still includes the seed for consistency across the pipeline.
 
 ### 3.6 Exporters
 
-Exporters are split into separate classes and never convert silently. Export fails when the requested representation does not exist on the MathObject, unless `--auto-sample` is passed.
+Each exporter has its own class. Exporters never convert representations silently. If the MathObject lacks the requested representation, export fails unless the operator passes `--auto-sample`.
 
 ```python
 class MeshExporter:
@@ -457,9 +457,9 @@ STL is always binary, so `to_stl` has no `binary` parameter. Every geometry expo
 
 ### Canonical Homes and Aliases
 
-Each generator has exactly one canonical location in the directory tree. A generator that could belong to several categories lives in the category that best matches its primary mathematical identity. The registry supports aliases, so a generator can be called by another name.
+Each generator has exactly one canonical location in the directory tree. If a generator fits several categories, place it in the category that best matches its primary mathematical identity. The registry lets callers use aliases for a generator.
 
-**Alias resolution rule:** The registry maps every name, canonical or alias, to the same generator class. `mathviz generate torus_knot` and `mathviz generate trefoil` resolve to the same generator with different default parameters.
+**Alias resolution rule:** The registry maps a generator's canonical name and all its aliases to the same class. `mathviz generate torus_knot` and `mathviz generate trefoil` resolve to the same generator with different default parameters.
 
 | Generator | Canonical Category | Aliases |
 |-----------|-------------------|---------|
@@ -469,7 +469,7 @@ Each generator has exactly one canonical location in the directory tree. A gener
 | `lissajous_surface` | `parametric/` | — |
 | `double_pendulum` | `attractors/` | — |
 
-The object's mathematical identity decides its canonical home. A torus knot is a knot that is defined parametrically, so it lives in `knots/`. A Lissajous surface is a surface that shares a name with Lissajous curves, so it lives in `parametric/`.
+Choose the canonical directory by the object's mathematical identity. A torus knot belongs in `knots/` even though its definition is parametric. A Lissajous surface belongs in `parametric/` even though it shares a name with Lissajous curves.
 
 ### 4.1 Parametric Surfaces
 
@@ -479,9 +479,9 @@ The object's mathematical identity decides its canonical home. A torus knot is a
 
 **Shared implementation pattern:**
 1. Define `f(u, v, **params) -> (x, y, z)`
-2. Evaluate on a regular `(u, v)` grid of size `grid_resolution × grid_resolution`
-3. Build triangle mesh from grid (two triangles per grid cell)
-4. Optionally close the mesh at boundaries (for periodic surfaces)
+2. Evaluate the function on a regular `(u, v)` grid of size `grid_resolution × grid_resolution`
+3. Build a triangle mesh from the grid with two triangles per grid cell
+4. For periodic surfaces, optionally close the mesh at the boundaries
 
 **Default representation:** `SURFACE_SHELL`
 
@@ -504,9 +504,9 @@ The object's mathematical identity decides its canonical home. A torus knot is a
 
 **Shared implementation pattern:**
 1. Define `f(x, y, z, **params) -> float`
-2. Evaluate on a regular 3D grid of size `voxel_resolution³`
-3. Run marching cubes at isolevel=0 (via `skimage.measure.marching_cubes`)
-4. Optionally smooth (Laplacian) and decimate
+2. Evaluate the function on a regular 3D grid of size `voxel_resolution³`
+3. Run marching cubes at isolevel=0 using `skimage.measure.marching_cubes`
+4. Optionally apply Laplacian smoothing and decimate the mesh
 
 **Default representation:** `SURFACE_SHELL`
 
@@ -530,7 +530,7 @@ The object's mathematical identity decides its canonical home. A torus knot is a
 1. Define the system of ODEs: `dx/dt = f(x, y, z, **params)`
 2. Integrate using `scipy.integrate.solve_ivp` (RK45 or DOP853)
 3. Output is a `Curve` (polyline of N points)
-4. Representation strategy decides: raw point cloud, tube, or weighted cloud
+4. Use the representation strategy to select a raw point cloud, tube, or weighted cloud
 
 **Default representation:** `RAW_POINT_CLOUD`. Raw trajectory points give a faint, translucent look, which works best in glass. `--representation tube` thickens the trajectory into a tube for objects that should look solid.
 
@@ -545,7 +545,7 @@ The object's mathematical identity decides its canonical home. A torus knot is a
 | `double_pendulum` | 4D phase space, project to 3D | m1, m2, l1, l2, initial angles |
 
 **Attractor-specific considerations:**
-- **Transient removal:** Discard the first N steps (configurable, default ~1000) before recording.
+- **Transient removal:** Discard the first N steps before recording the trajectory. N is configurable and defaults to ~1000.
 - **Multiple trajectories:** Optionally integrate from multiple initial conditions (controlled by seed) for denser coverage.
 - **Both representations available:** Every attractor can be exported as a raw point cloud or a tube mesh. The CLI flag `--representation tube --tube-radius 0.3` overrides the default.
 
@@ -586,7 +586,7 @@ Same approach as Mandelbulb, but with a fixed c parameter. Default representatio
 
 #### 4.4.4 Fractal Cross-Sections
 
-Slice a 3D fractal with a plane at various angles and offsets. This reuses the 3D evaluator and outputs the 2D slice as a heightmap or contour. Default representation: `HEIGHTMAP_RELIEF`.
+Use the 3D evaluator to slice a 3D fractal with a plane at various angles and offsets. Output the 2D slice as a heightmap or contour. Default representation: `HEIGHTMAP_RELIEF`.
 
 ### 4.5 Knot Theory
 
@@ -602,14 +602,14 @@ Slice a 3D fractal with a plane at various angles and offsets. This reuses the 3
 | `seven_crossing_knots` | Various; may need explicit coordinate data | knot_index |
 
 **Knot-specific considerations:**
-- Detect self-intersection after tube thickening. Warn, but do not fail.
-- Progressions: `torus_knot` with a list of (p,q) pairs generates a sequence of knots for adjacent grid positions.
+- Check for self-intersection after thickening the tube. If the tube intersects itself, issue a warning and continue.
+- Progressions: Given a list of (p,q) pairs, `torus_knot` generates a sequence of knots for adjacent grid positions.
 
 ### 4.6 Number Theory / Constants
 
 **Resolution type:** varies per generator, and each generator documents its own.
 
-**Default representation:** varies, typically `WEIGHTED_CLOUD` or `HEIGHTMAP_RELIEF`.
+**Default representation:** The default varies by generator and is typically `WEIGHTED_CLOUD` or `HEIGHTMAP_RELIEF`.
 
 | Name | Approach | Default Representation |
 |------|----------|----------------------|
@@ -622,7 +622,7 @@ Slice a 3D fractal with a plane at various angles and offsets. This reuses the 3
 
 **Resolution type:** `curve_points` (default: 1024) or `integration_steps`.
 
-**Default representation:** `TUBE` (thin tube, radius varies per curve)
+**Default representation:** `TUBE` (thin tube). The radius varies by curve.
 
 | Name | Approach | Key Parameters |
 |------|----------|---------------|
@@ -639,7 +639,7 @@ Slice a 3D fractal with a plane at various angles and offsets. This reuses the 3
 | `voronoi_3d` | 3D Voronoi, extract cell boundaries | `WIREFRAME` |
 | `generic_parametric` | User-supplied `f(u,v) → (x,y,z)` | `SURFACE_SHELL` |
 
-`voronoi_3d` requires a seed for point placement, which is deterministic through `default_rng(seed)`.
+`voronoi_3d` requires a seed for point placement. It uses `default_rng(seed)` to place points deterministically.
 
 ### 4.9 Physics and Astronomy
 
@@ -675,7 +675,7 @@ All require `seed` for reproducibility.
 
 ### 5.1 Tube Thickening
 
-Used by: `RepresentationStrategy` when `type=TUBE`.
+`RepresentationStrategy` uses this algorithm when `type=TUBE`.
 
 **Input:** Curve (polyline, N×3 array)
 **Output:** Mesh (tube surface)
@@ -695,9 +695,9 @@ Used by: all implicit surface generators, Mandelbulb, 3D Julia sets.
 
 **Algorithms:**
 
-1. **Uniform surface sampling** — Poisson disk sampling on mesh surface. Parameter: `density` (points/mm²) or `num_points`.
-2. **Random surface sampling** — Random barycentric sampling, face-area-weighted. Faster, less uniform.
-3. **Volume fill** — Fill interior of watertight mesh with jittered grid. Parameter: `density` (points/mm³).
+1. **Uniform surface sampling** — Use Poisson disk sampling on the mesh surface. Specify `density` (points/mm²) or `num_points`.
+2. **Random surface sampling** — Use random barycentric sampling weighted by face area. This method is faster and less uniform than Poisson disk sampling.
+3. **Volume fill** — Fill the interior of a watertight mesh with a jittered grid. Specify `density` (points/mm³).
 
 **Default:** Uniform surface sampling at 10 points/mm².
 
@@ -711,7 +711,7 @@ Validation has two tiers: mesh validation and engraving validation.
 
 - Watertight (all edges shared by exactly two faces)
 - Manifold (no edge shared by >2 faces, no isolated vertices)
-- No degenerate faces (zero-area or near-zero)
+- No faces with zero or near-zero area
 - Consistent normals
 - Bounding box within container
 
@@ -719,14 +719,14 @@ Repair options (best-effort): fill small holes, remove degenerate faces, fix nor
 
 #### Engraving Validation
 
-- Point count within budget (default 2M, configurable)
-- No point outside container volume
+- The point count stays within the configurable budget (default 2M).
+- All points lie within the container volume.
 - Minimum point spacing (no clusters denser than min_point_spacing_mm)
-- Maximum gap check (no region of usable volume >max_point_spacing_mm from nearest point, for objects that should have continuous coverage)
-- Estimated visual density: flag if >70% of voxels in any axis-aligned projection are occupied (opacity warning: the object may look like a solid white block)
-- Depth distribution: report what fraction of points are in each depth quartile
+- Maximum gap check: For objects that need continuous coverage, every location in the usable volume must be within max_point_spacing_mm of the nearest point.
+- Estimated visual density: If >70% of voxels in any axis-aligned projection are occupied, warn that the object may look like a solid white block.
+- Depth distribution: Report the fraction of points in each depth quartile.
 
-Returns a `ValidationResult` with pass/fail per check, severity (error/warning/info), and human-readable messages.
+The validator returns a `ValidationResult` with a pass/fail result for each check, severity (error/warning/info), and human-readable messages.
 
 ### 5.5 Transformer (Bounding Box Fitting)
 
@@ -734,12 +734,12 @@ Returns a `ValidationResult` with pass/fail per check, severity (error/warning/i
 **Output:** `MathObject[CoordSpace.PHYSICAL]`
 
 **Algorithm:**
-1. Optionally apply rotation (from PlacementPolicy)
-2. Compute axis-aligned bounding box of rotated geometry
-3. Compute usable volume of the container (after margins)
+1. Optionally apply the rotation from PlacementPolicy
+2. Compute the axis-aligned bounding box of the rotated geometry
+3. Compute the container's usable volume after subtracting the margins
 4. Apply depth_bias: multiply the z-axis usable extent by `depth_bias` before computing scale
 5. Compute uniform scale factor: `scale = min(usable[i] / bbox_size[i] for i in xyz)` (or per-axis if `preserve_aspect_ratio=False`)
-6. Center at container center (or anchor point per policy)
+6. Center the geometry at the container's center or at the anchor point specified by the policy
 7. Apply offset
 
 ---
@@ -760,8 +760,8 @@ Returns a `ValidationResult` with pass/fail per check, severity (error/warning/i
 - `MeshExporter.to_stl(obj)` fails with a clear error if `obj.mesh` is None.
 - `PointCloudExporter.to_ply(obj)` fails if `obj.point_cloud` is None.
 - Pass `--auto-sample` on the CLI to permit implicit mesh→cloud conversion at export time.
-- Every geometry export writes a sidecar `.meta.json` automatically.
-- The `.meta.json` includes: generator name, full parameters dict, seed, container spec, placement policy, representation config, pipeline stages applied, generation time, export timestamp, MathViz version.
+- Every geometry export writes a `.meta.json` sidecar file.
+- The `.meta.json` file includes the generator name, full parameters dict, seed, container specification, placement policy, representation config, pipeline stages applied, generation time, export timestamp, and MathViz version.
 
 ---
 
@@ -794,10 +794,10 @@ Single HTML page (vanilla JS + Three.js)  ◄── HTTP ──►  Python Backe
 
 **Features:**
 
-- Three.js OrbitControls for rotate / pan / zoom
-- Toggle between: shaded mesh, wireframe, point cloud
+- Three.js OrbitControls for rotation, panning, and zooming
+- Switch between shaded mesh, wireframe, and point cloud views
 - Container bounding box wireframe (glass block outline with margins)
-- Background toggle: dark (simulates backlit glass) / light
+- Switch between dark and light backgrounds. The dark background simulates backlit glass.
 - Point size slider (for point cloud view)
 - Screenshot button (PNG at viewport resolution)
 - Info display: generator name, face count, point count, generation time
@@ -805,13 +805,13 @@ Single HTML page (vanilla JS + Three.js)  ◄── HTTP ──►  Python Backe
 
 **Geometry loading:**
 - `mathviz preview <file>` — loads a specific STL/PLY file into the viewer
-- `mathviz preview <generator_name>` — generates at preview resolution, serves result
-- URL query params: `?generator=lorenz_attractor&sigma=12&rho=28`, so a configuration can be bookmarked
+- `mathviz preview <generator_name>` — generates geometry at preview resolution and serves the result
+- URL query parameters let you bookmark a configuration, such as `?generator=lorenz_attractor&sigma=12&rho=28`
 - Hot-reload: the viewer watches the file and reloads it when it changes
 
 **LOD strategy:**
-- Server-side decimation: meshes ≤100K faces, point clouds ≤200K points
-- "High-res" button loads full geometry with loading spinner
+- The server decimates meshes to ≤100K faces and point clouds to ≤200K points
+- The "High-res" button loads the full geometry and shows a spinner while it loads
 - Transfer format: GLB for meshes (Three.js native), binary PLY for point clouds
 
 **What Tier 1 does NOT include:** No parameter sliders, no preset management, no gallery, no comparison view, no WebSocket, no SQLite. To change a parameter, rerun the CLI and refresh the browser, or edit the URL query params. Presets are TOML files that the operator manages by hand. Tier 1 is deliberately minimal: it works, it is fast, and it needs no React build toolchain.
@@ -824,7 +824,7 @@ mathviz preview <file_or_generator> [--port N] [--no-open]
 
 ### 7.2 Tier 2: Full Studio (build later, possibly different tooling)
 
-The full Studio application with parameter controls, presets, gallery, comparison, and export queue. It is built after the operator has used Tier 1 and the CLI for 20–30 blocks and has concrete UX requirements from that work.
+The full Studio application includes parameter controls, presets, a gallery, a comparison view, and an export queue. Build it after the operator has used Tier 1 and the CLI for 20–30 blocks and identified specific UX requirements from that work.
 
 **Architecture:**
 
@@ -886,32 +886,32 @@ Browser (React + Three.js)  ◄──── WebSocket ────►  Python Ba
 
 - Tree view of all generators organized by category
 - Search/filter by name
-- Each generator shows: name, one-line description, small thumbnail (cached)
-- Click to select → loads defaults, generates preview, displays in viewport
+- Each generator entry shows its name, a one-line description, and a small cached thumbnail
+- Click a generator to load its defaults, generate a preview, and display it in the viewport
 - Recently used generators pinned at bottom
 
 #### 3D Viewport (center)
 
 Same rendering capabilities as Tier 1 (OrbitControls, view modes, container wireframe, backgrounds, screenshot), plus:
-- Parameter changes regenerate at preview resolution with debounced updates
+- The viewer debounces parameter changes before regenerating geometry at preview resolution
 - Transform-only changes (placement, rotation, offset) update instantly without regeneration
 
 #### Parameter Panel (right side)
 
 Auto-generated from the generator's Pydantic parameter schema. Organized into collapsible sections:
 
-- **Generator Parameters** — mathematical parameters (e.g., σ, ρ, β for Lorenz). Rendered as: float → slider + numeric input, int → stepper, bool → toggle, Literal → dropdown, tuple → linked inputs.
+- **Generator Parameters** — mathematical parameters (e.g., σ, ρ, β for Lorenz). The panel shows a slider and numeric input for float, a stepper for int, a toggle for bool, a dropdown for Literal, and linked inputs for tuple.
 - **Resolution** — resolution parameters this generator uses, with logarithmic sliders and cost estimates
 - **Representation** — dropdown + type-specific sub-parameters
-- **Container** — dimensions and per-axis margins, with live bounding box update
-- **Placement** — anchor, depth bias, rotation, offset — all instant (transform-only)
+- **Container** — dimensions and per-axis margins. The bounding box updates as you change them.
+- **Placement** — anchor, depth bias, rotation, and offset. Changes update only the transform and appear instantly.
 - **Engraving** — point budget, occlusion, depth compensation
 - **Seed** — numeric input + "randomize" button + "increment" button
 
 **Update behavior:**
-- Transform/placement changes: instant re-render (no regeneration)
-- Math/resolution changes: debounced (~300ms) regeneration at preview resolution
-- "Regenerate" button: explicit full pipeline run
+- Transform and placement changes re-render the geometry instantly without regenerating it
+- Math and resolution changes trigger regeneration at preview resolution after a debounce of ~300ms
+- Click "Regenerate" to run the full pipeline
 
 #### Preset System
 
@@ -949,7 +949,7 @@ class Preset(BaseModel):
 
 **Preset operations:** Save / Save as variant / Load / Quick-save (Cmd+S) / Export as TOML / Delete / Rename / Tag.
 
-**Storage:** SQLite in the project directory (`mathviz_studio.db`). Presets can also be exported as TOML for CLI use and version control.
+**Storage:** Studio stores presets in a SQLite database (`mathviz_studio.db`) in the project directory. You can also export presets as TOML for CLI use and version control.
 
 #### Gallery View
 
@@ -961,14 +961,14 @@ Select 2–4 presets to view side by side in split viewports. Each viewport has 
 
 #### Export Queue
 
-- "Export STL" / "Export Point Cloud" buttons → export dialog (format, sampling profile, output path)
+- Click "Export STL" or "Export Point Cloud" to open a dialog where you can choose the format, sampling profile, and output path
 - Background thread execution with progress bar
 - Several exports can be queued
-- Batch export from gallery multi-select
+- Select multiple presets in the gallery to export them as a batch
 
 ### 7.5 API Endpoints (shared by Tier 1 and Tier 2)
 
-The FastAPI backend exposes a REST API. Tier 1 uses a subset; Tier 2 uses all of it.
+The FastAPI backend exposes a REST API. Tier 1 uses a subset of the endpoints. Tier 2 uses all of them.
 
 #### Tier 1 endpoints (minimal)
 
@@ -1021,7 +1021,7 @@ Server → Client:
 
 **For meshes:** GLB (binary glTF). Three.js loads it natively, and trimesh exports it. It is compact and fast.
 
-**For point clouds:** A custom binary format: a header (uint32 point count) followed by packed float32 XYZ triplets. For this use it is simpler and faster than PLY. 200K points take ~2.4 MB.
+**For point clouds:** The custom binary format starts with a uint32 point count followed by packed float32 XYZ triplets. For this use, the format is simpler and faster than PLY. 200K points take ~2.4 MB.
 
 Both load in <1 second on localhost.
 
@@ -1031,7 +1031,7 @@ Both load in <1 second on localhost.
 
 **Persistent state** (SQLite, Tier 2 only): presets, generation history, gallery, grid manifest, user preferences.
 
-**Geometry cache:** LRU in temp directory, keyed by hash(generator + params + seed + resolution). Default 1GB limit.
+**Geometry cache:** The LRU cache uses a temporary directory and the key hash(generator + params + seed + resolution). The default limit is 1GB.
 
 ### 7.8 Static Image Rendering
 
@@ -1102,7 +1102,7 @@ mathviz grid export-all [--sampling-profile production] [--output-dir exports/]
 | `--seed N` | RNG seed for reproducibility. Default: 42. |
 
 ### CLI conventions
-- All flags use `--long-name` (no single-letter shortcuts) for agent readability
+- All flags use `--long-name` so agents can read them easily. There are no single-letter shortcuts.
 - Exit codes: 0 = success, 1 = validation warning (output still produced), 2 = error
 - `--json` output always includes a `timing` object with per-stage durations
 
@@ -1229,7 +1229,7 @@ method = "uniform"          # highest quality
 
 ### 9.4 Grid Manifest
 
-The installation is 100+ blocks in a 10×10 or larger grid. Each block is managed as a preset and a per-object TOML config, but one file must map grid positions to blocks. Without it, the operator would track 100 blocks across weeks of iteration in a separate spreadsheet.
+The installation has 100+ blocks in a 10×10 or larger grid. Each block has a preset and a per-object TOML config. One file must map grid positions to blocks. Without that file, the operator would need a separate spreadsheet to track 100 blocks over weeks of changes.
 
 The grid manifest is a TOML file (`grid.toml`) in the project root:
 
@@ -1323,7 +1323,7 @@ mathviz grid export-all [--sampling-profile production] [--output-dir exports/]
 mathviz grid summary                    # counts by status
 ```
 
-**The grid manifest is a data model from Phase 1.** The data model and CLI commands exist from early on, because they need only a TOML file and a Pydantic model. The Tier 2 Studio's grid layout view (drag-and-drop preset assignment, adjacency preview, installation mockup) is built on this data model later. Without the Studio, the manifest is usable through the CLI and a text editor.
+**Phase 1 includes the grid manifest data model.** The data model and CLI commands are available early because they need only a TOML file and a Pydantic model. The Tier 2 Studio grid layout view later uses this model for drag-and-drop preset assignment, adjacency preview, and an installation mockup. Without Studio, the operator can use the CLI and a text editor to manage the manifest.
 
 **Adjacency tracking:** The manifest stores positions but does not enforce adjacency constraints. The operator keeps adjacent blocks visually coherent by hand, or with CLI queries such as `mathviz grid neighbors 3 5`, which shows the 8 surrounding blocks. Adjacency is an artistic judgment, not a constraint in code.
 
@@ -1364,10 +1364,10 @@ Install groups: `pip install mathviz` (core + CLI + Tier 1 preview), `pip instal
 
 ### 10.4 Tier 2 Studio Dependencies
 
-These are needed only to build the full Tier 2 Studio (Phase 7). The Tier 1 preview needs no dependencies beyond core.
+Only the full Tier 2 Studio build (Phase 7) needs these additional dependencies. The Tier 1 preview uses only core dependencies.
 
 **Backend (already in core):**
-FastAPI and uvicorn are core dependencies, because Tier 1 also uses them. Tier 2 adds:
+FastAPI and uvicorn are core dependencies because Tier 1 also uses them. Tier 2 adds:
 
 | Package | Version | Purpose |
 |---------|---------|---------|
@@ -1384,7 +1384,7 @@ FastAPI and uvicorn are core dependencies, because Tier 1 also uses them. Tier 2
 | **vite** | Build tool / dev server |
 | **zustand** | Lightweight state management |
 
-The frontend builds to static files (`studio/static/`) served by FastAPI. During development, the Vite dev server proxies API calls to the backend.
+The frontend build writes static files to `studio/static/`. FastAPI serves those files. During development, the Vite dev server proxies API calls to the backend.
 
 **Storage:**
 - **sqlite3** (stdlib) — preset database, generation history, gallery metadata, grid manifest. No external DB dependency.
@@ -1402,7 +1402,7 @@ The frontend builds to static files (`studio/static/`) served by FastAPI. During
 
 **Python 3.11+** (tomllib in stdlib, performance improvements).
 
-Primary platform: macOS on Apple Silicon. The code is pure Python plus compiled extensions that all have ARM64 wheels. There is no platform-specific code.
+The primary platform is macOS on Apple Silicon. The code uses pure Python and compiled extensions. All extensions have ARM64 wheels. There is no platform-specific code.
 
 ---
 
@@ -1410,7 +1410,7 @@ Primary platform: macOS on Apple Silicon. The code is pure Python plus compiled 
 
 ### 11.1 Timing Instrumentation
 
-Every pipeline stage logs its wall-clock duration. This is built into the core pipeline runner and is not optional.
+The core pipeline runner always logs the wall-clock duration of every stage. You cannot disable timing.
 
 ```python
 class PipelineTimer:
@@ -1435,7 +1435,7 @@ with timer.stage("export"):
 ```
 
 Timing appears in:
-- Terminal output (via `rich` table) unless `--quiet`
+- A `rich` table in the terminal unless you specify `--quiet`
 - The `--report` JSON file
 - The sidecar `.meta.json`
 - The `--json` output
@@ -1458,14 +1458,14 @@ Timing appears in:
 
 ### 11.3 Preview / Studio Responsiveness
 
-Both Tier 1 and Tier 2 viewers must keep ≥30fps during orbit/pan/zoom. This is the primary UX constraint: a slow viewport makes artistic exploration hard.
+Both Tier 1 and Tier 2 viewers must maintain ≥30fps while the user orbits, pans, or zooms. This is the primary UX constraint because a slow viewport makes it hard to explore designs.
 
 - **LOD defaults:** 100K faces for meshes, 200K points for clouds (configurable in mathviz.toml)
-- **Decimation is server-side:** FastAPI sends pre-decimated GLB/binary geometry. The browser never processes full-resolution data during interaction.
+- **Server-side decimation:** FastAPI sends GLB/binary geometry that the server has already decimated. The browser never processes full-resolution data during interaction.
 - **High-res mode:** An explicit user action (a button click) loads the full geometry, with a loading spinner. The frame rate may drop, which is acceptable because the user asked for it.
 - **Point size:** Three.js `Points` material with `sizeAttenuation: true` and configurable base size.
-- **Parameter debounce (Tier 2 only):** Slider changes are debounced at 300ms, and regeneration runs at preview resolution. A "Regenerate full-res" button runs a high-quality generation on request.
-- **Transform-only updates (Tier 2 only):** Placement changes re-transform the existing geometry without regeneration, so they appear instant.
+- **Parameter debounce (Tier 2 only):** The viewer waits 300ms after the last slider change before regenerating geometry at preview resolution. Click "Regenerate full-res" to generate high-quality geometry on request.
+- **Transform-only updates (Tier 2 only):** Placement changes appear instant because the viewer transforms the existing geometry without regenerating it.
 - **Geometry cache:** Recent generations are cached in memory (LRU, 1GB default), so returning to a recent configuration is instant.
 
 ---
@@ -1699,12 +1699,12 @@ Aliases resolve to the same class with different default parameters. `mathviz ge
 ### Unit Tests (per generator)
 
 Every generator test:
-1. Generate with default parameters at low resolution
-2. Assert MathObject has valid geometry (non-empty)
-3. Assert bounding box is finite, non-degenerate
-4. Assert mesh validity if mesh output
+1. Generate geometry at low resolution with the default parameters.
+2. Assert that MathObject contains valid, non-empty geometry.
+3. Assert that the bounding box is finite and non-degenerate.
+4. If the generator produces a mesh, assert that the mesh is valid.
 5. Full pipeline: generate → represent → transform → validate → export → reload → compare
-6. **Determinism test:** generate twice with same seed, assert identical output
+6. **Determinism test:** Generate twice with the same seed and assert that the outputs are identical.
 
 ### Integration Tests
 
@@ -1712,8 +1712,8 @@ Every generator test:
 2. File round-trip: export → reimport → compare
 3. `--dry-run` produces expected output without writing files
 4. `--json` output is valid JSON and contains expected fields
-5. Grid manifest: create → assign blocks → export-all → verify exports match presets
-6. Tier 1 preview: server starts, `/api/generators` returns valid JSON, `/api/generate` returns geometry, `index.html` loads without errors
+5. Grid manifest: create → assign blocks → export-all → verify that the exports match the presets
+6. Tier 1 preview: Verify that the server starts, `/api/generators` returns valid JSON, `/api/generate` returns geometry, and `index.html` loads without errors.
 7. MathObject.validate_or_raise() catches malformed geometry at stage boundaries
 
 ### Performance Tests (on-demand, not every commit)
@@ -1726,7 +1726,7 @@ Every generator test:
 
 ### Fixture Tests
 
-Reference STL and meta files live in `fixtures/`. Tests compare generated output against the reference: vertex count within tolerance, bounding box match, face count within tolerance.
+Reference STL and meta files are in `fixtures/`. Tests verify that the generated bounding box matches the reference and that the vertex and face counts are each within tolerance.
 
 ---
 
@@ -1734,7 +1734,7 @@ Reference STL and meta files live in `fixtures/`. Tests compare generated output
 
 ### Module Independence
 
-Each generator is a self-contained file that imports only from `core/`, `shared/`, and external libraries, never from another generator. An agent implements a new generator from one example and the GeneratorBase ABC.
+Each generator is a self-contained file. It imports only from `core/`, `shared/`, and external libraries. It never imports from another generator. An agent implements a new generator using one example and the GeneratorBase ABC.
 
 ### Progressive Implementation
 
@@ -1748,7 +1748,7 @@ Each generator is a self-contained file that imports only from `core/`, `shared/
 7. `core/cloud_exporter.py` — PLY, XYZ export
 8. `core/meta_exporter.py` — JSON metadata
 9. `core/validator.py` — mesh + engraving validation
-10. `pipeline.py` — pipeline runner with timing + validate_or_raise at stage boundaries
+10. `pipeline.py` — pipeline runner that records timing and calls validate_or_raise at stage boundaries
 11. `cli.py` — minimal CLI (`generate`, `list`, `info`, `validate`, `--dry-run`, `--json`)
 12. Tests for all of the above
 
@@ -1769,17 +1769,17 @@ Each generator is a self-contained file that imports only from `core/`, `shared/
 **Phase 4: Tier 1 Preview Viewer**
 1. FastAPI backend: `/api/generators`, `/api/generate`, `/api/geometry/{id}/mesh|cloud`
 2. LOD decimation, GLB export, geometry cache (LRU)
-3. Single `index.html` with vanilla JS + Three.js (CDN): viewport, OrbitControls, view toggles, container wireframe, dark background, screenshot, info display
+3. A single `index.html` uses vanilla JS and loads Three.js from a CDN. It includes a viewport, OrbitControls, view toggles, a container wireframe, a dark background, a screenshot feature, and an info display.
 4. CLI `mathviz preview` command
 5. Tests: server smoke test, geometry endpoint returns valid GLB
 — **Phase 4 is the checkpoint for artistic exploration.** After Phase 4 you can generate objects with the CLI, preview them in the browser, iterate on parameters, and export production files. Phases 5 and later run in parallel with block production.
 
-**Phase 5: Remaining generators** — in any order; each is independent. The grid manifest (§9.4) is maintained as TOML during production.
+**Phase 5: Remaining generators** — Each generator is independent, so you can implement them in any order. Maintain the grid manifest (§9.4) as TOML during production.
 
 **Phase 6: Polish**
 1. EngravingOptimizer (occlusion, depth compensation)
 2. Sampling profiles
-3. High-res renderer (PyVista, optional dep)
+3. High-resolution renderer (PyVista is an optional dependency)
 4. 2D rendering
 5. Config file support
 6. `convert`, `sample`, `transform` CLI commands
@@ -1797,21 +1797,21 @@ Each generator is a self-contained file that imports only from `core/`, `shared/
 ### Code Style
 
 - Type hints everywhere (enforced by mypy)
-- Pydantic models for config/metadata structures (Container, PlacementPolicy, Preset, EngravingProfile, RepresentationConfig, GridManifest)
+- Pydantic models for configuration and metadata (Container, PlacementPolicy, Preset, EngravingProfile, RepresentationConfig, GridManifest)
 - Plain dataclasses with explicit `validate()` methods for geometry containers (Mesh, PointCloud, Curve, MathObject)
-- `validate_or_raise()` called at every pipeline stage boundary
+- Call `validate_or_raise()` at every pipeline stage boundary.
 - Docstrings on all public methods (NumPy style)
 - No global mutable state
-- All randomness via `numpy.random.default_rng(seed)` — never `np.random.seed()`
+- Use `numpy.random.default_rng(seed)` for all randomness. Never use `np.random.seed()`.
 - All numerical code uses float64
 - Imports are explicit (no `from x import *`)
-- numba only in fractal inner loops, nowhere else
+- Use numba only in fractal inner loops.
 
 ### Test-Driven for Agents
 
 Each implementation PR includes:
 1. The implementation file
-2. Tests: default params + at least one non-default combination + determinism test
+2. Tests for the default parameters, at least one non-default parameter combination, and determinism
 3. An example TOML config
 
 Verify: `pytest tests/test_generators/test_<category>.py -v`
@@ -1846,9 +1846,9 @@ The Tier 2 Studio (§7.2–7.4) covers parameter controls, presets, gallery, and
 
 ### Additional Libraries (adopt when needed)
 
-- **networkx** — if topology analysis is needed (e.g., knot invariant computation)
+- **networkx** — Use it if you need to analyze topology, for example, to compute knot invariants.
 - **meshio** — if export format breadth becomes insufficient
-- **attrs** — not needed given Pydantic adoption
+- **attrs** — The project already uses Pydantic, so it does not need attrs.
 
 ---
 
@@ -1920,11 +1920,11 @@ Surface point: r(θ,φ) · (sin θ cos φ, sin θ sin φ, cos θ)
 ### Point Density
 
 Subsurface laser engraving typically operates at 500–1000 DPI equivalent in 3D (~20–40 points per mm per axis). For a 90×90×90mm usable volume:
-- At 20 pts/mm: 1800 × 1800 × 1800 = ~5.8 billion potential points (maximum theoretical)
+- At 20 pts/mm, the theoretical maximum is 1800 × 1800 × 1800 = ~5.8 billion points.
 - Actual objects use far fewer (surface-only, sparse structures)
 - Typical: 100K–5M points
 
-The `point_budget` parameter caps output. Default: 2M for production.
+The `point_budget` parameter limits the number of output points. The production default is 2M.
 
 ### Engraving Depth and Aspect Ratio
 
@@ -1932,7 +1932,7 @@ The default container is a 100×100×100mm cube. In a non-cubic container, such 
 
 ### Fracture Point Visibility
 
-Points deeper in the glass are less visible, because the glass attenuates light. The `EngravingOptimizer.depth_compensation` flag increases point density for deeper points. `depth_compensation_factor=1.5` means the deepest layer gets 1.5× the density of the front layer, with linear interpolation between.
+Points deeper in the glass are less visible because the glass attenuates light. The `EngravingOptimizer.depth_compensation` flag increases point density with depth. With `depth_compensation_factor=1.5`, the deepest layer has 1.5× the point density of the front layer. Density increases linearly between the two layers.
 
 ### Volumetric Occlusion
 
@@ -1940,7 +1940,7 @@ A dense point cloud of a solid object engraves as an opaque white volume that hi
 
 - **shell_fade:** Keep surface points at full density and thin inner layers progressively. Suits objects with important surface detail (Mandelbulb, minimal surfaces).
 - **radial_gradient:** Density decreases from the center outward, so the core is visible through a sparse outer shell. Suits objects with important internal structure.
-- **none:** No thinning. For objects that are already sparse (attractors, wireframes, thin surfaces).
+- **none:** Skip thinning for objects that are already sparse (attractors, wireframes, thin surfaces).
 
 ---
 

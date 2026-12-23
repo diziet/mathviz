@@ -1,7 +1,7 @@
 # Python API
 
-MathViz can be imported as a Python library. The library exposes the
-generators, the full pipeline, and each pipeline stage.
+You can import MathViz as a Python library to run generators, the full pipeline,
+or individual pipeline stages.
 
 ## Running the Full Pipeline
 

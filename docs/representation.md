@@ -12,8 +12,8 @@ override it.
 
 ### surface_shell
 
-Represents the geometry as a hollow surface shell. The outermost surface of the
-mesh becomes a thin layer of engraving points along the shape's boundary.
+Represents the geometry as a hollow shell. A thin layer of engraving points
+follows the mesh's outermost surface.
 
 Best for: closed surfaces, manifolds, parametric surfaces.
 
@@ -34,11 +34,11 @@ Best for: attractor trajectories, knot curves, spirals.
 
 ### raw_point_cloud
 
-Uses the generator's points directly, without mesh conversion. Each raw point
-becomes an engraving position unchanged.
+Uses each of the generator's points as an engraving position without changing
+its coordinates or converting the points to a mesh.
 
-Best for: point-based generators (number theory, digit encoding) and other
-generators that produce point data.
+Best for: generators that produce point data, including number theory and
+digit encoding generators.
 
 ### volume_fill
 
@@ -67,8 +67,8 @@ Best for: surfaces that should look lighter and less dense.
 
 ### slice_stack
 
-Cuts the geometry with a series of parallel cross-sectional planes along one
-axis. Each slice becomes a 2D contour of engraving points.
+Slices the geometry with a series of parallel planes along one axis. Each
+slice becomes a 2D contour of engraving points.
 
 Best for: showing internal structure as a stack of slices, like a CT scan.
 
@@ -134,17 +134,17 @@ slice_axis = "z"
 
 The `[representation]` section applies to `mathviz generate`, `mathviz validate`, `mathviz render`,
 `mathviz render-2d` and `mathviz grid export-all`. `mathviz render` and `mathviz render-2d` read
-it only from `mathviz.toml`, because they have no `--config` option. A key in a per-object config
-overrides the same key in `mathviz.toml`.
+this section only from `mathviz.toml` because neither command has a `--config` option. A key in
+a per-object config overrides the same key in `mathviz.toml`.
 
 The section replaces the generator's default strategy, including its default tube radius. A
 section with `type = "tube"` therefore needs `tube_radius`.
 
-MathViz validates the section as a `RepresentationConfig` before it runs the generator. A missing
-or unknown `type`, an invalid value such as `tube_sides = 0`, or an unknown key such as the
-misspelling `tube_radious` stops the command with exit code 2 and an error that names the field.
-For an unknown key, the error also lists the valid keys. `mathviz grid export-all` marks that
-block as `error` and exports the other blocks.
+MathViz validates the section as a `RepresentationConfig` before it runs the generator. Validation
+fails if `type` is missing or unknown, a value is invalid (such as `tube_sides = 0`), or a key is
+unknown (such as the misspelling `tube_radious`). The command exits with code 2 and names the field
+in the error. For an unknown key, the error also lists the valid keys. `mathviz grid export-all`
+marks the affected block as `error` and exports the other blocks.
 
 ## Default Strategies
 
@@ -153,5 +153,5 @@ Curve generators (attractors, knots, spirals) default to `tube`. Surface
 generators default to `surface_shell`. Point-based generators default to
 `raw_point_cloud`.
 
-The default tube radius of `borromean_rings` is its `ring_thickness` parameter, and the default
-tube radius of `chain_links` is its `link_thickness` parameter.
+`borromean_rings` uses its `ring_thickness` parameter as the default tube radius.
+`chain_links` uses its `link_thickness` parameter as the default tube radius.

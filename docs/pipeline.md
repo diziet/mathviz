@@ -1,9 +1,9 @@
 # Pipeline
 
-The MathViz pipeline is a linear sequence of stages, and each stage can be
-called on its own. Each stage operates on a `MathObject` dataclass and calls
-`validate_or_raise()` at every boundary, which raises `ValueError` for an
-invalid `MathObject`.
+The MathViz pipeline runs stages in sequence. You can also call each stage
+on its own. Each stage operates on a `MathObject` dataclass and calls
+`validate_or_raise()` at every boundary. The method raises `ValueError` for
+an invalid `MathObject`.
 
 ## Stages
 
@@ -41,7 +41,7 @@ the placement policy (anchor, viewing axis, depth bias, rotation).
 
 - **Input**: `MathObject` in `ABSTRACT` space, `Container`, `PlacementPolicy`
 - **Output**: `MathObject` in `PHYSICAL` space, fitted within the container margins
-- **Key rule**: aspect ratio is preserved by default. Depth bias changes the z scaling.
+- **Key rule**: Transform preserves the aspect ratio by default. Depth bias changes the scale along the z axis.
 
 ### 4. Sample (optional)
 
@@ -63,7 +63,7 @@ containment, mesh integrity, point spacing, and the point budget.
 
 ### 6. Export (optional)
 
-Writes the final geometry to disk, as a mesh (STL, OBJ, GLB) or a point cloud
+Writes the final geometry to disk as a mesh (STL, OBJ, GLB) or a point cloud
 (PLY, XYZ, PCD).
 
 - **Input**: `MathObject`, `ExportConfig` (path, format, export type)

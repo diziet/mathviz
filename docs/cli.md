@@ -1,7 +1,7 @@
 # CLI Reference
 
-The `mathviz` command is the MathViz command-line interface. Every command
-accepts `--help`, which prints its usage and options.
+`mathviz` is the MathViz command-line interface. Every command accepts `--help`,
+which prints the command's usage and options.
 
 ## generate
 
@@ -107,8 +107,8 @@ mathviz info gyroid --json
 
 ## benchmark
 
-Runs generators through the pipeline and writes an HTML report of per-stage
-timings.
+Runs generators through the pipeline and writes an HTML report showing how long
+each stage took.
 
 ```bash
 mathviz benchmark [OPTIONS]
@@ -360,10 +360,10 @@ mathviz render-all --output-dir gallery/ --style shaded
 
 ## render-thumbnail
 
-Generates a WebP thumbnail for one generator, or for all generators with
-`--all`. Thumbnails are cached at
+Generates a WebP thumbnail for one generator. With `--all`, the command generates
+one thumbnail per generator. It caches thumbnails at
 `~/.mathviz/thumbnails/<view_mode>/<name>.webp`. The preview server runs this
-command in a subprocess, because VTK crashes on macOS when it renders outside
+command in a subprocess because VTK crashes on macOS when it renders outside
 the main thread.
 
 ```bash
@@ -479,9 +479,9 @@ mathviz transform model.stl fitted.stl --width 120 --height 120 --depth 60
 
 ## schema
 
-Writes JSON Schema files for all configuration models: Container,
-PlacementPolicy, SamplerConfig, RepresentationConfig and EngravingProfile, plus a
-parameter schema for each generator that defines one.
+Writes JSON Schema files for all configuration models (Container,
+PlacementPolicy, SamplerConfig, RepresentationConfig and EngravingProfile).
+It also writes a parameter schema for each generator that defines one.
 
 ```bash
 mathviz schema <output_dir> [OPTIONS]
@@ -576,8 +576,8 @@ mathviz grid status <row> <col> [OPTIONS]
 
 ### grid neighbors
 
-~~Show the 8 surrounding blocks for a position.~~ Shows up to 8 surrounding
-blocks for a position, and fewer at an edge or corner (checked 2026-09-23).
+~~Show the 8 surrounding blocks for a position.~~ Shows up to 8 blocks around a
+position. Positions at an edge or corner have fewer neighbors (checked 2026-09-23).
 
 ```bash
 mathviz grid neighbors <row> <col> [OPTIONS]

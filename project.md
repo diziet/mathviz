@@ -15,8 +15,8 @@ CLI's `--json` and `--dry-run` modes to implement generators and automate batch
 work. A grid manifest records which preset is assigned to each physical block
 position.
 
-The pipeline is a linear sequence of stages, and each stage can be called on its
-own: **Generate** →
+The pipeline runs the stages in sequence. You can also call each stage
+independently. **Generate** →
 **Represent** (fabrication policy) → **Transform** (fit to glass block) →
 **Sample** (mesh → point cloud) → **Engraving Optimize** → **Validate** →
 **Export**. Each stage operates on a `MathObject` dataclass and calls
@@ -24,10 +24,10 @@ own: **Generate** →
 
 Constraints that apply to the whole codebase:
 
-- Glass block dimensions are configurable through the `Container` model. The
-  operator may use cubes, shallow blocks, or other shapes. Nothing in the
-  codebase assumes a specific aspect ratio. Depth bias tuning matters most
-  when one axis is short relative to the other two.
+- The operator sets glass block dimensions through the `Container` model and
+  may use cubes, shallow blocks, or other shapes. Nothing in the codebase
+  assumes a specific aspect ratio. Adjusting depth bias matters most when
+  one axis is short relative to the other two.
 - The physical output is always a point cloud of laser fracture points, even
   when the pipeline uses meshes internally. Mesh and point cloud are parallel
   representations. The pipeline never converts one into the other silently.

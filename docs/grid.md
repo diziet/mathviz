@@ -5,10 +5,10 @@ position, it records the assigned generator preset and the export status.
 
 ## Manifest Format
 
-The grid manifest is a TOML file, `grid.toml` by default. ~~It contains
-metadata about the grid dimensions and a section for each block.~~ It contains
-the grid dimensions and one section for each block that has been assigned or
-given a status. A position with no section is `empty` (checked 2026-09-23).
+The grid manifest is a TOML file named `grid.toml` by default. ~~It contains
+metadata about the grid dimensions and a section for each block.~~ The manifest
+lists the grid dimensions. Each block with an assignment or a status has its own
+section. A position with no section is `empty` (checked 2026-09-23).
 
 ```toml
 rows = 10
@@ -101,8 +101,8 @@ mathviz grid neighbors <row> <col> [--path grid.toml]
 ```
 
 ~~Shows the 8 surrounding blocks for a position.~~ Shows up to 8 surrounding
-blocks for a position, and fewer at an edge or corner (checked 2026-09-23). Use
-it to check that adjacent blocks look coherent together.
+blocks. Positions at an edge or corner have fewer neighbors (checked 2026-09-23).
+Use it to check that adjacent blocks look coherent together.
 
 ```bash
 mathviz grid neighbors 5 5
