@@ -13,7 +13,7 @@ from mathviz.preview.server import app, reset_cache
 
 
 def _ensure_generators_registered() -> None:
-    """Re-register test generators if missing from the registry."""
+    """Re-register any test generators missing from the registry."""
     import mathviz.core.generator as gen_mod
 
     gen_mod._discovered = True
@@ -27,7 +27,7 @@ def _ensure_generators_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _setup() -> Generator[None, None, None]:
-    """Register the test generators if missing; reset the cache before and after the test."""
+    """Register any missing test generators. Reset the cache before and after the test."""
     _ensure_generators_registered()
     reset_cache()
     yield
@@ -55,7 +55,7 @@ class TestParamEditorSection:
     """Preview HTML contains a parameter editor section with input elements."""
 
     def test_param_panel_exists(self, preview_html: str) -> None:
-        """Parameter editor panel is present in the HTML."""
+        """Preview HTML contains the parameter editor panel."""
         assert 'id="param-panel"' in preview_html
 
     def test_param_fields_container_exists(self, preview_html: str) -> None:
@@ -63,7 +63,7 @@ class TestParamEditorSection:
         assert 'id="param-fields"' in preview_html
 
     def test_create_param_input_function(self, preview_html: str) -> None:
-        """JavaScript contains createParamInput for dynamic input creation."""
+        """The JavaScript includes createParamInput to create inputs dynamically."""
         assert "createParamInput" in preview_html
 
     def test_param_inputs_have_data_attributes(self, preview_html: str) -> None:
@@ -122,7 +122,7 @@ class TestParamsAPIResponse:
     """Fetching /api/generators/lorenz/params returns params and resolution."""
 
     def test_lorenz_params_returned(self, client: TestClient) -> None:
-        """Lorenz params endpoint returns params dict."""
+        """The Lorenz params endpoint returns a params dictionary."""
         resp = client.get("/api/generators/lorenz/params")
         assert resp.status_code == 200
         data = resp.json()
@@ -131,14 +131,14 @@ class TestParamsAPIResponse:
         assert "rho" in data["params"]
 
     def test_lorenz_resolution_returned(self, client: TestClient) -> None:
-        """Lorenz params endpoint returns resolution dict."""
+        """The Lorenz params endpoint returns a resolution dictionary."""
         resp = client.get("/api/generators/lorenz/params")
         data = resp.json()
         assert "resolution" in data
         assert "integration_steps" in data["resolution"]
 
     def test_lorenz_descriptions_returned(self, client: TestClient) -> None:
-        """Lorenz params endpoint returns descriptions dict."""
+        """The Lorenz params endpoint returns a descriptions dictionary."""
         resp = client.get("/api/generators/lorenz/params")
         data = resp.json()
         assert "descriptions" in data
@@ -157,7 +157,7 @@ class TestParamsAPIResponse:
 
 
 class TestDynamicParamInputs:
-    """Tests for the names of the parameter input code in the preview HTML."""
+    """Preview HTML contains the identifiers used by the parameter input code."""
 
     def test_populate_param_fields_function(self, preview_html: str) -> None:
         """Preview HTML contains populateParamFields."""
@@ -184,7 +184,7 @@ class TestDynamicParamInputs:
 
 
 class TestApplyButton:
-    """Tests for the Apply button, the names its code uses, and POST /api/generate."""
+    """Tests for the Apply button, the identifiers its code uses, and POST /api/generate."""
 
     def test_apply_button_exists(self, preview_html: str) -> None:
         """Apply button element is present."""
@@ -199,7 +199,7 @@ class TestApplyButton:
         assert "getEditorResolution" in preview_html
 
     def test_apply_sends_both_in_body(self, preview_html: str) -> None:
-        """Preview HTML contains params: genParams and the word resolution."""
+        """Preview HTML contains 'params: genParams' and the word 'resolution'."""
         assert "params: genParams" in preview_html
         assert "resolution" in preview_html
 
@@ -228,14 +228,14 @@ class TestApplyButton:
 
 
 class TestResetButton:
-    """Tests for the Reset button and the names its code uses."""
+    """Tests for the Reset button and the identifiers its code uses."""
 
     def test_reset_button_exists(self, preview_html: str) -> None:
         """Reset button element is present."""
         assert 'id="param-reset-btn"' in preview_html
 
     def test_reset_defaults_function(self, preview_html: str) -> None:
-        """resetParamDefaults function is defined."""
+        """The JavaScript defines the resetParamDefaults function."""
         assert "resetParamDefaults" in preview_html
 
     def test_reset_uses_cached_defaults(self, preview_html: str) -> None:
@@ -259,13 +259,13 @@ class TestGeneratorSwitch:
         assert "fetchAndPopulateParams" in preview_html
 
     def test_populate_clears_fields(self, preview_html: str) -> None:
-        """Preview HTML contains innerHTML = '' (or innerHTML='')."""
+        """Preview HTML contains innerHTML = '' or innerHTML=''."""
         assert "innerHTML = ''" in preview_html or "innerHTML=''" in preview_html
 
     def test_different_generators_have_different_params(
         self, client: TestClient
     ) -> None:
-        """Different generators return different parameter sets."""
+        """Lorenz and Torus return different parameter sets."""
         lorenz = client.get("/api/generators/lorenz/params").json()
         torus = client.get("/api/generators/torus/params").json()
         assert set(lorenz["params"].keys()) != set(torus["params"].keys())
@@ -273,7 +273,7 @@ class TestGeneratorSwitch:
     def test_different_generators_have_different_resolution(
         self, client: TestClient
     ) -> None:
-        """Different generators return different resolution params."""
+        """Lorenz and Torus return different sets of resolution parameters."""
         lorenz = client.get("/api/generators/lorenz/params").json()
         torus = client.get("/api/generators/torus/params").json()
         assert set(lorenz["resolution"].keys()) != set(torus["resolution"].keys())
@@ -286,15 +286,15 @@ class TestInfoPanelUpdates:
     """Tests for the info panel count elements, updateInfo, and generate's URLs."""
 
     def test_info_vertices_element(self, preview_html: str) -> None:
-        """Info panel has vertex count element."""
+        """The info panel contains an element for the vertex count."""
         assert 'id="info-vertices"' in preview_html
 
     def test_info_faces_element(self, preview_html: str) -> None:
-        """Info panel has face count element."""
+        """The info panel contains an element for the face count."""
         assert 'id="info-faces"' in preview_html
 
     def test_info_points_element(self, preview_html: str) -> None:
-        """Info panel has point count element."""
+        """The info panel contains an element for the point count."""
         assert 'id="info-points"' in preview_html
 
     def test_update_info_function(self, preview_html: str) -> None:
