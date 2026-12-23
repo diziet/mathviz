@@ -51,7 +51,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> None:
-    """Register torus if missing; reset the cache before the test."""
+    """Register the torus generator if it is missing. Reset the cache before the test."""
     _ensure_torus_registered()
     reset_cache()
 
@@ -81,7 +81,7 @@ def _generate_torus(client: TestClient) -> str:
 def torus_snapshot(
     client: TestClient, tmp_path: Path
 ) -> tuple[dict[str, Any], Path]:
-    """Generate torus, save snapshot, return (response_data, snapshot_dir)."""
+    """Generate a torus, save a snapshot, and return (response_data, snapshot_dir)."""
     gid = _generate_torus(client)
     with patch.dict(os.environ, {SNAPSHOTS_DIR_ENV_VAR: str(tmp_path)}):
         resp = client.post("/api/snapshots", json=_make_snapshot_request(gid))
@@ -92,7 +92,7 @@ def torus_snapshot(
 
 
 class TestSnapshotCreation:
-    """Tests for POST /api/snapshots creating snapshot directories."""
+    """Tests for how POST /api/snapshots creates snapshot directories."""
 
     def test_creates_snapshot_directory_with_metadata(
         self, torus_snapshot: tuple[dict[str, Any], Path]
@@ -105,7 +105,7 @@ class TestSnapshotCreation:
     def test_metadata_contains_required_fields(
         self, torus_snapshot: tuple[dict[str, Any], Path]
     ) -> None:
-        """metadata.json contains generator, params, seed, container, created_at."""
+        """metadata.json contains generator, params, seed, container, and created_at."""
         _data, snapshot_dir = torus_snapshot
         metadata = json.loads((snapshot_dir / "metadata.json").read_text())
 
@@ -129,7 +129,7 @@ class TestSnapshotCreation:
     def test_snapshot_id_is_timestamp_based(
         self, torus_snapshot: tuple[dict[str, Any], Path]
     ) -> None:
-        """Snapshot ID is timestamp-based (YYYYMMDD-HHMMSS-ffffff format)."""
+        """The snapshot ID uses a timestamp in YYYYMMDD-HHMMSS-ffffff format."""
         data, _snapshot_dir = torus_snapshot
         snapshot_id = data["snapshot_id"]
         parts = snapshot_id.split("-")
@@ -160,7 +160,7 @@ class TestSnapshotCreation:
     def test_response_does_not_expose_filesystem_path(
         self, torus_snapshot: tuple[dict[str, Any], Path]
     ) -> None:
-        """Response contains snapshot_id but not full filesystem path."""
+        """The response includes snapshot_id and omits the full filesystem path."""
         data, _snapshot_dir = torus_snapshot
         assert "snapshot_id" in data
         assert "path" not in data
@@ -204,17 +204,17 @@ class TestSnapshotErrorHandling:
 
 
 class TestSnapshotConfigurableDir:
-    """Tests for configurable snapshot directory."""
+    """Tests for the configurable snapshot directory."""
 
     def test_default_snapshots_dir(self) -> None:
-        """Default snapshots directory is ~/.mathviz/snapshots."""
+        """The default snapshot directory is ~/.mathviz/snapshots."""
         with patch.dict(os.environ, {}, clear=False):
             os.environ.pop(SNAPSHOTS_DIR_ENV_VAR, None)
             result = get_snapshots_dir()
         assert result == DEFAULT_SNAPSHOTS_DIR
 
     def test_custom_snapshots_dir_via_env(self, tmp_path: Path) -> None:
-        """Snapshot directory is configurable via env var."""
+        """The environment variable sets the snapshot directory."""
         custom_dir = tmp_path / "custom_snapshots"
         with patch.dict(os.environ, {SNAPSHOTS_DIR_ENV_VAR: str(custom_dir)}):
             result = get_snapshots_dir()
@@ -291,7 +291,7 @@ class TestSnapshotNoPyvista:
 
 
 class TestSnapshotThumbnailBase64:
-    """Tests for base64 thumbnail support in snapshot save."""
+    """Tests for saving snapshots with base64 thumbnails."""
 
     def test_base64_thumbnail_creates_file(
         self, client: TestClient, tmp_path: Path
@@ -324,7 +324,7 @@ class TestSnapshotThumbnailBase64:
         assert not (snapshot_dir / "thumbnail.png").exists()
 
     def test_invalid_base64_returns_400(self, client: TestClient) -> None:
-        """Invalid base64 thumbnail returns 400, does not crash the server."""
+        """If the thumbnail contains invalid base64, the server returns 400 without crashing."""
         gid = _generate_torus(client)
         req = _make_snapshot_request(gid)
         req["thumbnail"] = "!!!not-valid-base64!!!"
@@ -333,7 +333,7 @@ class TestSnapshotThumbnailBase64:
         assert "thumbnail" in resp.json()["detail"].lower()
 
     def test_non_png_base64_returns_400(self, client: TestClient) -> None:
-        """Valid base64 of non-PNG data returns 400, not 500."""
+        """If valid base64 decodes to non-PNG data, the server returns 400 instead of 500."""
         gid = _generate_torus(client)
         req = _make_snapshot_request(gid)
         req["thumbnail"] = base64.b64encode(b"GIF89a not a png").decode()
@@ -344,7 +344,7 @@ class TestSnapshotThumbnailBase64:
     def test_server_responsive_after_save(
         self, client: TestClient, tmp_path: Path
     ) -> None:
-        """Server remains responsive after a save operation."""
+        """The server remains responsive after saving a snapshot."""
         gid = _generate_torus(client)
         req = _make_snapshot_request(gid)
         with patch.dict(os.environ, {SNAPSHOTS_DIR_ENV_VAR: str(tmp_path)}):

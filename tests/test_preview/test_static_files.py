@@ -15,7 +15,7 @@ def client() -> TestClient:
 
 
 def test_index_html_accessible_via_importlib_resources() -> None:
-    """index.html is accessible via importlib.resources from the installed package."""
+    """importlib.resources can read index.html from the installed package."""
     static = importlib.resources.files("mathviz").joinpath("static")
     index = static.joinpath("index.html")
     content = index.read_text(encoding="utf-8")
@@ -46,7 +46,7 @@ def test_html_contains_canvas_container(client: TestClient) -> None:
 
 
 def test_pyproject_includes_static_html() -> None:
-    """Package data glob in pyproject.toml includes static/*.html."""
+    """The package data glob in pyproject.toml includes static/*.html."""
     from pathlib import Path
 
     project_root = Path(__file__).resolve().parent.parent.parent

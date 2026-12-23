@@ -27,7 +27,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> None:
-    """Register torus if missing; reset the cache before the test."""
+    """Register the torus generator if it is missing. Reset the cache before the test."""
     _ensure_torus_registered()
     reset_cache()
 
@@ -47,7 +47,7 @@ def client() -> TestClient:
 
 @pytest.fixture
 def preview_html(client: TestClient) -> str:
-    """Fetch preview HTML for assertion tests."""
+    """Fetch the preview HTML for test assertions."""
     resp = client.get("/")
     assert resp.status_code == 200
     return resp.text
@@ -69,7 +69,7 @@ def _generate_torus(client: TestClient) -> str:
 
 
 def _create_snapshot(client: TestClient) -> dict[str, Any]:
-    """Generate torus, save snapshot, return response data."""
+    """Generate a torus, save a snapshot, and return the response data."""
     gid = _generate_torus(client)
     resp = client.post("/api/snapshots", json=_make_snapshot_request(gid))
     assert resp.status_code == 200
@@ -77,7 +77,7 @@ def _create_snapshot(client: TestClient) -> dict[str, Any]:
 
 
 class TestListSnapshots:
-    """Tests for GET /api/snapshots listing endpoint."""
+    """Tests for the GET /api/snapshots listing endpoint."""
 
     def test_returns_list_sorted_by_date(self, client: TestClient) -> None:
         """GET /api/snapshots returns a list of saved snapshots sorted by date."""
@@ -98,7 +98,7 @@ class TestListSnapshots:
     def test_each_entry_contains_required_fields(
         self, client: TestClient
     ) -> None:
-        """Each snapshot entry contains generator, params, created_at, has_thumbnail."""
+        """Each snapshot entry contains generator, params, created_at, and has_thumbnail."""
         _create_snapshot(client)
         resp = client.get("/api/snapshots")
 
@@ -115,14 +115,14 @@ class TestListSnapshots:
         assert "container" in entry
 
     def test_empty_list_when_no_snapshots(self, client: TestClient) -> None:
-        """GET /api/snapshots returns empty list when no snapshots exist."""
+        """GET /api/snapshots returns an empty list when no snapshots exist."""
         resp = client.get("/api/snapshots")
         assert resp.status_code == 200
         assert resp.json() == []
 
 
 class TestSnapshotThumbnail:
-    """Tests for GET /api/snapshots/<id>/thumbnail endpoint."""
+    """Tests for the GET /api/snapshots/<id>/thumbnail endpoint."""
 
     def test_serves_thumbnail_png(
         self, client: TestClient, tmp_path: Path
@@ -154,13 +154,13 @@ class TestSnapshotThumbnail:
     def test_returns_404_for_nonexistent_snapshot(
         self, client: TestClient
     ) -> None:
-        """Thumbnail endpoint returns 404 for nonexistent snapshot ID."""
+        """The thumbnail endpoint returns 404 when no snapshot has the requested ID."""
         resp = client.get("/api/snapshots/nonexistent-id/thumbnail")
         assert resp.status_code == 404
 
 
 class TestDeleteSnapshot:
-    """Tests for DELETE /api/snapshots/<id> endpoint."""
+    """Tests for the DELETE /api/snapshots/<id> endpoint."""
 
     def test_removes_snapshot_directory(
         self, client: TestClient, tmp_path: Path
@@ -179,16 +179,16 @@ class TestDeleteSnapshot:
     def test_returns_404_for_nonexistent_snapshot(
         self, client: TestClient
     ) -> None:
-        """DELETE returns 404 for nonexistent snapshot ID."""
+        """DELETE returns 404 when no snapshot has the requested ID."""
         resp = client.delete("/api/snapshots/nonexistent-id")
         assert resp.status_code == 404
 
 
 class TestSnapshotGeometry:
-    """Tests for GET /api/snapshots/<id>/geometry/<filename> endpoint."""
+    """Tests for the GET /api/snapshots/<id>/geometry/<filename> endpoint."""
 
     def test_serves_mesh_glb(self, client: TestClient) -> None:
-        """Geometry endpoint serves saved mesh.glb file."""
+        """The geometry endpoint serves the saved mesh.glb file."""
         data = _create_snapshot(client)
         resp = client.get(
             f"/api/snapshots/{data['snapshot_id']}/geometry/mesh.glb"
@@ -203,12 +203,12 @@ class TestSnapshotGeometry:
         resp = client.get(
             f"/api/snapshots/{data['snapshot_id']}/geometry/cloud.ply"
         )
-        # Torus may or may not have cloud; if missing, 404
+        # A torus snapshot may omit cloud.ply. If the file is missing, the endpoint returns 404.
         if resp.status_code == 404:
             assert "not found" in resp.json()["detail"].lower()
 
     def test_rejects_invalid_filename(self, client: TestClient) -> None:
-        """Geometry endpoint rejects filenames not in the allowed set."""
+        """The geometry endpoint rejects filenames outside the allowed set."""
         data = _create_snapshot(client)
         resp = client.get(
             f"/api/snapshots/{data['snapshot_id']}/geometry/metadata.json"
@@ -240,7 +240,7 @@ class TestLoadSnapshotRestoresState:
         data = _create_snapshot(client)
         sid = data["snapshot_id"]
 
-        # Reset the cache so geometry is not available for regeneration
+        # Reset the cache so the cached geometry is unavailable for regeneration.
         reset_cache()
 
         # The endpoint serves the geometry from the snapshot files.
@@ -250,7 +250,7 @@ class TestLoadSnapshotRestoresState:
 
 
 class TestSnapshotGalleryUI:
-    """Tests for Load button and gallery in preview HTML."""
+    """Tests for the Load button and gallery in the preview HTML."""
 
     def test_preview_html_contains_load_button(
         self, preview_html: str
