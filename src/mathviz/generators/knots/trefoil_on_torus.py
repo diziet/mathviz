@@ -1,7 +1,7 @@
-"""Trefoil on torus generator — a (2,3) torus knot rendered with its host torus.
+"""Render a trefoil knot (2,3) on its torus.
 
-Produces the knot as a TUBE curve alongside the torus surface as a WIREFRAME
-mesh, showing how the knot sits on the torus.
+The generator renders the knot as a TUBE curve and the torus surface as a
+WIREFRAME mesh to show how the knot winds around the torus.
 """
 
 import logging
@@ -30,7 +30,7 @@ _MIN_TORUS_RESOLUTION = 8
 def _compute_trefoil_on_torus(
     torus_r: float, torus_r_small: float, num_points: int,
 ) -> np.ndarray:
-    """Compute the (2,3) torus knot sitting on a torus surface."""
+    """Compute points on the (2,3) torus knot on the torus surface."""
     t = np.linspace(0.0, 2.0 * np.pi, num_points, endpoint=False)
 
     r = torus_r + torus_r_small * np.cos(3.0 * t)
@@ -63,7 +63,7 @@ def _build_torus_mesh(
 
 
 def _build_wrapped_grid_faces(n: int) -> np.ndarray:
-    """Build triangle faces for a periodic n*n grid wrapping in both axes."""
+    """Build triangular faces for a periodic n*n grid that wraps along both axes."""
     row = np.arange(n)
     col = np.arange(n)
     rr, cc = np.meshgrid(row, col, indexing="ij")
@@ -114,7 +114,7 @@ class TrefoilOnTorusGenerator(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate trefoil knot curve and torus surface mesh."""
+        """Generate a trefoil knot curve and a mesh for the torus surface."""
         merged = self.get_default_params()
         if params:
             merged.update(params)
@@ -180,7 +180,7 @@ class TrefoilOnTorusGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return TUBE for the knot curve (mesh uses WIREFRAME separately)."""
+        """Return TUBE for the knot curve. The torus mesh uses WIREFRAME."""
         return RepresentationConfig(
             type=RepresentationType.TUBE, tube_radius=_DEFAULT_TUBE_RADIUS,
         )

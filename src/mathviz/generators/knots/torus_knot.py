@@ -1,4 +1,4 @@
-"""Torus knot generator with alias support for trefoil and cinquefoil.
+"""Torus knot generator with trefoil and cinquefoil aliases.
 
 A torus knot winds p times around a torus in one direction and q times in
 the other. The trefoil is (2, 3) and the cinquefoil is (2, 5).
@@ -49,7 +49,7 @@ def _compute_torus_knot_points(
 
 
 def _compute_bounding_box(points: np.ndarray) -> BoundingBox:
-    """Compute axis-aligned bounding box from curve points."""
+    """Compute the axis-aligned bounding box of the curve points."""
     min_corner = tuple(float(v) for v in points.min(axis=0))
     max_corner = tuple(float(v) for v in points.max(axis=0))
     return BoundingBox(min_corner=min_corner, max_corner=max_corner)
@@ -94,7 +94,7 @@ class TorusKnotGenerator(GeneratorBase):
     _resolution_defaults = {"curve_points": _DEFAULT_CURVE_POINTS}
 
     def get_default_params(self) -> dict[str, Any]:
-        """Return default parameters, adjusted for alias if applicable."""
+        """Return the default parameters. If an alias is in use, apply its overrides."""
         defaults: dict[str, Any] = {
             "p": _DEFAULT_P,
             "q": _DEFAULT_Q,

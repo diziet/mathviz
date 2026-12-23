@@ -1,8 +1,8 @@
 """Seven-crossing knot generator.
 
-Generates knots with crossing number 7 (7_1 through 7_7) using
-harmonic parametric representations. A knot_index parameter selects
-which of the seven knot types to produce.
+The generator uses harmonic parametric equations to produce knots with
+crossing number 7 (7_1 through 7_7). The knot_index parameter selects
+one of the seven knot types.
 """
 
 import logging
@@ -25,8 +25,8 @@ _MIN_KNOT_INDEX = 1
 _MAX_KNOT_INDEX = 7
 
 # Harmonic coefficients for each 7-crossing knot.
-# Each entry: list of (amplitude, frequency, phase) for x, y, z components.
-# These produce topologically distinct knots with 7 crossings.
+# Each of x, y, and z has a list of (amplitude, frequency, phase) tuples.
+# The coefficients define topologically distinct knots with 7 crossings.
 _KNOT_COEFFICIENTS: dict[int, dict[str, list[tuple[float, int, float]]]] = {
     1: {  # 7_1: torus knot (2, 7)
         "x": [(2.0, 1, 0.0), (1.0, 6, 0.0)],
@@ -110,7 +110,7 @@ def _validate_params(
 
 @register
 class SevenCrossingKnotsGenerator(GeneratorBase):
-    """Seven-crossing knots (7_1 through 7_7) generator."""
+    """Generator for seven-crossing knots (7_1 through 7_7)."""
 
     name = "seven_crossing_knots"
     category = "knots"
