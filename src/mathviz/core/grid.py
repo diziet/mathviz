@@ -37,7 +37,7 @@ class GridBlock(BaseModel):
     status: BlockStatus = BlockStatus.EMPTY
 
     def to_dict(self) -> dict[str, Any]:
-        """Convert block to a JSON-serializable dict."""
+        """Convert the block to a JSON-serializable dict."""
         return {
             "row": self.row,
             "col": self.col,
@@ -58,18 +58,18 @@ class GridManifest(BaseModel):
     @field_validator("rows", "cols")
     @classmethod
     def _positive_dimensions(cls, v: int) -> int:
-        """Validate grid dimensions are positive."""
+        """Check that each grid dimension is positive."""
         if v < 1:
             raise ValueError(f"Grid dimension must be >= 1, got {v}")
         return v
 
     @staticmethod
     def _key(row: int, col: int) -> str:
-        """Create a dict key from row/col coordinates."""
+        """Create a dict key from the row and column coordinates."""
         return f"{row},{col}"
 
     def _validate_bounds(self, row: int, col: int) -> None:
-        """Raise ValueError if position is out of bounds."""
+        """Raise ValueError if the position is outside the grid."""
         if row < 0 or row >= self.rows or col < 0 or col >= self.cols:
             raise ValueError(
                 f"Position ({row}, {col}) is out of bounds "
@@ -126,7 +126,7 @@ class GridManifest(BaseModel):
         return result
 
     def summary(self) -> dict[str, int]:
-        """Count blocks by status, including unassigned empties."""
+        """Count blocks by status. Count unassigned positions as empty blocks."""
         total = self.rows * self.cols
         counts: dict[str, int] = {s.value: 0 for s in BlockStatus}
         for block in self.blocks.values():
@@ -135,7 +135,7 @@ class GridManifest(BaseModel):
         return counts
 
     def save(self, path: Path | None = None) -> Path:
-        """Save manifest to a TOML file."""
+        """Save the manifest to a TOML file."""
         target = path or self.path
         lines = [
             f"rows = {self.rows}",
@@ -179,7 +179,7 @@ class GridManifest(BaseModel):
         return cls(rows=rows, cols=cols, path=manifest_path)
 
     def to_dict(self) -> dict[str, Any]:
-        """Convert manifest to a JSON-serializable dict."""
+        """Convert the manifest to a JSON-serializable dict."""
         return {
             "rows": self.rows,
             "cols": self.cols,
