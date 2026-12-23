@@ -14,7 +14,7 @@ from mathviz.generators.parametric.cross_cap import CrossCapGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register the cross-cap generator."""
+    """Reset the registry and register the cross-cap generator."""
     clear_registry(suppress_discovery=True)
     register(CrossCapGenerator)
     yield
@@ -22,7 +22,7 @@ def _clean_registry():
 
 
 def test_default_produces_nonempty_mesh() -> None:
-    """Generator produces a valid, non-empty mesh at defaults."""
+    """Default parameters produce a valid, non-empty mesh."""
     gen = CrossCapGenerator()
     obj = gen.generate(grid_resolution=32)
     obj.validate_or_raise()
@@ -43,7 +43,7 @@ def test_no_nan_or_inf_in_vertices() -> None:
 
 
 def test_self_intersections_present() -> None:
-    """At grid_resolution=64, over one vertex lies within 0.05 of the origin."""
+    """At grid_resolution=64, more than one vertex lies within 0.05 of the origin."""
     gen = CrossCapGenerator()
     obj = gen.generate(grid_resolution=64)
     assert obj.mesh is not None
@@ -61,20 +61,20 @@ def test_registered_and_discoverable() -> None:
 
 
 def test_alias_discoverable() -> None:
-    """Generator is discoverable via the crosscap alias."""
+    """The registry returns CrossCapGenerator for the alias crosscap."""
     found = get_generator("crosscap")
     assert found is CrossCapGenerator
 
 
 def test_default_representation_surface_shell() -> None:
-    """Default representation is SURFACE_SHELL."""
+    """The default representation is SURFACE_SHELL."""
     gen = CrossCapGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.SURFACE_SHELL
 
 
 def test_metadata_recorded() -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object records the generator name, category, and parameters."""
     gen = CrossCapGenerator()
     obj = gen.generate(grid_resolution=16)
     assert obj.generator_name == "cross_cap"
@@ -84,14 +84,14 @@ def test_metadata_recorded() -> None:
 
 
 def test_seed_recorded() -> None:
-    """Seed is recorded in MathObject."""
+    """MathObject stores the seed."""
     gen = CrossCapGenerator()
     obj = gen.generate(seed=777, grid_resolution=16)
     assert obj.seed == 777
 
 
 def test_determinism() -> None:
-    """Same seed and params produce identical geometry."""
+    """The same seed and parameters produce identical geometry."""
     gen = CrossCapGenerator()
     obj1 = gen.generate(seed=42, grid_resolution=16)
     obj2 = gen.generate(seed=42, grid_resolution=16)
@@ -118,7 +118,7 @@ def test_vertices_within_bounding_box() -> None:
 
 
 def test_scale_affects_extent() -> None:
-    """Larger scale produces larger mesh extent."""
+    """Increasing scale increases the mesh extent."""
     gen = CrossCapGenerator()
     obj_small = gen.generate(params={"scale": 0.5}, grid_resolution=16)
     obj_large = gen.generate(params={"scale": 2.0}, grid_resolution=16)
@@ -140,7 +140,7 @@ def test_grid_resolution_affects_vertex_count() -> None:
 
 
 def test_invalid_scale_raises() -> None:
-    """Negative or zero scale raises ValueError."""
+    """generate raises ValueError when scale is zero or negative."""
     gen = CrossCapGenerator()
     with pytest.raises(ValueError, match="scale must be positive"):
         gen.generate(params={"scale": 0.0})
@@ -158,11 +158,11 @@ def test_invalid_grid_resolution_raises() -> None:
 def test_parametric_equations() -> None:
     """Vertices satisfy the cross-cap parametric equations.
 
-    Verify that the generated vertices match the expected parametric
-    formulas for a subset of (u, v) sample points.
+    The test compares generated vertices with the coordinates calculated
+    from the equations for a subset of (u, v) sample points.
 
-    Equations are intentionally duplicated here as an independent
-    oracle rather than importing _evaluate_cross_cap from the module.
+    The test repeats the equations here to calculate expected coordinates
+    independently of the module's _evaluate_cross_cap function.
     """
     gen = CrossCapGenerator()
     obj = gen.generate(
