@@ -38,7 +38,7 @@ def _get_max_size_bytes() -> int:
 
 @dataclass
 class DiskCacheEntry:
-    """Metadata for a cached generation on disk."""
+    """Metadata for a generation result cached on disk."""
 
     cache_key: str
     generator_name: str
@@ -88,7 +88,7 @@ class DiskCache:
                 return None
             try:
                 meta = json.loads(meta_path.read_text(encoding="utf-8"))
-                # Touch to update access time for LRU eviction
+                # Update the metadata file's access time for LRU eviction.
                 meta_path.touch()
                 return DiskCacheEntry(
                     cache_key=cache_key,
@@ -106,16 +106,16 @@ class DiskCache:
                 return None
 
     def _get_file_path(self, cache_key: str, filename: str) -> Path | None:
-        """Return the path to a cached file if it exists, or None."""
+        """Return the cached file's path if the file exists. Otherwise, return None."""
         path = self._entry_dir(cache_key) / filename
         return path if path.is_file() else None
 
     def get_mesh_path(self, cache_key: str) -> Path | None:
-        """Return the path to the cached mesh file, or None."""
+        """Return the cached mesh file's path if the file exists. Otherwise, return None."""
         return self._get_file_path(cache_key, "mesh.glb")
 
     def get_cloud_path(self, cache_key: str) -> Path | None:
-        """Return the path to the cached cloud file, or None."""
+        """Return the cached cloud file's path if the file exists. Otherwise, return None."""
         return self._get_file_path(cache_key, "cloud.ply")
 
     def put(
@@ -159,7 +159,7 @@ class DiskCache:
             self._evict_if_needed()
 
     def clear(self) -> int:
-        """Remove all cached entries. Returns count of entries removed."""
+        """Remove all cached entries and return the number removed."""
         with self._lock:
             if not self._cache_dir.is_dir():
                 return 0
@@ -172,7 +172,7 @@ class DiskCache:
             return count
 
     def total_size_bytes(self) -> int:
-        """Return total size of all cached files in bytes."""
+        """Return the total size of all cached files in bytes."""
         if not self._cache_dir.is_dir():
             return 0
         total = 0
@@ -199,7 +199,7 @@ class DiskCache:
             logger.info("Disk cache: evicted %s (freed %d bytes)", entry_dir.name, entry_size)
 
     def _list_entries_by_age(self) -> list[tuple[Path, float]]:
-        """List cache entry dirs sorted by modification time (oldest first)."""
+        """List cache entry directories by modification time, oldest first."""
         entries: list[tuple[Path, float]] = []
         if not self._cache_dir.is_dir():
             return entries

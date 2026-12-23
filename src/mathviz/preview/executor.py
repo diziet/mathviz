@@ -100,7 +100,7 @@ class GenerationTask:
 
 @dataclass
 class BatchPanelResult:
-    """Result for a single panel in a batch generation."""
+    """Generation result for one panel in a batch."""
 
     index: int
     pipeline_result: PipelineResult | None = None
@@ -119,14 +119,14 @@ _CANCEL_GRACE_SECONDS = 2
 
 
 class GenerationExecutor:
-    """Runs pipeline generations with a timeout and cancellation.
+    """Run pipeline jobs with a timeout and cancellation support.
 
-    Single generations run in a ThreadPoolExecutor to avoid subprocess
-    pickle/import overhead. The numba JIT kernel releases the GIL, so
-    CPU-bound compute does not block the event loop. Cancellation is
-    cooperative via a threading.Event checked between pipeline stages.
+    Single jobs run in a ThreadPoolExecutor to avoid the cost of pickling
+    data and importing modules in a subprocess. The numba JIT kernel releases
+    the GIL, so CPU-bound work does not block the event loop. The pipeline
+    checks a threading.Event between stages for cancellation requests.
     If a thread does not exit within the grace period after cancellation,
-    the pool is recreated as a last resort.
+    the executor recreates the pool as a last resort.
     """
 
     def __init__(self) -> None:
@@ -136,13 +136,13 @@ class GenerationExecutor:
         self._batch_pool: ProcessPoolExecutor | None = None
 
     def _ensure_thread_pool(self) -> ThreadPoolExecutor:
-        """Create the thread pool if needed. Must be called under self._lock."""
+        """Create the thread pool if needed. The caller must hold self._lock."""
         if self._thread_pool is None:
             self._thread_pool = ThreadPoolExecutor(max_workers=1)
         return self._thread_pool
 
     def _ensure_batch_pool(self, worker_count: int) -> ProcessPoolExecutor:
-        """Create the batch pool if needed. Must be called under self._lock."""
+        """Create the batch pool if needed. The caller must hold self._lock."""
         if self._batch_pool is None:
             self._batch_pool = ProcessPoolExecutor(max_workers=worker_count)
         return self._batch_pool
@@ -218,7 +218,7 @@ class GenerationExecutor:
         jobs: list[dict[str, Any]],
         timeout: float,
     ) -> BatchResult:
-        """Execute batch jobs on pool, collecting results until timeout."""
+        """Run batch jobs in the pool and collect results until the timeout expires."""
         future_to_idx: dict[Future, int] = {}
         for i, job in enumerate(jobs):
             future = pool.submit(
@@ -261,7 +261,7 @@ class GenerationExecutor:
         return result
 
     def _wait_or_recreate_pool(self, future: Future) -> None:
-        """Wait briefly for the thread to exit; recreate the pool if it doesn't."""
+        """Wait briefly for the thread to exit. If it does not exit, recreate the pool."""
         try:
             future.result(timeout=_CANCEL_GRACE_SECONDS)
         except (TimeoutError, CancelledError, KeyError, ValueError):
@@ -299,7 +299,7 @@ class GenerationExecutor:
             return self._current_task is not None
 
     def shutdown(self) -> None:
-        """Shut down the executor cleanly."""
+        """Shut down the executor and wait for the thread pool to finish."""
         with self._lock:
             if self._thread_pool is not None:
                 self._thread_pool.shutdown(wait=True)

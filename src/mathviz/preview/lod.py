@@ -1,4 +1,4 @@
-"""LOD decimation for preview serving."""
+"""Reduce the level of detail (LOD) of meshes and point clouds for previews."""
 
 import io
 import logging
@@ -56,7 +56,7 @@ def subsample_cloud(cloud: PointCloud, max_points: int = PREVIEW_MAX_POINTS) -> 
 
 
 def _center_offset(vertices: np.ndarray) -> np.ndarray:
-    """Compute the translation to center vertices at the origin."""
+    """Compute the offset used to center the vertices' bounding box at the origin."""
     if len(vertices) == 0:
         return np.zeros(3)
     bbox_min = vertices.min(axis=0)
@@ -65,10 +65,10 @@ def _center_offset(vertices: np.ndarray) -> np.ndarray:
 
 
 def mesh_to_glb(mesh: Mesh) -> bytes:
-    """Serialize a Mesh to GLB binary format, centered at the origin.
+    """Center a Mesh at the origin and serialize it to binary GLB format.
 
-    No scale conversion is applied — output coordinates are in mm,
-    matching the bounding box in the Three.js viewer (addBoundingBox).
+    The output coordinates remain in mm without scaling. They use the same
+    units as the bounding box in the Three.js viewer (addBoundingBox).
     """
     centered = mesh.vertices - _center_offset(mesh.vertices)
     tri = trimesh.Trimesh(vertices=centered, faces=mesh.faces, process=False)
@@ -78,9 +78,9 @@ def mesh_to_glb(mesh: Mesh) -> bytes:
 
 
 def cloud_to_binary_ply(cloud: PointCloud) -> bytes:
-    """Serialize a PointCloud to binary PLY format, centered at the origin.
+    """Center a PointCloud at the origin and serialize it to binary PLY format.
 
-    Includes normals and intensities if present.
+    Include normals and intensities when present.
     """
     points = cloud.points - _center_offset(cloud.points)
     num_points = len(points)
