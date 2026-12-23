@@ -1,8 +1,8 @@
-"""Shared helpers for 2D heightmap fractal generators.
+"""Shared helpers for 2D fractal heightmaps.
 
-Provides validation, complex-plane grid construction, escape-time iteration,
-and bounding-box computation used by both Mandelbrot and Burning Ship
-heightmap generators.
+The Mandelbrot and Burning Ship heightmap generators use these helpers
+to validate parameters, build a grid in the complex plane, run escape-time
+iterations, and compute the bounding box.
 """
 
 import math
@@ -70,10 +70,10 @@ def escape_time_loop(
     max_iterations: int,
     step_fn: StepFn,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Run vectorized escape-time iteration with a pluggable step function.
+    """Run vectorized escape-time iterations with a caller-supplied step function.
 
-    Returns (iteration_count, z_final, escaped) — all shaped like ``c``.
-    The caller can use z_final and escaped for optional smoothing.
+    Return (iteration_count, z_final, escaped). Each array has the same shape
+    as ``c``. The caller can use z_final and escaped for optional smoothing.
     """
     z_flat = np.zeros(c.size, dtype=c.dtype)
     c_flat = c.ravel()
@@ -100,7 +100,7 @@ def escape_time_loop(
 
 
 def compute_heightmap_bbox(field: np.ndarray) -> BoundingBox:
-    """Compute bounding box for a heightmap scalar field."""
+    """Compute the bounding box for a heightmap scalar field."""
     z_min = float(np.min(field))
     z_max = float(np.max(field))
     return BoundingBox(

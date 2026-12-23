@@ -38,9 +38,9 @@ _SQRT3 = float(np.sqrt(3.0))
 _K_OUTER = -1.0
 _K_INNER = (2.0 + _SQRT6) / 2.0
 _R_INNER = 1.0 / _K_INNER
-_D_INNER = 1.0 - _R_INNER  # distance from origin to inner centers
+_D_INNER = 1.0 - _R_INNER  # distance from the origin to each inner sphere's center
 
-# Regular tetrahedron unit direction vectors (length 1)
+# Unit vectors (length 1) pointing to the vertices of a regular tetrahedron
 _TETRA_DIRS = np.array([
     [1, 1, 1],
     [1, -1, -1],
@@ -56,7 +56,7 @@ _Sphere = tuple[float, np.ndarray]
 
 
 def _build_unit_icosphere(subdivisions: int) -> tuple[np.ndarray, np.ndarray]:
-    """Build a unit icosphere with given subdivision level."""
+    """Build a unit icosphere at the given subdivision level."""
     phi = (1.0 + np.sqrt(5.0)) / 2.0
     raw = np.array([
         (-1, phi, 0), (1, phi, 0), (-1, -phi, 0), (1, -phi, 0),
@@ -80,7 +80,7 @@ def _build_unit_icosphere(subdivisions: int) -> tuple[np.ndarray, np.ndarray]:
 def _subdivide_icosphere(
     vertices: np.ndarray, faces: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Subdivide each triangle into 4, projecting midpoints onto unit sphere."""
+    """Split each triangle into 4 and project the edge midpoints onto the unit sphere."""
     edge_midpoints: dict[tuple[int, int], int] = {}
     new_verts = list(vertices)
 
@@ -141,11 +141,11 @@ def _descartes_curvature(group: list[_Sphere], old: _Sphere) -> float:
 
 
 def _solve_center(group: list[_Sphere], k_new: float) -> np.ndarray:
-    """Find center of a sphere with curvature k_new tangent to 4 spheres.
+    """Find the center of a sphere with curvature k_new tangent to 4 spheres.
 
-    Uses the tangency condition |c_new - c_i|^2 = (1/k_new + 1/k_i)^2
-    for signed curvatures, then takes pairwise differences to obtain
-    a 3x3 linear system.
+    For signed curvatures, each tangency condition has the form
+    |c_new - c_i|^2 = (1/k_new + 1/k_i)^2. Subtracting these equations
+    in pairs gives a 3x3 linear system.
     """
     ds = [1.0 / k_new + 1.0 / s[0] for s in group]
     c0 = group[0][1]
@@ -182,7 +182,7 @@ def _descartes_new(
 
 
 def _sphere_key(k: float, center: np.ndarray) -> tuple[float, ...]:
-    """Return a rounded hashable key for deduplication."""
+    """Round the curvature and center coordinates to form a hashable key for deduplication."""
     return (
         round(k, _DEDUP_ROUND_DIGITS),
         round(float(center[0]), _DEDUP_ROUND_DIGITS),
@@ -245,7 +245,7 @@ def _fill_gasket(
 def _spheres_to_mesh(
     spheres: list[_Sphere], subdivisions: int,
 ) -> Mesh:
-    """Convert spheres to a combined triangle mesh of icospheres."""
+    """Represent each sphere as an icosphere and combine them into one triangle mesh."""
     unit_verts, unit_faces = _build_unit_icosphere(subdivisions)
     nv = len(unit_verts)
     nf = len(unit_faces)
@@ -301,7 +301,7 @@ def _validate_params(
 
 @register
 class Apollonian3DGenerator(GeneratorBase):
-    """Apollonian gasket 3D — recursive tangent sphere packing."""
+    """Generate a 3D Apollonian gasket by recursively packing tangent spheres."""
 
     name = "apollonian_3d"
     category = "fractals"
@@ -384,5 +384,5 @@ class Apollonian3DGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return SURFACE_SHELL as default representation."""
+        """Return SURFACE_SHELL as the default representation."""
         return RepresentationConfig(type=RepresentationType.SURFACE_SHELL)
