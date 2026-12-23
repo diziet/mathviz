@@ -21,7 +21,7 @@ _TEST_VOXEL_RES = 32
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register only this generator."""
+    """Reset the registry and register only ElectronOrbitalGenerator."""
     clear_registry(suppress_discovery=True)
     register(ElectronOrbitalGenerator)
     yield
@@ -35,12 +35,12 @@ def gen() -> ElectronOrbitalGenerator:
 
 
 class TestSphereOrbital:
-    """(1,0,0) s-orbital produces a roughly spherical isosurface."""
+    """The (1,0,0) s-orbital produces a roughly spherical isosurface."""
 
     def test_s_orbital_is_roughly_spherical(
         self, gen: ElectronOrbitalGenerator
     ) -> None:
-        """The 1s orbital should be close to a sphere."""
+        """The 1s orbital has a roughly spherical isosurface."""
         obj = gen.generate(
             params={"n": 1, "l": 0, "m": 0},
             voxel_resolution=_TEST_VOXEL_RES,
@@ -59,7 +59,7 @@ class TestSphereOrbital:
     def test_s_orbital_centered_at_origin(
         self, gen: ElectronOrbitalGenerator
     ) -> None:
-        """The 1s orbital centroid should be near the origin."""
+        """The centroid of the 1s orbital is near the origin."""
         obj = gen.generate(
             params={"n": 1, "l": 0, "m": 0},
             voxel_resolution=_TEST_VOXEL_RES,
@@ -71,12 +71,12 @@ class TestSphereOrbital:
 
 
 class TestDumbbellOrbital:
-    """(2,1,0) p-orbital produces a dumbbell shape with two lobes."""
+    """The (2,1,0) p-orbital has two lobes that form a dumbbell shape."""
 
     def test_p_orbital_has_two_lobes(
         self, gen: ElectronOrbitalGenerator
     ) -> None:
-        """The 2p0 orbital should have vertices above and below z=0."""
+        """The 2p0 mesh has vertices both above and below z=0."""
         obj = gen.generate(
             params={"n": 2, "l": 1, "m": 0},
             voxel_resolution=_TEST_VOXEL_RES,
@@ -93,7 +93,7 @@ class TestDumbbellOrbital:
     def test_p_orbital_is_not_spherical(
         self, gen: ElectronOrbitalGenerator
     ) -> None:
-        """The 2p0 orbital should be elongated along z, not spherical."""
+        """The 2p0 mesh extends farther along the z-axis than along the x-axis."""
         obj = gen.generate(
             params={"n": 2, "l": 1, "m": 0},
             voxel_resolution=_TEST_VOXEL_RES,
@@ -111,7 +111,7 @@ class TestInvalidQuantumNumbers:
     """Invalid quantum numbers raise ValueError."""
 
     def test_l_ge_n_raises(self, gen: ElectronOrbitalGenerator) -> None:
-        """l >= n is invalid and must raise ValueError."""
+        """generate raises ValueError when l >= n."""
         with pytest.raises(ValueError, match="l must be < n"):
             gen.generate(
                 params={"n": 1, "l": 1, "m": 0},
@@ -144,7 +144,7 @@ class TestInvalidQuantumNumbers:
 
 
 class TestRegistration:
-    """Generator registers and is discoverable."""
+    """Tests for generator registration and lookup."""
 
     def test_registered_by_name(self) -> None:
         """Can look up generator by canonical name."""
@@ -158,22 +158,22 @@ class TestRegistration:
 
 
 class TestRepresentation:
-    """Default representation is SURFACE_SHELL."""
+    """The default representation is SURFACE_SHELL."""
 
     def test_default_representation(
         self, gen: ElectronOrbitalGenerator
     ) -> None:
-        """Default representation should be SURFACE_SHELL."""
+        """The default representation is SURFACE_SHELL."""
         rep = gen.get_default_representation()
         assert rep.type == RepresentationType.SURFACE_SHELL
 
 
 class TestMetadata:
-    """For n=2, l=1, m=0, the MathObject has generator_name "electron_orbital", category
-    "physics", those three parameters and a bounding box."""
+    """For n=2, l=1, m=0, the MathObject records all three parameters and a bounding box.
+    Its generator_name is "electron_orbital" and its category is "physics"."""
 
     def test_metadata_fields(self, gen: ElectronOrbitalGenerator) -> None:
-        """MathObject contains generator name, category, and params."""
+        """MathObject records the generator's name, category, and parameters."""
         obj = gen.generate(
             params={"n": 2, "l": 1, "m": 0},
             voxel_resolution=_TEST_VOXEL_RES,
@@ -187,12 +187,12 @@ class TestMetadata:
 
 
 class TestDeterminism:
-    """Same parameters produce identical output."""
+    """The same parameters produce identical output."""
 
     def test_same_params_same_mesh(
         self, gen: ElectronOrbitalGenerator
     ) -> None:
-        """Two runs with identical params yield the same mesh."""
+        """Two runs with identical parameters produce the same mesh."""
         kwargs = dict(
             params={"n": 2, "l": 1, "m": 0},
             voxel_resolution=_TEST_VOXEL_RES,
@@ -204,7 +204,7 @@ class TestDeterminism:
 
 
 class TestDzSquaredOrbital:
-    """(3,2,0) d_z² orbital produces a valid mesh."""
+    """The (3,2,0) d_z² orbital produces a valid mesh."""
 
     def test_d_orbital_has_mesh(self, gen: ElectronOrbitalGenerator) -> None:
         """The 3d0 (dz²) orbital generates a valid mesh."""
@@ -219,7 +219,7 @@ class TestDzSquaredOrbital:
 
 
 class TestValidParamCombinations:
-    """get_valid_param_combinations enumerates only valid quantum numbers."""
+    """get_valid_param_combinations returns only valid combinations of quantum numbers."""
 
     def test_all_combos_are_valid(
         self, gen: ElectronOrbitalGenerator
@@ -232,7 +232,7 @@ class TestValidParamCombinations:
             assert abs(m) <= l
 
     def test_combo_count(self, gen: ElectronOrbitalGenerator) -> None:
-        """n=1..4 should yield exactly 30 valid combinations."""
+        """n=1..4 yields exactly 30 valid combinations."""
         combos = gen.get_valid_param_combinations(max_n=4)
         # n=1: 1, n=2: 4, n=3: 9, n=4: 16 → total 30
         assert len(combos) == 30
