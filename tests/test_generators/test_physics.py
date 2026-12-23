@@ -14,7 +14,7 @@ from mathviz.generators.physics.planetary_positions import (
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register physics generators for each test."""
+    """Reset the registry and register the physics generators for each test."""
     clear_registry(suppress_discovery=True)
     register(KeplerOrbitGenerator)
     register(NBodyGenerator)
@@ -46,7 +46,7 @@ _TEST_STEPS = 1000
 
 
 def _assert_bbox_finite(obj) -> None:
-    """Assert bounding box exists and has finite corners."""
+    """Assert that the bounding box exists and both corners have finite coordinates."""
     assert obj.bounding_box is not None
     min_c = np.array(obj.bounding_box.min_corner)
     max_c = np.array(obj.bounding_box.max_corner)
@@ -71,7 +71,7 @@ class TestKeplerOrbit:
     def test_circular_orbit_eccentricity_zero(
         self, kepler: KeplerOrbitGenerator
     ) -> None:
-        """Eccentricity=0 produces a circular curve (constant radius)."""
+        """An eccentricity of 0 produces a circular orbit with a constant radius."""
         obj = kepler.generate(
             params={"eccentricity": 0.0, "semi_major_axis": 2.0},
             curve_points=_TEST_CURVE_POINTS,
@@ -89,7 +89,7 @@ class TestKeplerOrbit:
         )
 
     def test_orbit_is_closed(self, kepler: KeplerOrbitGenerator) -> None:
-        """Kepler orbit curve is marked as closed."""
+        """The generator marks the Kepler orbit curve as closed."""
         obj = kepler.generate(curve_points=_TEST_CURVE_POINTS)
         assert obj.curves is not None
         assert obj.curves[0].closed is True
@@ -105,21 +105,21 @@ class TestKeplerOrbit:
     def test_bounding_box_finite(
         self, kepler: KeplerOrbitGenerator
     ) -> None:
-        """Bounding box exists and has finite corners."""
+        """The bounding box exists and both corners have finite coordinates."""
         obj = kepler.generate(curve_points=_TEST_CURVE_POINTS)
         _assert_bbox_finite(obj)
 
     def test_negative_semi_major_axis_raises(
         self, kepler: KeplerOrbitGenerator
     ) -> None:
-        """Negative semi_major_axis raises ValueError."""
+        """generate raises ValueError when semi_major_axis is negative."""
         with pytest.raises(ValueError, match="semi_major_axis must be positive"):
             kepler.generate(params={"semi_major_axis": -1.0})
 
     def test_eccentricity_out_of_range_raises(
         self, kepler: KeplerOrbitGenerator
     ) -> None:
-        """Eccentricity 1.0 raises ValueError."""
+        """generate raises ValueError when eccentricity is 1.0."""
         with pytest.raises(ValueError, match="eccentricity must be in"):
             kepler.generate(params={"eccentricity": 1.0})
 
@@ -133,7 +133,7 @@ class TestKeplerOrbit:
     def test_default_representation_is_tube(
         self, kepler: KeplerOrbitGenerator
     ) -> None:
-        """Default representation is TUBE."""
+        """The default representation is TUBE."""
         rep = kepler.get_default_representation()
         assert rep.type == RepresentationType.TUBE
 
@@ -168,7 +168,7 @@ class TestNBody:
             assert not np.any(np.isnan(curve.points))
 
     def test_same_seed_deterministic(self, nbody: NBodyGenerator) -> None:
-        """Same seed produces identical trajectories."""
+        """The same seed produces identical trajectories."""
         obj1 = nbody.generate(
             seed=42, params={"num_bodies": 2}, integration_steps=_TEST_STEPS
         )
@@ -195,14 +195,14 @@ class TestNBody:
     def test_default_produces_three_curves(
         self, nbody: NBodyGenerator
     ) -> None:
-        """Default params produce 3 curves (3 bodies)."""
+        """Default parameters produce 3 curves, one for each of the 3 bodies."""
         obj = nbody.generate(integration_steps=_TEST_STEPS)
         obj.validate_or_raise()
         assert obj.curves is not None
         assert len(obj.curves) == 3
 
     def test_bounding_box_finite(self, nbody: NBodyGenerator) -> None:
-        """Bounding box is finite."""
+        """Both corners of the bounding box have finite coordinates."""
         obj = nbody.generate(
             params={"num_bodies": 2}, integration_steps=_TEST_STEPS
         )
@@ -216,7 +216,7 @@ class TestNBody:
     def test_default_representation_is_raw_point_cloud(
         self, nbody: NBodyGenerator
     ) -> None:
-        """Default representation is RAW_POINT_CLOUD."""
+        """The default representation is RAW_POINT_CLOUD."""
         rep = nbody.get_default_representation()
         assert rep.type == RepresentationType.RAW_POINT_CLOUD
 
@@ -226,7 +226,7 @@ class TestNBody:
         _assert_metadata(obj, "nbody")
 
     def test_registry_discoverable(self) -> None:
-        """N-body is discoverable via the registry."""
+        """The registry returns NBodyGenerator for nbody."""
         gen_cls = get_generator("nbody")
         assert gen_cls is NBodyGenerator
 
@@ -247,7 +247,7 @@ class TestPlanetaryPositions:
     def test_produces_orbit_curves_and_position_cloud(
         self, planetary: PlanetaryPositionsGenerator
     ) -> None:
-        """Produces 8 orbit curves and a point cloud of positions."""
+        """The generator produces 8 orbit curves and a point cloud of planetary positions."""
         obj = planetary.generate(curve_points=_TEST_CURVE_POINTS)
         obj.validate_or_raise()
 
@@ -299,7 +299,7 @@ class TestPlanetaryPositions:
     def test_bounding_box_finite(
         self, planetary: PlanetaryPositionsGenerator
     ) -> None:
-        """Bounding box exists and has finite corners."""
+        """The bounding box exists and all its corner coordinates are finite."""
         obj = planetary.generate(curve_points=_TEST_CURVE_POINTS)
         _assert_bbox_finite(obj)
 

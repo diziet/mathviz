@@ -1,8 +1,8 @@
-"""Tests for Task 40: planetary_positions single-point curve crash fix.
+"""Tests for the Task 40 fix for crashes on single-point curves in planetary_positions.
 
-Verifies that the planetary_positions generator produces valid output
-that works with tube thickening, and that the defensive guard in
-_thicken_all_curves skips degenerate curves with an error log.
+The planetary_positions generator produces valid curves that can be
+thickened into tubes. The _thicken_all_curves function skips degenerate
+curves and logs an error.
 """
 
 import logging
@@ -21,7 +21,7 @@ from mathviz.pipeline.representation_strategy import apply
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry for each test."""
+    """Reset the registry for each test."""
     clear_registry(suppress_discovery=True)
     register(PlanetaryPositionsGenerator)
     yield
@@ -48,12 +48,12 @@ _TEST_CURVE_POINTS = 64
 
 
 class TestAllCurvesHaveMinPoints:
-    """All curves from planetary_positions have >= 2 points."""
+    """Every curve from planetary_positions has at least 2 points."""
 
     def test_default_params_all_curves_have_min_points(
         self, planetary: PlanetaryPositionsGenerator
     ) -> None:
-        """Default params produce all curves with >= 2 points."""
+        """With the default parameters, every curve has at least 2 points."""
         obj = planetary.generate(curve_points=_TEST_CURVE_POINTS)
         assert obj.curves is not None
         for i, curve in enumerate(obj.curves):
@@ -70,7 +70,7 @@ class TestTubeRepresentationSucceeds:
         planetary: PlanetaryPositionsGenerator,
         tube_config: RepresentationConfig,
     ) -> None:
-        """Generate + tube representation succeeds without error."""
+        """Generating curves and thickening them into tubes succeeds without errors."""
         obj = planetary.generate(curve_points=_TEST_CURVE_POINTS)
         result = apply(obj, tube_config)
         assert result.mesh is not None
@@ -95,7 +95,7 @@ class TestMeshValidAfterTube:
 
 
 def _make_obj_with_bad_curve(bad_curve: Curve) -> MathObject:
-    """Build a MathObject with one good curve and one degenerate curve."""
+    """Build a MathObject with one valid curve and one degenerate curve."""
     good_curve = Curve(
         points=np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0]], dtype=np.float64),
         closed=False,
@@ -117,7 +117,7 @@ _DEFENSIVE_TUBE_CONFIG = RepresentationConfig(
 
 
 class TestDefensiveTubeSkip:
-    """Defensive skip in _thicken_all_curves for degenerate curves."""
+    """_thicken_all_curves skips degenerate curves."""
 
     def test_single_point_curve_skipped_with_error_log(
         self, caplog,
