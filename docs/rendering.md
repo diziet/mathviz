@@ -1,6 +1,6 @@
 # Rendering
 
-MathViz renders a generator's output to a high-resolution PNG image, for
+MathViz renders a generator's output as a high-resolution PNG image for
 previews and documentation. Rendering requires the optional `[render]` extra.
 
 ## Installation
@@ -81,8 +81,8 @@ mathviz render-2d mandelbulb -o mandelbulb.png --view angle --width 3840 --heigh
 
 Both commands produce PNG images. The output path must end with `.png`.
 
-Before rendering, the renderer runs the pipeline through Transform (Generate →
-Represent → Transform), so the image shows the same geometry that an export
+Before rendering, the renderer runs the Generate → Represent → Transform
+stages of the pipeline. The image shows the same geometry that an export
 would write.
 
 ## Headless Rendering
