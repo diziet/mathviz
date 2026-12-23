@@ -1,9 +1,9 @@
 """Möbius trefoil parametric surface generator.
 
-Generates a Möbius-like strip whose centerline follows a trefoil knot path.
-The strip cross-section makes a half-twist as it traverses the knot, producing
-a non-orientable (single-sided) surface that combines Möbius topology with
-knot geometry.
+The strip's centerline follows a trefoil knot. The cross-section makes
+one half-twist over the full length of the knot. This gives the strip
+the geometry of a trefoil knot and the non-orientable (single-sided)
+topology of a Möbius strip.
 """
 
 import logging
@@ -38,9 +38,9 @@ def _compute_bishop_frames(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compute parallel-transport (Bishop) frames along a closed curve.
 
-    After propagation, corrects for holonomy drift by measuring the angular
-    discrepancy at the seam and distributing it evenly across all frames.
-    Returns normal and binormal arrays each of shape (N, 3).
+    After propagating the frames, measure the angular discrepancy at the seam.
+    Distribute the correction evenly across all frames to correct holonomy drift.
+    Return the normal and binormal arrays, each with shape (N, 3).
     """
     n = len(curve)
     tangents = np.roll(curve, -1, axis=0) - np.roll(curve, 1, axis=0)
@@ -83,9 +83,9 @@ def _correct_frame_holonomy(
 ) -> np.ndarray:
     """Distribute holonomy correction evenly across all frames."""
     n = len(normals)
-    # Transport the last normal one more step, for comparison with normals[0]
+    # Transport the last normal one more step to compare it with normals[0].
     transported = _transport_one_step(normals[-1], tangents[-1], tangents[0])
-    # Measure angle between transported frame and initial frame
+    # Measure the angle between the transported frame and the initial frame.
     cos_angle = np.clip(np.dot(transported, normals[0]), -1.0, 1.0)
     cross = np.cross(transported, normals[0])
     sign = np.sign(np.dot(cross, tangents[0]))
@@ -118,7 +118,7 @@ def _transport_one_step(
 def _rotate_around_axis(
     vec: np.ndarray, axis: np.ndarray, angle: float,
 ) -> np.ndarray:
-    """Rodrigues' rotation of vec around axis by angle."""
+    """Use Rodrigues' formula to rotate vec around axis by angle."""
     cos_a = np.cos(angle)
     sin_a = np.sin(angle)
     return (
@@ -145,13 +145,13 @@ def _build_mobius_strip_mesh(
     cos_tw = np.cos(twist_angles)
     sin_tw = np.sin(twist_angles)
 
-    # Twisted frame: rotate normal/binormal by twist angle
+    # Rotate the normal by the twist angle in the normal–binormal plane.
     twisted_n = (
         cos_tw[:, np.newaxis] * normals
         + sin_tw[:, np.newaxis] * binormals
     )
 
-    # Offset along twisted normal for each cross-section point
+    # Offset each cross-section point along the twisted normal.
     offsets = v_vals[np.newaxis, :, np.newaxis] * twisted_n[:, np.newaxis, :]
     vertices = (curve[:, np.newaxis, :] + offsets).reshape(-1, 3)
     vertices = vertices.astype(np.float64)
@@ -181,10 +181,10 @@ def _build_mobius_seam_faces(n_u: int, n_v: int) -> np.ndarray:
     interior_t1 = np.stack([i00, i10, i11], axis=-1)
     interior_t2 = np.stack([i00, i11, i01], axis=-1)
 
-    # Seam faces: row n_u-1 connects to row 0 with v-reversal.
-    # The v-reversal implements the Möbius half-twist, so winding at the seam
-    # is intentionally flipped relative to interior faces — this is what makes
-    # the surface non-orientable.
+    # Connect row n_u-1 to row 0 in reverse v order.
+    # This reversal creates the Möbius half-twist and makes the surface
+    # non-orientable. The seam faces intentionally have the opposite
+    # winding from the interior faces.
     sc = np.arange(n_v - 1)
     s00 = (n_u - 1) * n_v + sc
     s01 = (n_u - 1) * n_v + (sc + 1)
@@ -248,9 +248,9 @@ class MobiusTrefoilGenerator(GeneratorBase):
     ) -> MathObject:
         """Generate a Möbius trefoil mesh.
 
-        The seed parameter is accepted for base-class contract compatibility
-        and recorded in the MathObject, but does not affect geometry (this
-        generator is purely deterministic with no randomness).
+        The generator accepts seed to match the base class interface and
+        records it in the MathObject. The geometry is deterministic and
+        does not depend on seed.
         """
         merged = self.get_default_params()
         if params:

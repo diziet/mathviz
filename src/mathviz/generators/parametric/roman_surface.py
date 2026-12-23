@@ -32,7 +32,7 @@ def _evaluate_roman_surface(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Evaluate the Roman surface immersion f(u, v) -> (x, y, z).
 
-    u, v are 2D arrays from meshgrid, both in [0, pi].
+    u and v are 2D arrays from meshgrid with values in [0, pi].
     """
     a_sq = scale * scale
     half_a_sq = a_sq / 2.0
@@ -63,7 +63,7 @@ def _validate_params(scale: float, grid_resolution: int) -> None:
 def _compute_bounding_box(
     scale: float, separation_epsilon: float,
 ) -> BoundingBox:
-    """Compute axis-aligned bounding box for the Roman surface."""
+    """Compute the axis-aligned bounding box for the Roman surface."""
     extent = (scale * scale) / 2.0 * 1.05 + separation_epsilon
     return BoundingBox(
         min_corner=(-extent, -extent, -extent),
@@ -74,7 +74,7 @@ def _compute_bounding_box(
 def _generate_roman_mesh(
     scale: float, grid_resolution: int, separation_epsilon: float,
 ) -> Mesh:
-    """Build triangle mesh for the Roman surface."""
+    """Build a triangle mesh for the Roman surface."""
     n = grid_resolution
     u_vals = np.linspace(0, np.pi, n, endpoint=True)
     v_vals = np.linspace(0, np.pi, n, endpoint=True)

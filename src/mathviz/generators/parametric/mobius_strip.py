@@ -26,9 +26,9 @@ _MIN_GRID_RESOLUTION = 3
 def _evaluate_mobius(
     u: np.ndarray, v: np.ndarray, radius: float, half_width: float,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Evaluate the Möbius strip parametric surface f(u, v) -> (x, y, z).
+    """Evaluate the parametric surface of the Möbius strip f(u, v) -> (x, y, z).
 
-    u in [0, 2*pi), v in [-half_width, half_width].
+    u is in [0, 2*pi), and v is in [-half_width, half_width].
     """
     half_u = u / 2.0
     x = (radius + v * np.cos(half_u)) * np.cos(u)
@@ -53,7 +53,7 @@ def _validate_params(
 
 
 def _compute_bounding_box(radius: float, half_width: float) -> BoundingBox:
-    """Compute axis-aligned bounding box for the Möbius strip."""
+    """Compute an axis-aligned bounding box for the Möbius strip."""
     xy_extent = radius + half_width
     z_extent = half_width
     return BoundingBox(
@@ -65,7 +65,7 @@ def _compute_bounding_box(radius: float, half_width: float) -> BoundingBox:
 def _generate_mobius_mesh(
     radius: float, half_width: float, grid_resolution: int,
 ) -> Mesh:
-    """Build triangle mesh for the Möbius strip."""
+    """Build a triangle mesh for the Möbius strip."""
     n = grid_resolution
     u_vals = np.linspace(0, 2 * np.pi, n, endpoint=False)
     v_vals = np.linspace(-half_width, half_width, n)
@@ -75,7 +75,7 @@ def _generate_mobius_mesh(
     vertices = np.column_stack([x.ravel(), y.ravel(), z.ravel()])
     vertices = vertices.astype(np.float64)
 
-    # Duplicate row 0 for independent seam normals
+    # Duplicate row 0 so each side of the seam has independent normals.
     row0_verts = vertices[:n]
     vertices = np.concatenate([vertices, row0_verts], axis=0)
 
