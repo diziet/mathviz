@@ -1,8 +1,8 @@
-"""Tube thickening: extrude a circular cross-section along a curve.
+"""Extrude a circular cross-section along a curve to form a tube.
 
-Uses the parallel transport (Bishop) frame to avoid the twisting
-artifacts of Frenet-Serret frames. Handles closed curves by blending
-the last frame back into the first to eliminate seam gaps.
+The parallel transport (Bishop) frame avoids the twisting artifacts
+of Frenet-Serret frames. For closed curves, the algorithm blends
+the last frame into the first to eliminate gaps at the seam.
 """
 
 import itertools
@@ -22,7 +22,7 @@ MIN_CURVE_POINTS = 2
 MIN_CLOSED_CURVE_POINTS = 3
 EPSILON = 1e-12
 
-# A 3-vector of Python floats: a tuple, or a row from ndarray.tolist().
+# A 3-vector of Python floats can be a tuple or a row from ndarray.tolist().
 Vec3 = Sequence[float]
 _AXES: tuple[Vec3, ...] = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
 
@@ -32,10 +32,10 @@ def thicken_curve(
     radius: float,
     sides: int = DEFAULT_SIDES,
 ) -> Mesh:
-    """Convert a curve into a tube mesh via parallel transport frames.
+    """Convert a curve into a tube mesh using parallel transport frames.
 
-    For closed curves the tube is seamless; for open curves, flat caps
-    are added at both ends.
+    A closed curve produces a seamless tube. An open curve produces
+    a tube with flat caps at both ends.
     """
     if radius <= 0:
         raise ValueError(f"radius must be positive, got {radius}")
@@ -72,12 +72,12 @@ def thicken_curve(
 
 
 def _angle_between(a: np.ndarray, b: np.ndarray) -> float:
-    """Compute angle in radians between two unit vectors."""
+    """Compute the angle between two unit vectors in radians."""
     return float(np.arccos(np.clip(np.dot(a, b), -1.0, 1.0)))
 
 
 def _compute_tangents(points: np.ndarray, closed: bool) -> np.ndarray:
-    """Compute unit tangent vectors at each curve point."""
+    """Compute a unit tangent vector at each curve point."""
     tangents = np.empty_like(points)
 
     if closed:
@@ -93,7 +93,7 @@ def _compute_tangents(points: np.ndarray, closed: bool) -> np.ndarray:
 
 
 def _cross(a: Vec3, b: Vec3) -> Vec3:
-    """Cross product of two 3-vectors, in the operation order np.cross uses."""
+    """Compute the cross product of two 3-vectors in the same order of operations as np.cross."""
     return (
         a[1] * b[2] - a[2] * b[1],
         a[2] * b[0] - a[0] * b[2],
@@ -131,8 +131,8 @@ def _compute_bishop_frames(
     """Build parallel-transport frames along the curve.
 
     Each normal depends on the previous one, so the loop cannot be vectorized.
-    It uses Python floats because per-step NumPy calls on 3-vectors were
-    about 20 times slower (lorenz, 99,000 points).
+    The loop uses Python floats because calling NumPy on 3-vectors at each
+    step was about 20 times slower for lorenz with 99,000 points.
     """
     tangent_rows = tangents.tolist()
     normal = _initial_normal(tangent_rows[0])
@@ -168,14 +168,14 @@ def _parallel_transport(
             perp = _initial_normal(prev_tangent)
             rotated = _rotate_around_axis(prev_normal, perp, math.pi)
         else:
-            # Nearly parallel: no rotation needed
+            # Nearly parallel tangents require no rotation.
             return prev_normal
     else:
         rotated = _rotate_around_axis(
             prev_normal, _divide(axis, axis_len), math.acos(cos_angle)
         )
 
-    # Re-orthogonalize against current tangent
+    # Make the rotated normal perpendicular to the current tangent again.
     along = _dot(rotated, curr_tangent)
     rotated = (
         rotated[0] - along * curr_tangent[0],
@@ -207,7 +207,7 @@ def _close_frames(
     binormals: np.ndarray,
     tangents: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Blend frames for closed curves so last frame matches first."""
+    """Blend the frames of a closed curve so the last frame matches the first."""
     n = len(normals)
     # Transport last normal forward to see the mismatch angle
     transported = np.array(
@@ -217,12 +217,12 @@ def _close_frames(
     )
     correction = _angle_between(transported, normals[0])
 
-    # Determine sign of correction
+    # Determine the sign of the correction angle.
     cross = np.cross(transported, normals[0])
     if np.dot(cross, tangents[0]) < 0:
         correction = -correction
 
-    # Distribute correction evenly (vectorized Rodrigues')
+    # Distribute the correction evenly using a vectorized form of Rodrigues' rotation formula.
     fracs = np.arange(n, dtype=np.float64) / n
     angles = fracs * correction
     cos_a = np.cos(angles)[:, np.newaxis]
@@ -282,7 +282,7 @@ def _build_caps(
     sides: int,
     vertex_offset: int,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Build flat disk caps for open curve ends."""
+    """Build flat disk caps at both ends of an open curve."""
     cap_verts = []
     cap_faces = []
 
@@ -291,7 +291,7 @@ def _build_caps(
         center_vidx = vertex_offset + len(cap_verts)
         cap_verts.append(center)
 
-        # Use existing ring vertices — reference them by their tube index
+        # Reuse the ring vertices by referencing their indices in the tube mesh.
         if end_idx == 0:
             ring_base = 0
         else:
@@ -312,7 +312,7 @@ def _build_caps(
 
 
 def _warn_self_intersection(points: np.ndarray, radius: float) -> None:
-    """Warn if the tube radius is large relative to minimum segment length."""
+    """Warn if the tube radius is large relative to the shortest segment length."""
     if len(points) < 3:
         return
 
