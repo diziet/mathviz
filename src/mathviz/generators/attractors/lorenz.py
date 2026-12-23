@@ -1,7 +1,7 @@
-"""Lorenz attractor dynamical system generator.
+"""Generate the Lorenz attractor.
 
-Integrates the Lorenz system of ODEs to produce a 3D trajectory curve.
-The representation strategy converts the curve to a point cloud or tube mesh.
+The generator integrates the Lorenz system of ODEs to produce a 3D trajectory.
+The representation strategy converts the trajectory to a point cloud or tube mesh.
 """
 
 import logging
@@ -52,7 +52,7 @@ def _integrate_lorenz(
     integration_steps: int,
     transient_steps: int,
 ) -> np.ndarray:
-    """Integrate the Lorenz system and return trajectory points after transient."""
+    """Integrate the Lorenz system and return the trajectory points after the transient."""
     total_steps = integration_steps
     t_eval = np.linspace(0.0, _T_SPAN_END, total_steps)
 
@@ -69,13 +69,13 @@ def _integrate_lorenz(
     if not result.success:
         raise RuntimeError(f"Lorenz integration failed: {result.message}")
 
-    # result.y is (3, N), transpose to (N, 3) and discard transient
+    # Transpose result.y from (3, N) to (N, 3), then discard the transient points.
     trajectory = result.y.T[transient_steps:]
     return trajectory.astype(np.float64)
 
 
 def _compute_bounding_box(points: np.ndarray) -> BoundingBox:
-    """Compute axis-aligned bounding box from trajectory points."""
+    """Compute the axis-aligned bounding box of the trajectory points."""
     min_corner = tuple(float(v) for v in points.min(axis=0))
     max_corner = tuple(float(v) for v in points.max(axis=0))
     return BoundingBox(min_corner=min_corner, max_corner=max_corner)
@@ -88,7 +88,7 @@ def _validate_params(
     integration_steps: int,
     transient_steps: int,
 ) -> None:
-    """Validate Lorenz parameters, raising ValueError for invalid inputs."""
+    """Raise ValueError if any Lorenz parameter is invalid."""
     if sigma <= 0:
         raise ValueError(f"sigma must be positive, got {sigma}")
     if rho <= 0:
@@ -114,7 +114,7 @@ def _validate_params(
 
 @register
 class LorenzGenerator(GeneratorBase):
-    """Lorenz attractor dynamical system generator."""
+    """Generate trajectories for the Lorenz system."""
 
     name = "lorenz"
     category = "attractors"
@@ -149,12 +149,12 @@ class LorenzGenerator(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate a Lorenz attractor trajectory curve."""
+        """Generate a Lorenz attractor trajectory."""
         merged = self.get_default_params()
         if params:
             merged.update(params)
 
-        # integration_steps is a resolution kwarg, not a regular param
+        # Pass integration_steps as a resolution keyword argument outside params.
         if "integration_steps" in merged:
             logger.warning(
                 "integration_steps should be passed as a resolution kwarg, "
