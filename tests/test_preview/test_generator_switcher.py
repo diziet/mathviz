@@ -24,7 +24,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> Generator[None, None, None]:
-    """Register torus if missing; reset the cache before and after the test."""
+    """Register torus if it is missing. Reset the cache before and after the test."""
     _ensure_torus_registered()
     reset_cache()
     yield
@@ -39,7 +39,7 @@ def client() -> TestClient:
 
 @pytest.fixture
 def preview_html(client: TestClient) -> str:
-    """Fetch the preview HTML once for assertion-only tests."""
+    """Fetch the preview HTML once for tests that only check its contents."""
     resp = client.get("/")
     assert resp.status_code == 200
     return resp.text
@@ -49,12 +49,12 @@ def preview_html(client: TestClient) -> str:
 
 
 class TestGeneratorListEndpoint:
-    """Tests that GET /api/generators returns data needed by the switcher."""
+    """Tests that GET /api/generators returns the data the switcher needs."""
 
     def test_returns_non_empty_list_with_name_and_category(
         self, client: TestClient,
     ) -> None:
-        """GET /api/generators returns a non-empty list with name and category fields."""
+        """GET /api/generators returns a non-empty list. Each entry has name and category fields."""
         resp = client.get("/api/generators")
         assert resp.status_code == 200
         data = resp.json()
@@ -66,7 +66,7 @@ class TestGeneratorListEndpoint:
             assert isinstance(entry["category"], str)
 
     def test_includes_all_registered_generators(self, client: TestClient) -> None:
-        """Generator list includes all registered generators from the registry."""
+        """The generator list includes all registered generators."""
         resp = client.get("/api/generators")
         api_names = {g["name"] for g in resp.json()}
         registry_names = {m.name for m in list_generators()}
@@ -80,7 +80,7 @@ class TestGeneratorSelectorHTML:
     """Tests that the preview HTML contains the generator selector UI."""
 
     def test_html_contains_generator_selector_input(self, preview_html: str) -> None:
-        """Preview GET / HTML contains the generator selector input element."""
+        """GET / returns preview HTML that contains the generator selector input element."""
         assert 'id="generator-search"' in preview_html
 
     def test_html_contains_generator_dropdown(self, preview_html: str) -> None:
@@ -114,7 +114,7 @@ class TestSeedControl:
     """Tests for the seed input field and randomize button."""
 
     def test_seed_input_field_present(self, preview_html: str) -> None:
-        """Seed input field is present in the preview HTML."""
+        """The preview HTML contains the seed input field."""
         assert 'id="seed-input"' in preview_html
 
     def test_seed_randomize_button_present(self, preview_html: str) -> None:
@@ -136,7 +136,7 @@ class TestSeedControl:
 
 
 class TestGeneratorSelectorStyling:
-    """Tests for proper styling of the generator selector."""
+    """Tests for the generator selector's styling."""
 
     def test_dropdown_has_overlay_styling(self, preview_html: str) -> None:
         """Preview HTML contains generator-dropdown and position:absolute."""

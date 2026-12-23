@@ -1,7 +1,7 @@
 """Tests for the visual generator browser modal (Task 124).
 
-All tests but test_generators_api_returns_data check for substrings in the
-preview HTML; no script runs.
+All tests except test_generators_api_returns_data check for substrings in the
+preview HTML. None of the tests run scripts.
 """
 
 from collections.abc import Generator
@@ -25,7 +25,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> Generator[None, None, None]:
-    """Register torus if missing; reset the cache before and after the test."""
+    """Register torus if it is missing. Reset the cache before and after the test."""
     _ensure_torus_registered()
     reset_cache()
     yield
@@ -40,25 +40,25 @@ def client() -> TestClient:
 
 @pytest.fixture
 def preview_html(client: TestClient) -> str:
-    """Fetch preview HTML for assertion tests."""
+    """Fetch the preview HTML for the tests to check."""
     resp = client.get("/")
     assert resp.status_code == 200
     return resp.text
 
 
 class TestBrowserModalStructure:
-    """Tests for the generator browser modal HTML structure."""
+    """Tests for the HTML structure of the generator browser modal."""
 
     def test_cmd_k_opens_browser(self, preview_html: str) -> None:
-        """Preview HTML contains metaKey or ctrlKey, a key === 'k' check and
-        openBrowser."""
+        """The preview HTML contains metaKey or ctrlKey. It also contains
+        a key === 'k' check and openBrowser."""
         assert "metaKey" in preview_html or "ctrlKey" in preview_html
         assert "key === 'k'" in preview_html or "key==='k'" in preview_html
         assert "openBrowser" in preview_html
 
     def test_browser_shows_all_categories(self, preview_html: str) -> None:
-        """Preview HTML contains the generator-browser and browser-content ids,
-        getGroupedGenerators and renderCategoryGrid."""
+        """The preview HTML contains the IDs generator-browser and browser-content.
+        It also contains getGroupedGenerators and renderCategoryGrid."""
         assert 'id="generator-browser"' in preview_html
         assert 'id="browser-content"' in preview_html
         assert "getGroupedGenerators" in preview_html
@@ -161,11 +161,11 @@ class TestBrowserModalFeatures:
         assert "parseInt(e.key" in preview_html
 
     def test_search_auto_focus(self, preview_html: str) -> None:
-        """Preview HTML calls browserSearch.focus()."""
+        """The preview HTML contains a call to browserSearch.focus()."""
         assert "browserSearch.focus()" in preview_html
 
     def test_backdrop_click_closes(self, preview_html: str) -> None:
-        """Preview HTML compares e.target === browserOverlay."""
+        """The preview HTML contains the comparison e.target === browserOverlay."""
         assert "e.target === browserOverlay" in preview_html
 
     def test_generators_api_returns_data(self, client: TestClient) -> None:
