@@ -1,4 +1,4 @@
-"""PointCloudExporter: exports MathObject point cloud geometry to PLY, XYZ, and PCD."""
+"""PointCloudExporter exports MathObject point clouds to PLY, XYZ, and PCD files."""
 
 import logging
 from pathlib import Path
@@ -81,9 +81,9 @@ def _write_xyz(path: Path, points: np.ndarray) -> None:
 
 
 def _write_pcd(path: Path, points: np.ndarray) -> None:
-    """Write points to PCD format using open3d.
+    """Write points to a PCD file using open3d.
 
-    Raises ImportError with install instructions if open3d is not available.
+    If open3d is unavailable, raise ImportError with installation instructions.
     """
     try:
         import open3d  # noqa: F401
