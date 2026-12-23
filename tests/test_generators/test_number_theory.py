@@ -17,7 +17,7 @@ from mathviz.pipeline.representation_strategy import apply
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register all number theory generators."""
+    """Reset the registry and register all number theory generators."""
     clear_registry(suppress_discovery=True)
     register(UlamSpiralGenerator)
     register(SacksSpiralGenerator)
@@ -54,7 +54,7 @@ class TestUlamSpiral:
         assert prime_z.mean() > composite_z.mean()
 
     def test_output_has_intensities(self) -> None:
-        """Ulam spiral produces per-point intensities."""
+        """The Ulam spiral generator assigns an intensity to each point."""
         gen = UlamSpiralGenerator()
         obj = gen.generate(num_points=50)
         assert obj.point_cloud is not None
@@ -68,7 +68,7 @@ class TestUlamSpiral:
         assert not np.any(np.isnan(obj.point_cloud.points))
 
     def test_bounding_box_computed(self) -> None:
-        """Bounding box is computed."""
+        """The Ulam spiral generator computes a bounding box."""
         gen = UlamSpiralGenerator()
         obj = gen.generate(num_points=50)
         assert obj.bounding_box is not None
@@ -89,7 +89,7 @@ class TestSacksSpiral:
     """Tests for the Sacks spiral generator."""
 
     def test_primes_elevated(self) -> None:
-        """Primes are elevated in z on the Sacks spiral."""
+        """Points representing primes on the Sacks spiral have positive z-coordinates."""
         gen = SacksSpiralGenerator()
         obj = gen.generate(num_points=100, params={"prime_height": 1.0})
 
@@ -99,7 +99,7 @@ class TestSacksSpiral:
         assert np.all(prime_z > 0.0)
 
     def test_spiral_layout(self) -> None:
-        """After index 0, the points' x-y radii never decrease with index."""
+        """After index 0, the radius in the x-y plane never decreases as the index increases."""
         gen = SacksSpiralGenerator()
         obj = gen.generate(num_points=50, params={"scale": 1.0})
 
@@ -119,7 +119,7 @@ class TestPrimeGaps:
     """Tests for the prime gaps generator."""
 
     def test_gap_sizes_mathematically_correct(self) -> None:
-        """Gap sizes are mathematically correct for the first N primes."""
+        """Gap sizes equal the differences between consecutive primes among the first N primes."""
         gen = PrimeGapsGenerator()
         num_primes = 20
         obj = gen.generate(num_primes=num_primes, params={"y_scale": 1.0})
@@ -128,7 +128,7 @@ class TestPrimeGaps:
         primes = first_n_primes(num_primes)
         expected_gaps = np.diff(primes).astype(np.float64)
 
-        # y-coordinates encode the gap sizes (y_scale=1.0)
+        # When y_scale=1.0, each y-coordinate equals the corresponding gap size.
         actual_y = obj.point_cloud.points[:, 1]
         np.testing.assert_array_almost_equal(actual_y, expected_gaps)
 
@@ -144,7 +144,7 @@ class TestPrimeGaps:
         np.testing.assert_array_almost_equal(actual_y, expected)
 
     def test_num_gaps_is_num_primes_minus_one(self) -> None:
-        """Number of gap points is num_primes - 1."""
+        """The generator produces num_primes - 1 gap points."""
         gen = PrimeGapsGenerator()
         obj = gen.generate(num_primes=50)
         assert len(obj.point_cloud.points) == 49
@@ -198,7 +198,7 @@ class TestDigitEncoding:
         assert np.min(obj.point_cloud.intensities) >= 0.0
 
     def test_invalid_constant_raises(self) -> None:
-        """Invalid constant name raises ValueError."""
+        """The generator raises ValueError when the constant name is invalid."""
         gen = DigitEncodingGenerator()
         with pytest.raises(ValueError, match="constant must be one of"):
             gen.generate(params={"constant": "sqrt2"})
@@ -245,7 +245,7 @@ class TestWeightedCloudRepresentation:
         assert result.representation == "weighted_cloud"
 
     def test_raises_without_point_cloud(self) -> None:
-        """WEIGHTED_CLOUD raises ValueError if no point_cloud on MathObject."""
+        """WEIGHTED_CLOUD raises ValueError when the MathObject has no point_cloud."""
         obj = MathObject(generator_name="test")
         config = RepresentationConfig(type=RepresentationType.WEIGHTED_CLOUD)
         with pytest.raises(ValueError, match="WEIGHTED_CLOUD requires a point_cloud"):
