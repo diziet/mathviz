@@ -1,8 +1,8 @@
 """Tests for Bour's minimal surface generator.
 
-Covers: mesh validity, different n values produce distinct surfaces,
-registration, representation, determinism, parameter validation,
-and bounding box.
+The tests check mesh validity, registration, representation, determinism,
+parameter validation, and the bounding box. They also check that different
+values of n produce distinct surfaces.
 """
 
 import numpy as np
@@ -15,7 +15,7 @@ from mathviz.generators.parametric.bour_surface import BourSurfaceGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register the Bour surface generator."""
+    """Reset the registry and register the Bour surface generator."""
     clear_registry(suppress_discovery=True)
     register(BourSurfaceGenerator)
     yield
@@ -26,7 +26,7 @@ def _clean_registry():
 
 
 def test_default_produces_nonempty_mesh() -> None:
-    """Generator produces a valid, non-empty mesh at defaults."""
+    """Default parameters produce a valid, non-empty mesh."""
     gen = BourSurfaceGenerator()
     obj = gen.generate(grid_resolution=32)
     obj.validate_or_raise()
@@ -85,7 +85,7 @@ def test_registered_and_discoverable() -> None:
 
 
 def test_alias_discoverable() -> None:
-    """Generator is discoverable via the bour alias."""
+    """The registry returns BourSurfaceGenerator for the alias bour."""
     found = get_generator("bour")
     assert found is BourSurfaceGenerator
 
@@ -94,7 +94,7 @@ def test_alias_discoverable() -> None:
 
 
 def test_default_representation_surface_shell() -> None:
-    """Default representation is SURFACE_SHELL."""
+    """The default representation is SURFACE_SHELL."""
     gen = BourSurfaceGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.SURFACE_SHELL
@@ -104,7 +104,7 @@ def test_default_representation_surface_shell() -> None:
 
 
 def test_metadata_recorded() -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object records the generator name, category, and parameters."""
     gen = BourSurfaceGenerator()
     obj = gen.generate(grid_resolution=16)
     assert obj.generator_name == "bour_surface"
@@ -115,7 +115,7 @@ def test_metadata_recorded() -> None:
 
 
 def test_seed_recorded() -> None:
-    """Seed is recorded in MathObject."""
+    """MathObject stores the seed."""
     gen = BourSurfaceGenerator()
     obj = gen.generate(seed=777, grid_resolution=16)
     assert obj.seed == 777
@@ -125,7 +125,7 @@ def test_seed_recorded() -> None:
 
 
 def test_determinism() -> None:
-    """Same seed and params produce identical geometry."""
+    """The same seed and parameters produce identical geometry."""
     gen = BourSurfaceGenerator()
     obj1 = gen.generate(seed=42, grid_resolution=16)
     obj2 = gen.generate(seed=42, grid_resolution=16)
@@ -158,14 +158,14 @@ def test_vertices_within_bounding_box() -> None:
 
 
 def test_invalid_n_raises() -> None:
-    """n below minimum raises ValueError."""
+    """generate raises ValueError when n is below the minimum."""
     gen = BourSurfaceGenerator()
     with pytest.raises(ValueError, match="n must be"):
         gen.generate(params={"n": 0})
 
 
 def test_invalid_r_max_raises() -> None:
-    """Non-positive r_max raises ValueError."""
+    """generate raises ValueError when r_max is zero or negative."""
     gen = BourSurfaceGenerator()
     with pytest.raises(ValueError, match="r_max must be positive"):
         gen.generate(params={"r_max": 0.0})
@@ -184,7 +184,7 @@ def test_invalid_grid_resolution_raises() -> None:
 
 
 def test_r_max_affects_extent() -> None:
-    """Larger r_max produces larger mesh extent."""
+    """Increasing r_max increases the mesh extent."""
     gen = BourSurfaceGenerator()
     obj_small = gen.generate(params={"r_max": 0.5}, grid_resolution=16)
     obj_large = gen.generate(params={"r_max": 2.0}, grid_resolution=16)
