@@ -1,7 +1,7 @@
 """Tests for the rose surface generator.
 
-Covers symmetric petal patterns for integer k1, distinct geometries for
-different k1/k2 combinations, registration, and rendering.
+The tests check petal symmetry for integer k1 values, distinct geometries
+for different k1/k2 combinations, registration, and rendering.
 """
 
 import numpy as np
@@ -14,7 +14,7 @@ from mathviz.generators.parametric.rose_surface import RoseSurfaceGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register the rose surface generator for each test."""
+    """Reset the registry and register the rose surface generator for each test."""
     clear_registry(suppress_discovery=True)
     register(RoseSurfaceGenerator)
     yield
@@ -23,7 +23,7 @@ def _clean_registry():
 
 @pytest.fixture()
 def default_obj():
-    """Generate rose surface with default parameters at low resolution."""
+    """Generate a rose surface at low resolution with default parameters."""
     gen = RoseSurfaceGenerator()
     return gen.generate(grid_resolution=32)
 
@@ -34,7 +34,7 @@ def default_obj():
 
 
 def test_integer_k1_produces_valid_mesh(default_obj) -> None:
-    """Integer k1 produces a valid, non-empty mesh."""
+    """The generator produces a valid, non-empty mesh when k1 is an integer."""
     default_obj.validate_or_raise()
     assert default_obj.mesh is not None
     assert len(default_obj.mesh.vertices) > 0
@@ -42,13 +42,13 @@ def test_integer_k1_produces_valid_mesh(default_obj) -> None:
 
 
 def test_integer_k1_symmetric_petals() -> None:
-    """For k1 = 2, 3 and 5, the mean x and mean y of the vertices are
-    within 0.05 of 0."""
+    """For k1 = 2, 3 and 5, the mean x coordinate and the mean y coordinate
+    of the vertices are each within 0.05 of 0."""
     gen = RoseSurfaceGenerator()
     for k1 in (2, 3, 5):
         obj = gen.generate(params={"k1": k1, "k2": 2}, grid_resolution=64)
         verts = obj.mesh.vertices
-        # Centroid xy should be near origin (symmetric pattern)
+        # For a symmetric pattern, the centroid should be near the origin in the xy-plane.
         centroid_x = np.mean(verts[:, 0])
         centroid_y = np.mean(verts[:, 1])
         assert abs(centroid_x) < 0.05, f"k1={k1}: centroid_x={centroid_x:.4f}"
@@ -56,7 +56,7 @@ def test_integer_k1_symmetric_petals() -> None:
 
 
 def test_different_k1_produce_different_vertex_counts() -> None:
-    """Different k1 values produce different geometries (vertex positions)."""
+    """Different k1 values produce different vertex positions."""
     gen = RoseSurfaceGenerator()
     obj_2 = gen.generate(params={"k1": 2}, grid_resolution=32)
     obj_5 = gen.generate(params={"k1": 5}, grid_resolution=32)
@@ -77,7 +77,7 @@ def test_different_k2_produce_distinct_geometry() -> None:
 
 
 def test_different_k1_k2_combinations_distinct() -> None:
-    """Various k1/k2 combinations produce mutually distinct geometries."""
+    """Each tested k1/k2 combination produces a distinct geometry."""
     gen = RoseSurfaceGenerator()
     combos = [(2, 3), (3, 2), (5, 1), (4, 4)]
     objects = [
@@ -110,7 +110,7 @@ def test_default_representation_surface_shell() -> None:
 
 
 def test_metadata_recorded(default_obj) -> None:
-    """Generator name, category, and parameters are recorded."""
+    """The generated object stores the generator name, category, and parameters."""
     assert default_obj.generator_name == "rose_surface"
     assert default_obj.category == "parametric"
     assert isinstance(default_obj.parameters, dict)
@@ -119,14 +119,14 @@ def test_metadata_recorded(default_obj) -> None:
 
 
 def test_seed_recorded() -> None:
-    """Seed is recorded in MathObject."""
+    """MathObject stores the seed."""
     gen = RoseSurfaceGenerator()
     obj = gen.generate(seed=777, grid_resolution=16)
     assert obj.seed == 777
 
 
 def test_determinism() -> None:
-    """Same seed and params produce identical geometry."""
+    """The same seed and parameters produce identical geometry."""
     gen = RoseSurfaceGenerator()
     obj1 = gen.generate(seed=42, grid_resolution=16)
     obj2 = gen.generate(seed=42, grid_resolution=16)
@@ -166,14 +166,14 @@ def test_vertices_within_bounding_box(default_obj) -> None:
 
 
 def test_k1_below_minimum_raises() -> None:
-    """k1 below minimum raises ValueError."""
+    """The generator raises ValueError if k1 is below the minimum."""
     gen = RoseSurfaceGenerator()
     with pytest.raises(ValueError, match="k1"):
         gen.generate(params={"k1": 0})
 
 
 def test_k2_below_minimum_raises() -> None:
-    """k2 below minimum raises ValueError."""
+    """The generator raises ValueError if k2 is below the minimum."""
     gen = RoseSurfaceGenerator()
     with pytest.raises(ValueError, match="k2"):
         gen.generate(params={"k2": 0})
