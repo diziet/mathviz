@@ -57,7 +57,7 @@ export function buildGallery(galleryContainer, items, onSelect) {
     if (!item) return false;
     _highlightCard(grid, name);
     selectedName = name;
-    /* If another category's filter hides the card, switch the filter to All */
+    /* Switch the filter to All if the active category hides the selected card. */
     if (activeCategory !== ALL_CATEGORY && item.category !== activeCategory) {
       activeCategory = ALL_CATEGORY;
       _updateFilterHighlight(filterBar, activeCategory);
@@ -76,8 +76,8 @@ export function buildGallery(galleryContainer, items, onSelect) {
 }
 
 /**
- * Parse the query string for a `name` parameter.
- * @returns {string|null}
+ * Read the `name` parameter from the query string.
+ * @returns {string|null} The parameter value, or null if the parameter is missing or empty.
  */
 export function getQueryParamName() {
   const params = new URLSearchParams(window.location.search);

@@ -1,5 +1,5 @@
 /**
- * Turntable GIF/WebM export for the static demo page.
+ * Export the static demo page's turntable animation as a GIF or WebM file.
  */
 
 /** Render a single frame at a given orbital angle. */
@@ -36,7 +36,7 @@ function _updateProgress(i, totalFrames, progressText, progressFill, scale) {
   progressFill.style.width = Math.round(((i + 1) / totalFrames) * scale) + '%';
 }
 
-/** Export turntable as WebM video. */
+/** Export the turntable animation as a WebM video. */
 async function _exportWebM(ctx, cfg) {
   const {totalFrames, fps, anglePerFrame, pivotTarget, radius, startAngle, camY, progressText, progressFill} = cfg;
   const stream = ctx.renderer.domElement.captureStream(0);
@@ -66,7 +66,7 @@ async function _exportWebM(ctx, cfg) {
   }
 }
 
-/** Export turntable as animated GIF. */
+/** Export the turntable animation as an animated GIF. */
 async function _exportGIF(ctx, cfg) {
   const {totalFrames, fps, anglePerFrame, pivotTarget, radius, startAngle, camY,
     progressText, progressFill, exportWidth, exportHeight} = cfg;
