@@ -21,7 +21,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> Generator[None, None, None]:
-    """Register torus if missing; reset the cache before and after the test."""
+    """Register torus if the registry lacks it. Reset the cache before and after the test."""
     _ensure_torus_registered()
     reset_cache()
     yield
@@ -43,10 +43,10 @@ def preview_html(client: TestClient) -> str:
 
 
 class TestCompareModeToggle:
-    """Tests for the compare mode toggle control."""
+    """Tests for the compare mode toggle."""
 
     def test_compare_mode_select_exists(self, preview_html: str) -> None:
-        """Preview HTML contains a compare mode toggle dropdown."""
+        """The preview HTML includes a dropdown for switching compare modes."""
         assert 'id="compare-mode"' in preview_html
 
     def test_compare_mode_has_single_option(self, preview_html: str) -> None:
@@ -63,7 +63,7 @@ class TestCompareModeToggle:
 
 
 class TestViewportSplitting:
-    """Tests for viewport splitting with setViewport/setScissor."""
+    """Tests for splitting the viewport with setViewport and setScissor."""
 
     def test_2x2_creates_4_viewports(self, preview_html: str) -> None:
         """Preview HTML contains setViewport, setScissor and
@@ -75,7 +75,7 @@ class TestViewportSplitting:
     def test_3x3_creates_9_viewports(self, preview_html: str) -> None:
         """Preview HTML contains getGridDimension and '3x3'."""
         assert "getGridDimension" in preview_html
-        # 3x3 returns dim=3, so 3*3=9 panels
+        # For 3x3, getGridDimension returns dim=3, so the grid has 3*3=9 panels.
         assert "'3x3'" in preview_html
 
     def test_viewport_uses_scissor_test(self, preview_html: str) -> None:
@@ -84,7 +84,7 @@ class TestViewportSplitting:
 
 
 class TestSharedCamera:
-    """Tests for shared camera across all viewports."""
+    """All viewports share one camera."""
 
     def test_all_viewports_share_camera(self, preview_html: str) -> None:
         """All viewports share the same camera object in the render loop."""
@@ -100,7 +100,7 @@ class TestSharedCamera:
 
 
 class TestPerPanelScenes:
-    """Tests for independent per-panel scenes."""
+    """Each panel has its own scene."""
 
     def test_each_panel_has_own_scene(self, preview_html: str) -> None:
         """Preview HTML contains createPanelScene and new THREE.Scene()."""
@@ -108,14 +108,14 @@ class TestPerPanelScenes:
         assert "new THREE.Scene()" in preview_html
 
     def test_panel_data_has_scene(self, preview_html: str) -> None:
-        """Panel data structure includes its own scene."""
+        """Each panel's data includes its own scene."""
         panel_fn = preview_html.split("function createPanelData")[1].split(
             "function"
         )[0]
         assert "scene: createPanelScene()" in panel_fn
 
     def test_panel_data_has_mesh_and_cloud(self, preview_html: str) -> None:
-        """Panel data has independent meshGroup and cloudPoints."""
+        """Each panel has its own meshGroup and cloudPoints fields."""
         panel_fn = preview_html.split("function createPanelData")[1].split(
             "function"
         )[0]
@@ -124,7 +124,7 @@ class TestPerPanelScenes:
 
 
 class TestPanelOverlay:
-    """Tests for per-panel parameter overlay."""
+    """Tests for each panel's parameter overlay."""
 
     def test_panel_overlay_created_for_each_viewport(
         self, preview_html: str,
@@ -155,8 +155,8 @@ class TestExitCompareMode:
     """Tests for exiting compare mode."""
 
     def test_exit_returns_to_single_view(self, preview_html: str) -> None:
-        """exitCompareMode refers to comparePanels[0] and sets state.compareMode
-        = null."""
+        """exitCompareMode refers to comparePanels[0] and sets
+        state.compareMode to null."""
         assert "exitCompareMode" in preview_html
         exit_fn = preview_html.split("function exitCompareMode")[1].split(
             "/* Compare mode toggle */"
@@ -165,7 +165,7 @@ class TestExitCompareMode:
         assert "state.compareMode = null" in exit_fn
 
     def test_exit_cleans_up_panel_dom(self, preview_html: str) -> None:
-        """exitCompareMode's body contains removeAllPanelDOM."""
+        """The body of exitCompareMode contains removeAllPanelDOM."""
         exit_fn = preview_html.split("function exitCompareMode")[1].split(
             "/* Compare mode toggle */"
         )[0]
@@ -173,7 +173,7 @@ class TestExitCompareMode:
 
 
 class TestSharedControls:
-    """Tests for shared controls applying to all panels."""
+    """Shared controls apply to all panels."""
 
     def test_view_mode_applies_to_all_panels(self, preview_html: str) -> None:
         """Preview HTML contains applyViewModeToAllPanels."""
@@ -206,7 +206,7 @@ class TestPanelLabels:
 
 
 class TestPanelIndependence:
-    """Tests for per-panel params and regeneration."""
+    """Tests for each panel's parameters and regeneration."""
 
     def test_per_panel_regeneration(self, preview_html: str) -> None:
         """regeneratePanel exists, and its body refers to panel.scene."""
@@ -235,7 +235,7 @@ class TestPanelIndependence:
 
 
 class TestPanelSpinner:
-    """Tests for per-panel loading spinner."""
+    """Tests for each panel's loading spinner."""
 
     def test_panel_spinner_exists(self, preview_html: str) -> None:
         """Preview HTML contains panel-spinner."""
@@ -250,15 +250,15 @@ class TestCompareState:
     """Tests for compare mode state management."""
 
     def test_state_has_compare_mode(self, preview_html: str) -> None:
-        """State object has a compareMode field."""
+        """The state object has a compareMode field."""
         assert "compareMode:" in preview_html
 
     def test_state_has_compare_panels(self, preview_html: str) -> None:
-        """State object has a comparePanels array."""
+        """The state object has a comparePanels array."""
         assert "comparePanels:" in preview_html
 
     def test_enter_compare_populates_panels(self, preview_html: str) -> None:
-        """enterCompareMode's body contains createPanelData and
+        """The body of enterCompareMode contains createPanelData and
         state.comparePanels."""
         enter_fn = preview_html.split("async function enterCompareMode")[1].split(
             "function exitCompareMode"
