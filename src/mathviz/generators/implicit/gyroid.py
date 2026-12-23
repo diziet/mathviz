@@ -19,12 +19,12 @@ from mathviz.shared.marching_cubes import SpatialBounds
 class GyroidGenerator(TPMSGeneratorBase):
     """Implicit gyroid surface generator.
 
-    Evaluates the gyroid scalar field sin(x)cos(y) + sin(y)cos(z) +
-    sin(z)cos(x) on an N³ voxel grid and extracts the isosurface via
-    marching cubes. Cost is O(N³) in voxel_resolution.
+    The generator evaluates the gyroid scalar field sin(x)cos(y) + sin(y)cos(z) +
+    sin(z)cos(x) on an N³ voxel grid. It uses marching cubes to extract the
+    isosurface. The cost is O(N³), where N is voxel_resolution.
 
-    Seed has no effect on output; the gyroid is fully deterministic
-    for given periods and voxel_resolution.
+    For fixed periods and voxel_resolution, the generator always produces
+    the same gyroid regardless of seed.
     """
 
     name = "gyroid"
