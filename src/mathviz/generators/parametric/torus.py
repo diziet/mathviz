@@ -28,7 +28,7 @@ def _evaluate_torus(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Evaluate the torus parametric surface f(u, v) -> (x, y, z).
 
-    u, v are 2D arrays from meshgrid, both in [0, 2*pi).
+    u and v are 2D arrays from meshgrid with values in [0, 2*pi).
     """
     x = (major_radius + minor_radius * np.cos(v)) * np.cos(u)
     y = (major_radius + minor_radius * np.cos(v)) * np.sin(u)
@@ -39,8 +39,8 @@ def _evaluate_torus(
 def _build_wrapped_grid_faces(resolution: int) -> np.ndarray:
     """Build triangle faces for a periodic grid that wraps in both u and v.
 
-    For an N×N grid of vertices (no duplicated boundary), each cell produces
-    two triangles, wrapping indices with modulo.
+    The N×N grid has no duplicate boundary vertices. Each cell produces
+    two triangles. Indices wrap modulo N in both directions.
     """
     n = resolution
     row = np.arange(n)
@@ -143,7 +143,7 @@ class TorusGenerator(GeneratorBase):
 def _validate_params(
     major_radius: float, minor_radius: float, grid_resolution: int,
 ) -> None:
-    """Validate torus parameters, raising ValueError for invalid inputs."""
+    """Raise ValueError if any torus parameter is invalid."""
     if major_radius <= 0:
         raise ValueError(
             f"major_radius must be positive, got {major_radius}"
@@ -168,7 +168,7 @@ def _validate_params(
 def _generate_torus_mesh(
     major_radius: float, minor_radius: float, grid_resolution: int,
 ) -> Mesh:
-    """Build a triangle mesh for a torus from parametric evaluation."""
+    """Build a triangle mesh by evaluating the parametric torus surface."""
     n = grid_resolution
     u_vals = np.linspace(0, 2 * np.pi, n, endpoint=False)
     v_vals = np.linspace(0, 2 * np.pi, n, endpoint=False)
