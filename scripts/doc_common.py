@@ -30,7 +30,7 @@ COMMENT_CLOSE = "-->"
 STRIKE = "~~"
 RULE_LINE = re.compile(r"^([^\s#:=][^#:=]*?)\s*::?(?!=)")
 INCLUDE_LINE = re.compile(r"^-?s?include\s+(.+)$")
-# Conditional lines inside a recipe do not end it (GNU make reads through them).
+# GNU make continues reading a recipe across conditional lines.
 TRANSPARENT_LINE = re.compile(
     r"^\s*(?:$|#|ifeq\b|ifneq\b|ifdef\b|ifndef\b|else\b|endif\b)"
 )
@@ -38,7 +38,7 @@ TRANSPARENT_LINE = re.compile(
 
 @dataclass(frozen=True)
 class CodeSpan:
-    """One inline code span: its 1-based line, its text, and whether it is struck."""
+    """An inline code span records its 1-based line number, text and strikethrough status."""
 
     line: int
     text: str
@@ -46,12 +46,12 @@ class CodeSpan:
 
 
 def is_excluded(relative: str) -> bool:
-    """True when a repo-relative path lies in a fixtures, generated or data tree."""
+    """Return True if the repo-relative path is under a fixtures, generated or data directory."""
     return any(part in EXCLUDED_DIR_NAMES for part in relative.split("/")[:-1])
 
 
 def git_lines(root: Path, command: str, *args: str) -> list[str]:
-    """Run `git <command> -z <args>` in `root`; return the non-empty entries."""
+    """Run `git <command> -z <args>` in `root` and return the non-empty entries."""
     output = subprocess.run(
         ["git", command, "-z", *args],
         cwd=root,
@@ -63,20 +63,20 @@ def git_lines(root: Path, command: str, *args: str) -> list[str]:
 
 
 def keep_doc(root: Path, relative: str) -> bool:
-    """True for a regular .md file outside excluded trees; symlinks are skipped."""
+    """Return True for a regular .md file outside excluded directories. Skip symlinks."""
     path = root / relative
     return not is_excluded(relative) and not path.is_symlink() and path.is_file()
 
 
 def list_docs(root: Path) -> list[str]:
-    """Return tracked .md paths outside excluded trees, sorted."""
+    """Return sorted paths to tracked .md files outside excluded directories."""
     return sorted(
         rel for rel in git_lines(root, "ls-files", "--", "*.md") if keep_doc(root, rel)
     )
 
 
 def _fenced_ranges(text: str) -> list[tuple[int, int]]:
-    """Return [start, end) offsets of fenced code blocks, fence lines included."""
+    """Return [start, end) offsets for fenced code blocks, including the fence lines."""
     ranges: list[tuple[int, int]] = []
     offset = 0
     fence = ""
@@ -140,7 +140,7 @@ def _inline_spans(text: str) -> list[tuple[int, int, str]]:
 
 
 def _merge(ranges: list[tuple[int, int]]) -> list[tuple[int, int]]:
-    """Sort ranges and merge overlaps, so `_inside` can bisect them."""
+    """Sort ranges and merge overlaps so `_inside` can use binary search."""
     merged: list[tuple[int, int]] = []
     for start, end in sorted(ranges):
         if merged and start < merged[-1][1]:
@@ -172,7 +172,7 @@ def _comment_ranges(text: str, spans: list[tuple[int, int]]) -> list[tuple[int, 
 
 
 def _struck_ranges(text: str, skip: list[tuple[int, int]]) -> list[tuple[int, int]]:
-    """Pair `~~` markers outside code and comments, per paragraph, into ranges."""
+    """Pair `~~` markers within each paragraph to form ranges. Skip markers in code and comments."""
     ranges: list[tuple[int, int]] = []
     block_start = 0
     for block_end in [m.start() for m in BLANK_LINES.finditer(text)] + [len(text)]:
@@ -237,10 +237,10 @@ def _makefile_lines(root: Path, name: str, seen: set[str]) -> list[str]:
 
 
 def makefile_rules(root: Path, name: str = "Makefile") -> dict[str, list[str]]:
-    """Map each explicit Makefile target to its recipe lines (tab prefix removed).
+    """Map each explicit Makefile target to its recipe lines without the leading tab.
 
-    Special targets (leading `.`), pattern rules (`%`) and computed names (`$`) are
-    skipped. Lines inside `define` blocks are ignored.
+    Skip special targets (leading `.`), pattern rules (`%`) and computed names (`$`).
+    Ignore lines inside `define` blocks.
     """
     rules: dict[str, list[str]] = {}
     current: list[str] = []
