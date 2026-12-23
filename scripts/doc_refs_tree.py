@@ -47,8 +47,8 @@ def path_candidate(token: str) -> str | None:
     token = LINE_SUFFIX.sub("", token.split("::", 1)[0])
     if any(mark in token for mark in ("...", "…", "://")):
         return None
-    # `../x` is relative to a directory the doc does not name: the doc's own
-    # directory in a link, the shell's working directory in a command.
+    # The doc does not name the base directory for `../x`. Links use the doc's
+    # directory. Commands use the shell's working directory.
     if token.startswith(("/", "~", "$", "-", "../", *NOT_PATH_PREFIXES)):
         return None
     token = PLACEHOLDER.sub("*", token).removeprefix("./")
@@ -62,14 +62,14 @@ def path_candidate(token: str) -> str | None:
 
 @dataclass(frozen=True)
 class TreeIndex:
-    """The repo's files and directories, and every component-aligned suffix of them."""
+    """Index repo files, directories and all path suffixes that start at a component boundary."""
 
     entries: frozenset[str]
     suffixes: dict[str, str]
 
     @classmethod
     def build(cls, root: Path) -> TreeIndex:
-        """Index tracked files plus untracked files git does not ignore."""
+        """Index tracked files and untracked files that Git does not ignore."""
         listed = git_lines(
             root, "ls-files", "--cached", "--others", "--exclude-standard"
         )
@@ -88,7 +88,7 @@ class TreeIndex:
         return cls(frozenset(entries), suffixes)
 
     def locate(self, candidate: str, doc: str) -> str | None:
-        """Return the entry a path candidate names, or None when nothing matches."""
+        """Return the entry that matches the path candidate or None if no entry matches."""
         wanted = candidate.rstrip("/")
         options = [wanted]
         doc_dir = posixpath.dirname(doc)
@@ -138,11 +138,11 @@ def _ignore_query(root: Path, probe: str) -> str:
 
 
 def ignored_paths(root: Path, paths: list[str]) -> set[str]:
-    """Return the subset of `paths` that git ignores, in one `git check-ignore` call.
+    """Return the subset of `paths` that Git ignores in one `git check-ignore` call.
 
-    A path beyond a symlink is asked about as the symlink (see `_ignore_query`).
-    Exit 1 means nothing matched. Any other failure returns an empty set, so the
-    check fails toward reporting a path rather than hiding it.
+    For a path beyond a symlink, check the symlink itself (see `_ignore_query`).
+    Exit code 1 means no paths matched. On any other failure, return an empty set
+    so the check reports missing paths even if Git might ignore them.
     """
     if not paths:
         return set()

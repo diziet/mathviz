@@ -27,7 +27,7 @@ EXIT_LOCK_FAILED = 97
 
 
 def lock_path() -> Path:
-    """Return the lock file path: $MATHVIZ_GATE_LOCK, else $TMPDIR/<LOCK_NAME>."""
+    """Return $MATHVIZ_GATE_LOCK if nonempty. Otherwise, return $TMPDIR/<LOCK_NAME>."""
     override = os.environ.get(LOCK_ENV)
     if override:
         return Path(override)
