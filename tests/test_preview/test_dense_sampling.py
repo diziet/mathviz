@@ -29,7 +29,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> None:
-    """Register torus if missing; reset the cache before and after the test."""
+    """Register torus if it is missing. Reset the cache before and after the test."""
     _ensure_torus_registered()
     reset_cache()
     yield
@@ -68,11 +68,11 @@ def _generate(client: TestClient, **overrides: Any) -> dict[str, Any]:
 
 
 class TestPostTransformSamplingDensity:
-    """Post-transform sampling produces more points than pre-transform."""
+    """Post-transform sampling produces more points than pre-transform sampling."""
 
     def test_dense_produces_more_points(self, client: TestClient) -> None:
-        """The post_transform cloud has more points than the default cloud, if
-        any."""
+        """If default sampling produces a cloud, the post_transform cloud
+        has more points than the default cloud."""
         # Default sampling (pre-transform)
         default_data = _generate(client)
         default_id = default_data["geometry_id"]
@@ -90,17 +90,17 @@ class TestPostTransformSamplingDensity:
         dense_cloud = dense_entry.math_object.point_cloud
 
         assert dense_cloud is not None
-        # Torus in physical space (~63k mm²) should produce far more
-        # points than in abstract space (~24 unit²)
+        # Sampling the torus in physical space (~63k mm²) should produce far more
+        # points than sampling it in abstract space (~24 unit²).
         if default_cloud is not None:
             assert len(dense_cloud.points) > len(default_cloud.points)
         else:
-            # Even if default has no cloud, dense must have one
+            # Dense sampling must produce a nonempty cloud even if default sampling produces none.
             assert len(dense_cloud.points) > 0
 
 
 class TestDenseSampleCap:
-    """Sample count is capped at the configured maximum."""
+    """The sample count cannot exceed the configured maximum."""
 
     def test_sample_count_capped(self, client: TestClient) -> None:
         """Dense sampling never exceeds MAX_DENSE_SAMPLES."""
@@ -115,7 +115,7 @@ class TestDenseSampleCap:
 
 
 class TestExistingViewModesUnaffected:
-    """Existing view modes are unaffected by the dense cloud addition."""
+    """Adding Dense Cloud leaves existing view modes unchanged."""
 
     def test_default_sampling_unchanged(self, client: TestClient) -> None:
         """A request with no sampling field returns a geometry_id and a mesh or
@@ -130,14 +130,14 @@ class TestExistingViewModesUnaffected:
         assert '<option value="shaded">' in html
 
     def test_vertex_still_default(self, client: TestClient) -> None:
-        """Vertex Cloud is still the default selected view mode."""
+        """Vertex Cloud is still selected by default."""
         html = _get_html(client)
         match = re.search(r'<option\s+value="vertex"[^>]*>', html)
         assert match is not None
         assert "selected" in match.group(0)
 
     def test_dense_option_present(self, client: TestClient) -> None:
-        """The dense cloud option is present in the dropdown."""
+        """The dropdown includes Dense Cloud."""
         html = _get_html(client)
         assert '<option value="dense">Dense Cloud</option>' in html
 
@@ -152,7 +152,7 @@ class TestDenseCacheKeySeparation:
     """Cache keys differ between normal and dense sampling."""
 
     def test_cache_keys_differ(self) -> None:
-        """Same params with different sampling produce different cache keys."""
+        """Changing the sampling mode changes the cache key even when params stay the same."""
         params: dict[str, Any] = {"major_radius": 1.0, "minor_radius": 0.4}
         container = Container()
         container_kwargs = {
@@ -184,7 +184,7 @@ class TestDenseCacheKeySeparation:
         assert key_with == key_without
 
     def test_server_caches_separately(self, client: TestClient) -> None:
-        """Server stores dense and default results under different keys."""
+        """The server stores dense and default results under different cache keys."""
         default_data = _generate(client)
         dense_data = _generate(client, sampling="post_transform")
 

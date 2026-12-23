@@ -1,4 +1,4 @@
-"""Tests for Enter key triggering regeneration in preview UI input fields."""
+"""Pressing Enter in a preview UI input field triggers regeneration."""
 
 import re
 from typing import Generator
@@ -25,7 +25,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> Generator[None, None, None]:
-    """Register torus if missing; reset the cache before and after the test."""
+    """Register torus if the registry lacks it. Reset the cache before and after the test."""
     _ensure_torus_registered()
     reset_cache()
     yield
@@ -73,7 +73,7 @@ def test_enter_on_seed_triggers_generation(preview_html: str) -> None:
     """handleEnterKey is set on #controls, and the script calls applyGenerator(currentGen,
     parseSeed())."""
     script = _extract_script(preview_html)
-    # handleEnterKey is called with the controls panel element
+    # The script passes the controls panel element to handleEnterKey.
     assert re.search(
         r"handleEnterKey\s*\(\s*document\.getElementById\s*\(\s*['\"]controls['\"]\s*\)",
         script,
@@ -87,14 +87,14 @@ def test_enter_on_seed_triggers_generation(preview_html: str) -> None:
 def test_enter_on_container_input_triggers_regeneration(
     preview_html: str,
 ) -> None:
-    """Container panel Enter handler triggers regeneration via applyParams."""
+    """The Enter key handler for the container panel calls applyParams to regenerate the preview."""
     script = _extract_script(preview_html)
     assert re.search(
         r"handleEnterKey\s*\(\s*document\.getElementById\s*\(\s*['\"]container-panel['\"]\s*\)",
         script,
     ), "handleEnterKey not wired to container-panel"
-    # The regex captures the container-panel handler body. It must call
-    # applyParams, which keeps the user's parameter values.
+    # The regex captures the container-panel handler body. The handler must call
+    # applyParams to preserve the user's parameter values.
     container_match = re.search(
         r"handleEnterKey\s*\(\s*document\.getElementById\s*\(\s*['\"]container-panel['\"]\s*\)\s*,\s*\(\)\s*=>\s*\{([^}]+)\}",
         script,
@@ -106,7 +106,7 @@ def test_enter_on_container_input_triggers_regeneration(
 
 
 def test_event_delegation_covers_dynamic_inputs(preview_html: str) -> None:
-    """Param panel uses event delegation via handleEnterKey for dynamic inputs."""
+    """The parameter panel uses handleEnterKey to delegate events for dynamically added inputs."""
     script = _extract_script(preview_html)
     assert re.search(
         r"handleEnterKey\s*\(\s*document\.getElementById\s*\(\s*['\"]param-panel['\"]\s*\)",

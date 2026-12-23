@@ -1,7 +1,7 @@
-"""Tests for point cloud density slider.
+"""Tests for the point cloud density slider.
 
-Verifies that the density slider is present in the preview HTML and
-defaults to 1.0, and that the page script contains the code that applies it.
+The preview HTML includes a density slider that defaults to 1.0.
+The page script contains code that applies the slider value.
 """
 
 import re
@@ -60,7 +60,7 @@ def _extract_js_function(html: str, func_name: str) -> str:
 
 
 def _extract_element(html: str, element_id: str) -> str:
-    """Extract an HTML element tag by id, or fail."""
+    """Extract an HTML tag by id. Fail if the tag is missing."""
     match = re.search(rf'<[^>]*id="{re.escape(element_id)}"[^>]*>', html)
     assert match is not None, f"Element {element_id!r} not found in HTML"
     return match.group(0)
@@ -84,7 +84,7 @@ class TestDensitySliderPresent:
         assert 'step="0.01"' in tag
 
     def test_density_label_exists(self, client: TestClient) -> None:
-        """A section title labeled 'Density' exists."""
+        """The preview has a section titled 'Density'."""
         html = _get_html(client)
         assert 'id="density-control"' in html
         assert ">Density<" in html
@@ -94,7 +94,7 @@ class TestDensitySliderDefault:
     """Tests that the density slider defaults to 1.0 (full density)."""
 
     def test_slider_default_value_is_1(self, client: TestClient) -> None:
-        """Slider HTML attribute defaults to value 1."""
+        """The density slider's HTML tag has value="1" by default."""
         html = _get_html(client)
         tag = _extract_element(html, "density-slider")
         assert 'value="1"' in tag
@@ -135,7 +135,7 @@ class TestDensityOnePercent:
 
 
 class TestDensityPersistsAcrossRegeneration:
-    """Tests that density value persists across regeneration."""
+    """Regeneration preserves the density value."""
 
     def test_density_not_reset_in_clear_scene(self, client: TestClient) -> None:
         """clearScene does not reset state.density."""
@@ -146,7 +146,7 @@ class TestDensityPersistsAcrossRegeneration:
     def test_density_applied_after_display_cloud(
         self, client: TestClient,
     ) -> None:
-        """displayCloud calls applyDensityFilter to apply current density."""
+        """displayCloud calls applyDensityFilter to apply the current density."""
         html = _get_html(client)
         body = _extract_js_function(html, "displayCloud")
         assert "applyDensityFilter()" in body
@@ -165,10 +165,10 @@ class TestDensityPersistsAcrossRegeneration:
 
 
 class TestDensitySliderHiddenWhenNotPoints:
-    """Tests that the density slider is hidden when view mode is not points."""
+    """The density slider is hidden when the view mode is not points."""
 
     def test_density_slider_initially_hidden(self, client: TestClient) -> None:
-        """Density slider starts with display:none (shown when view is points)."""
+        """The density slider starts with display:none. It appears when the view mode is points."""
         html = _get_html(client)
         tag = _extract_element(html, "density-slider")
         assert "display:none" in tag
@@ -197,7 +197,7 @@ class TestInfoPanelDensity:
     def test_update_density_info_function_exists(
         self, client: TestClient,
     ) -> None:
-        """updateDensityInfo function is defined."""
+        """The preview script defines updateDensityInfo."""
         html = _get_html(client)
         assert "function updateDensityInfo(" in html
 
@@ -214,7 +214,7 @@ class TestInfoPanelDensity:
     def test_density_info_updates_info_state(
         self, client: TestClient,
     ) -> None:
-        """updateDensityInfo syncs infoState.points to avoid stale cache."""
+        """updateDensityInfo updates infoState.points so the cached point count stays current."""
         html = _get_html(client)
         body = _extract_js_function(html, "updateDensityInfo")
         assert "infoState.points" in body
@@ -229,7 +229,7 @@ class TestDensityPerformance:
         assert "densityDirty" in html
 
     def test_dynamic_draw_usage_buffer(self, client: TestClient) -> None:
-        """displayCloud sets DynamicDrawUsage for GPU buffer reuse."""
+        """displayCloud sets DynamicDrawUsage so the GPU buffer can be reused."""
         html = _get_html(client)
         body = _extract_js_function(html, "displayCloud")
         assert "DynamicDrawUsage" in body
@@ -245,7 +245,7 @@ class TestDensityPerformance:
 
 
 class TestDensityCompareMode:
-    """Tests that density propagates to compare-mode panels."""
+    """Panels in compare mode receive the density setting."""
 
     def test_compare_mode_density_propagation(
         self, client: TestClient,
@@ -257,6 +257,6 @@ class TestDensityCompareMode:
     def test_update_density_in_panels_function_exists(
         self, client: TestClient,
     ) -> None:
-        """updateDensityInPanels function is defined."""
+        """The preview script defines updateDensityInPanels."""
         html = _get_html(client)
         assert "function updateDensityInPanels()" in html
