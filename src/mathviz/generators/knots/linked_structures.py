@@ -1,7 +1,7 @@
-"""Multi-component linked structure generators: Borromean rings and chain links.
+"""Generators for Borromean rings and chain links.
 
-These generators produce several closed curves that are topologically
-linked.
+Each generator produces several closed curves that form a topological
+link.
 """
 
 import logging
@@ -32,10 +32,10 @@ def _validate_thickness(name: str, value: float) -> None:
 def _compute_borromean_ring(
     axis: int, radius: float, num_points: int,
 ) -> np.ndarray:
-    """Compute a single Borromean ring in an orthogonal plane.
+    """Compute one Borromean ring in one of three orthogonal planes.
 
-    Each ring is an ellipse slightly deformed to create mutual linking.
-    axis: 0=xy-plane, 1=xz-plane, 2=yz-plane.
+    A slight deformation of each ellipse links the rings.
+    axis selects the xy-plane (0), xz-plane (1), or yz-plane (2).
     """
     t = np.linspace(0.0, 2.0 * np.pi, num_points, endpoint=False)
     # Slight deformation amplitude to create the linking
@@ -85,7 +85,7 @@ def _compute_chain_link(
 
 @register
 class BorromeanRingsGenerator(GeneratorBase):
-    """Three mutually linked rings where no two are directly linked."""
+    """Three rings form a link, but no two rings are linked on their own."""
 
     name = "borromean_rings"
     category = "knots"

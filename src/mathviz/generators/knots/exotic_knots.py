@@ -1,7 +1,7 @@
-"""Exotic single-component knot generators: pretzel knot and cinquefoil knot.
+"""Generators for two exotic single-component knots.
 
-The pretzel knot is a (p, q) pretzel knot parameterization. The cinquefoil
-knot is the (2, 5) torus knot rendered as a standalone generator.
+The pretzel knot generator uses a (p, q) parameterization. The standalone
+cinquefoil knot generator renders the (2, 5) torus knot.
 """
 
 import logging
@@ -26,12 +26,12 @@ def _compute_pretzel_knot_points(
 ) -> np.ndarray:
     """Compute points on a (p, q) pretzel knot curve.
 
-    Uses a parametric embedding that creates p left-hand twists and
-    q right-hand twists, forming a closed curve in 3-space.
+    The parametric embedding forms a closed curve in 3-space with
+    p left-hand twists and q right-hand twists.
     """
     t = np.linspace(0.0, 2.0 * np.pi, num_points, endpoint=False)
 
-    # Pretzel knot: a curve with p+q lobes, alternating twist directions
+    # The pretzel knot has p+q lobes with alternating twist directions.
     total = p + q
     r = 2.0 + np.cos(total * t)
     x = r * np.cos(t) + 0.5 * np.cos(p * t)
