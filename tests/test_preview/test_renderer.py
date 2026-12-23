@@ -13,8 +13,8 @@ from mathviz.preview.renderer import PYVISTA_INSTALL_MSG, RenderConfig
 
 
 def _sphere_mesh() -> MathObject:
-    """Create a simple sphere-like mesh for testing."""
-    # Icosahedron approximation of a sphere
+    """Create a mesh that approximates a sphere for testing."""
+    # Use an icosahedron to approximate a sphere.
     phi = (1 + np.sqrt(5)) / 2
     raw_verts = np.array(
         [
@@ -33,7 +33,7 @@ def _sphere_mesh() -> MathObject:
         ],
         dtype=np.float64,
     )
-    # Normalize to unit sphere
+    # Normalize the vertices so they lie on the unit sphere.
     norms = np.linalg.norm(raw_verts, axis=1, keepdims=True)
     vertices = raw_verts / norms
 
@@ -67,7 +67,7 @@ def _sphere_mesh() -> MathObject:
 
 
 def _point_cloud_obj() -> MathObject:
-    """Create a simple point cloud MathObject."""
+    """Create a MathObject that contains a point cloud."""
     rng = np.random.default_rng(42)
     points = rng.standard_normal((100, 3)).astype(np.float64)
     cloud = PointCloud(points=points)
@@ -75,7 +75,7 @@ def _point_cloud_obj() -> MathObject:
 
 
 def _make_mock_pyvista() -> MagicMock:
-    """Create a mock pyvista module with required classes and attributes."""
+    """Create a mock pyvista module with the classes and attributes the tests need."""
     mock_pv = MagicMock(spec=ModuleType)
     mock_pv.__name__ = "pyvista"
 
@@ -125,7 +125,7 @@ class TestRenderToPng:
         def _fake_screenshot(path: str) -> None:
             # Write a minimal PNG-like file (non-trivial content)
             with open(path, "wb") as f:
-                # PNG signature + some non-zero bytes
+                # Write the PNG signature followed by zero and non-zero bytes.
                 f.write(b"\x89PNG\r\n\x1a\n")
                 f.write(b"\x00" * 8 + b"\xff" * 100)
 
@@ -156,7 +156,7 @@ class TestRenderToPng:
         output_file = tmp_path / "output.png"
 
         def _fake_screenshot(path: str) -> None:
-            # Write content with mixed byte values (non-trivial)
+            # Write data with a mix of byte values.
             rng = np.random.default_rng(99)
             data = rng.integers(0, 256, size=500, dtype=np.uint8).tobytes()
             with open(path, "wb") as f:
@@ -199,7 +199,7 @@ class TestRender2dProjection:
     """Tests for 2D projection rendering."""
 
     def test_top_projection_creates_file(self, tmp_path: Path) -> None:
-        """2D top projection of a sphere produces output."""
+        """The 2D top projection of a sphere produces an output file."""
         mock_pv = _make_mock_pyvista()
         output_file = tmp_path / "top.png"
 
@@ -223,7 +223,7 @@ class TestRender2dProjection:
         mock_plotter.enable_parallel_projection.assert_called_once()
 
     def test_top_projection_sets_correct_camera(self, tmp_path: Path) -> None:
-        """2D top projection sets camera looking down Z axis."""
+        """The 2D top projection points the camera down the Z axis."""
         mock_pv = _make_mock_pyvista()
         output_file = tmp_path / "top_cam.png"
 
@@ -235,7 +235,7 @@ class TestRender2dProjection:
 
             renderer.render_2d_projection(_sphere_mesh(), output_file, view="top")
 
-        # Top view: camera at (0,0,1) looking at origin
+        # In the top view, the camera at (0,0,1) points toward the origin.
         assert mock_plotter.camera.position == (0, 0, 1)
         assert mock_plotter.camera.focal_point == (0, 0, 0)
         assert mock_plotter.camera.up == (0, 1, 0)
@@ -259,9 +259,9 @@ class TestRender2dProjection:
             assert output_file.exists(), f"View {view} did not produce output"
 
     def test_2d_top_projection_of_sphere_produces_circular_outline(self, tmp_path: Path) -> None:
-        """2D top projection of a unit sphere uses parallel projection and a Z-axis camera.
+        """The 2D top view of a unit sphere uses parallel projection with the camera on the Z axis.
 
-        That view gives a sphere a circular outline.
+        The sphere has a circular outline in this view.
         """
         mock_pv = _make_mock_pyvista()
         output_file = tmp_path / "sphere_top.png"
@@ -298,18 +298,18 @@ class TestRenderConfig:
         assert config.height == 1080
 
     def test_custom_dimensions(self) -> None:
-        """Custom dimensions are respected."""
+        """RenderConfig stores the specified width and height."""
         config = RenderConfig(width=800, height=600)
         assert config.width == 800
         assert config.height == 600
 
     def test_zero_width_raises(self) -> None:
-        """Zero width is rejected."""
+        """RenderConfig raises ValueError if the width is zero."""
         with pytest.raises(ValueError, match="width must be positive"):
             RenderConfig(width=0)
 
     def test_negative_height_raises(self) -> None:
-        """Negative height is rejected."""
+        """RenderConfig raises ValueError if the height is negative."""
         with pytest.raises(ValueError, match="height must be positive"):
             RenderConfig(height=-1)
 
@@ -329,12 +329,12 @@ class TestRenderConfig:
             RenderConfig(style="invalid")
 
     def test_invalid_style_error_lists_valid_options(self) -> None:
-        """Invalid style error lists valid options."""
+        """For an invalid style, the error message lists the valid styles."""
         with pytest.raises(ValueError, match="shaded"):
             RenderConfig(style="bad")
 
     def test_negative_point_size_raises(self) -> None:
-        """Negative point size is rejected."""
+        """RenderConfig raises ValueError if the point size is negative."""
         with pytest.raises(ValueError, match="point_size must be positive"):
             RenderConfig(point_size=-1.0)
 
@@ -345,7 +345,7 @@ class TestRenderStyles:
     def _render_with_style(
         self, tmp_path: Path, style: str, point_size: float = 3.0, suffix: str = ""
     ) -> tuple[MagicMock, Path]:
-        """Render a sphere with the given style, return (mock_plotter, output_path)."""
+        """Render a sphere with the given style and return (mock_plotter, output_path)."""
         mock_pv = _make_mock_pyvista()
         output_file = tmp_path / f"{style}{suffix}.png"
 
@@ -394,7 +394,7 @@ class TestRenderStyles:
         assert call_kwargs.get("render_points_as_spheres") is True
 
     def test_vertex_style_uses_point_size(self, tmp_path: Path) -> None:
-        """Vertex style passes point_size to add_mesh."""
+        """In vertex style, the renderer passes point_size to add_mesh."""
         mock_plotter, _ = self._render_with_style(tmp_path, "vertex", point_size=5.0)
         call_kwargs = mock_plotter.add_mesh.call_args[1]
         assert call_kwargs.get("point_size") == 5.0

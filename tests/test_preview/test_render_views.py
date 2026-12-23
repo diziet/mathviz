@@ -19,7 +19,7 @@ from mathviz.preview.renderer import (
 
 
 def _sphere_mesh() -> MathObject:
-    """Create a simple sphere-like mesh for testing."""
+    """Create a mesh that approximates a sphere for testing."""
     phi = (1 + np.sqrt(5)) / 2
     raw_verts = np.array(
         [
@@ -44,7 +44,7 @@ def _sphere_mesh() -> MathObject:
 
 
 def _make_mock_pyvista() -> MagicMock:
-    """Create a mock pyvista module with required classes and attributes."""
+    """Create a mock pyvista module with the classes and attributes the tests need."""
     mock_pv = MagicMock(spec=ModuleType)
     mock_pv.__name__ = "pyvista"
     mock_pv.PolyData = MagicMock(return_value=MagicMock())
@@ -58,7 +58,7 @@ def _make_mock_pyvista() -> MagicMock:
 
 @pytest.fixture()
 def pyvista_env(tmp_path: Path) -> Iterator[tuple[MagicMock, "ModuleType", Path]]:
-    """Provide a mocked pyvista environment with (mock_plotter, renderer, tmp_path)."""
+    """Mock pyvista and yield (mock_plotter, renderer, tmp_path)."""
     mock_pv = _make_mock_pyvista()
     mock_plotter = mock_pv.Plotter.return_value
     mock_plotter.screenshot.side_effect = lambda p: Path(p).write_bytes(
@@ -73,7 +73,7 @@ def pyvista_env(tmp_path: Path) -> Iterator[tuple[MagicMock, "ModuleType", Path]
 def _render_with_view(
     tmp_path: Path, view: str, use_2d: bool = False
 ) -> tuple[MagicMock, Path]:
-    """Render a sphere with the given view, return (mock_plotter, output_path)."""
+    """Render a sphere with the given view and return (mock_plotter, output_path)."""
     mock_pv = _make_mock_pyvista()
     output_file = tmp_path / f"{view}.png"
     mock_plotter = mock_pv.Plotter.return_value
@@ -123,7 +123,7 @@ class TestViewNameResolution:
         assert len(_VIEW_CAMERAS) == 26
 
     def test_valid_view_names_includes_aliases(self) -> None:
-        """VALID_VIEW_NAMES includes both direct views and aliases."""
+        """VALID_VIEW_NAMES includes direct view names and aliases."""
         assert "side" in VALID_VIEW_NAMES
         assert "angle" in VALID_VIEW_NAMES
         assert "front" in VALID_VIEW_NAMES
@@ -152,7 +152,7 @@ class TestRenderWithView:
         assert front_plotter.camera.position != top_plotter.camera.position
 
     def test_front_right_top_matches_angle(self, tmp_path: Path) -> None:
-        """view="front-right-top" and view="angle" set the same camera position and up."""
+        """view="front-right-top" and view="angle" set the same camera position and up vector."""
         frt_plotter, _ = _render_with_view(tmp_path, "front-right-top")
         angle_plotter, _ = _render_with_view(tmp_path, "angle")
         assert frt_plotter.camera.position == angle_plotter.camera.position
@@ -207,7 +207,7 @@ class TestRender2dWithExpandedViews:
         plotter.enable_parallel_projection.assert_called_once()
 
     def test_render_2d_side_alias_works(self, tmp_path: Path) -> None:
-        """render_2d_projection with view="side" uses the camera position of right."""
+        """render_2d_projection uses the same camera position for view="side" and view="right"."""
         plotter, output_file = _render_with_view(tmp_path, "side", use_2d=True)
         assert output_file.exists()
         expected_pos, expected_up = get_view_camera("right")
@@ -248,7 +248,7 @@ class TestRenderAllViews:
 
 
 class TestCameraPositions:
-    """Tests verifying camera direction vectors match task spec."""
+    """Tests that camera direction vectors match the task specification."""
 
     @pytest.mark.parametrize(
         "view,expected_pos",

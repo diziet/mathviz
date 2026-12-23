@@ -13,7 +13,7 @@ from mathviz.preview.server import app, get_cache, reset_cache
 
 
 def _ensure_generators_registered() -> None:
-    """Re-register test generators if missing from the registry."""
+    """Re-register any test generators missing from the registry."""
     import mathviz.core.generator as gen_mod
 
     gen_mod._discovered = True
@@ -27,7 +27,7 @@ def _ensure_generators_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _setup() -> Generator[None, None, None]:
-    """Register the test generators if missing; reset the cache before and after the test."""
+    """Register any missing test generators. Reset the cache before and after the test."""
     _ensure_generators_registered()
     reset_cache()
     yield
@@ -172,24 +172,24 @@ class TestResolutionHTML:
     """Tests for resolution controls in the preview HTML."""
 
     def test_html_contains_resolution_fields(self, preview_html: str) -> None:
-        """Preview HTML contains resolution input fields container."""
+        """The preview HTML contains a container for the resolution input fields."""
         assert 'id="param-resolution-fields"' in preview_html
 
     def test_html_contains_resolution_section(self, preview_html: str) -> None:
-        """Preview HTML contains resolution section with title."""
+        """The preview HTML contains a section titled Resolution."""
         assert 'id="param-resolution-section"' in preview_html
         assert ">Resolution<" in preview_html
 
     def test_info_panel_has_vertex_count(self, preview_html: str) -> None:
-        """Info panel has vertex count element."""
+        """The info panel has an element for the vertex count."""
         assert 'id="info-vertices"' in preview_html
 
     def test_info_panel_has_face_count(self, preview_html: str) -> None:
-        """Info panel has face count element."""
+        """The info panel has an element for the face count."""
         assert 'id="info-faces"' in preview_html
 
     def test_info_panel_has_point_count(self, preview_html: str) -> None:
-        """Info panel has point count element."""
+        """The info panel has an element for the point count."""
         assert 'id="info-points"' in preview_html
 
     def test_html_populates_resolution_from_api(self, preview_html: str) -> None:
