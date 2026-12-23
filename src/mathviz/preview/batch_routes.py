@@ -1,4 +1,4 @@
-"""Batch generation endpoint for parallel multi-panel rendering."""
+"""Batch generation endpoint that renders multiple panels in parallel."""
 
 import logging
 from typing import Any
@@ -83,7 +83,7 @@ def _get_server_helpers() -> tuple:
 
 @router.post("/api/generate-batch", response_model=BatchResponse)
 def generate_batch(req: BatchRequest) -> BatchResponse:
-    """Run multiple panel generations in parallel."""
+    """Generate multiple panels in parallel."""
     if not req.panels:
         raise HTTPException(status_code=400, detail="Panels list must not be empty.")
 
@@ -99,7 +99,7 @@ def generate_batch(req: BatchRequest) -> BatchResponse:
     cache = get_cache()
     executor = get_executor()
 
-    # Check cache and collect jobs that need generation
+    # Collect generation jobs for panels missing from the cache.
     panel_cache_keys: list[str] = []
     normalized_resolutions: list[dict[str, Any] | None] = []
     jobs: list[dict[str, Any]] = []
@@ -137,7 +137,7 @@ def generate_batch(req: BatchRequest) -> BatchResponse:
         })
         job_panel_indices.append(i)
 
-    # Run uncached panels in parallel
+    # Generate uncached panels in parallel.
     batch_result = None
     panel_errors: dict[int, str] = {}
     if jobs:
