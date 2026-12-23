@@ -1,8 +1,8 @@
 """Gravitational lensing grid generator.
 
-Generates a warped coordinate grid showing spacetime curvature around a
-point mass. Grid lines are deflected using the Schwarzschild deflection
-formula and extruded to 3D using the deflection magnitude as z-displacement.
+The warped coordinate grid shows spacetime curvature around a point mass.
+The generator deflects grid lines using the Schwarzschild deflection formula
+and uses the deflection magnitude as the z-displacement in 3D.
 """
 
 import logging
@@ -66,12 +66,12 @@ def _generate_grid_line(
     mass: float,
     is_horizontal: bool,
 ) -> np.ndarray:
-    """Generate a single deflected grid line (vectorized).
+    """Generate one deflected grid line using vectorized operations.
 
-    For horizontal lines, positions vary along x with fixed y.
-    For vertical lines, positions vary along y with fixed x.
-    Deflection uses softened radius consistently for both magnitude
-    and direction to prevent overshoot near the origin.
+    For horizontal lines, x varies and y stays fixed.
+    For vertical lines, y varies and x stays fixed.
+    Use the softened radius for both the magnitude and direction of
+    deflection to prevent overshoot near the origin.
     """
     if is_horizontal:
         x = positions
@@ -81,7 +81,7 @@ def _generate_grid_line(
         y = positions
 
     r_sq = x * x + y * y
-    # Softened radius used for both magnitude and direction
+    # Use the softened radius for both deflection magnitude and direction.
     r = np.sqrt(r_sq + _SOFTENING * _SOFTENING)
     deflection = mass / r
     inv_r = 1.0 / r
@@ -100,7 +100,7 @@ def _build_grid_curves(
     grid_extent: float,
     grid_points: int,
 ) -> list[Curve]:
-    """Build all deflected grid line curves."""
+    """Build curves for all deflected grid lines."""
     positions = np.linspace(-grid_extent, grid_extent, grid_points)
     line_positions = np.linspace(-grid_extent, grid_extent, grid_lines)
 
@@ -120,7 +120,7 @@ def _build_grid_curves(
 
 @register
 class GravitationalLensingGenerator(GeneratorBase):
-    """Gravitational lensing grid generator showing spacetime curvature."""
+    """Generate a gravitational lensing grid that shows spacetime curvature."""
 
     name = "gravitational_lensing"
     category = "physics"
@@ -150,8 +150,8 @@ class GravitationalLensingGenerator(GeneratorBase):
     ) -> MathObject:
         """Generate a gravitational lensing grid as curves.
 
-        The seed is accepted per the GeneratorBase contract but does not
-        affect the output.
+        The method accepts seed to match the GeneratorBase interface.
+        The value of seed does not affect the output.
         """
         merged = self.get_default_params()
         if params:
@@ -197,5 +197,5 @@ class GravitationalLensingGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return the recommended representation for lensing grid."""
+        """Return the recommended representation for the lensing grid."""
         return RepresentationConfig(type=RepresentationType.TUBE)

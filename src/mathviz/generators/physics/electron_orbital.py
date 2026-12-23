@@ -93,10 +93,10 @@ def _compute_probability_density(
 
 @register
 class ElectronOrbitalGenerator(GeneratorBase):
-    """Hydrogen atom electron orbital probability density isosurface.
+    """Generate a probability density isosurface for a hydrogen electron orbital.
 
-    The seed is accepted for interface conformance but does not affect
-    the output.
+    The generator accepts seed to match the interface. Its value does not
+    affect the output.
     """
 
     name = "electron_orbital"
@@ -122,9 +122,9 @@ class ElectronOrbitalGenerator(GeneratorBase):
     def get_param_ranges(self) -> dict[str, dict[str, float]]:
         """Return exploration ranges for orbital parameters.
 
-        Quantum numbers are interdependent: l must be < n and |m| must
-        be <= l. Callers should use ``get_valid_param_combinations()``
-        to enumerate only valid (n, l, m) tuples.
+        The quantum numbers must satisfy l < n and |m| <= l.
+        Callers should use ``get_valid_param_combinations()`` to enumerate
+        only valid (n, l, m) tuples.
         """
         return {
             "n": {"min": 1, "max": 4, "step": 1},
@@ -137,7 +137,7 @@ class ElectronOrbitalGenerator(GeneratorBase):
     def get_valid_param_combinations(
         max_n: int = 4,
     ) -> list[tuple[int, int, int]]:
-        """Return all valid (n, l, m) tuples up to principal number max_n."""
+        """Return all valid (n, l, m) tuples with principal quantum number n <= max_n."""
         combos: list[tuple[int, int, int]] = []
         for n in range(1, max_n + 1):
             for l in range(n):  # noqa: E741 - quantum number l
@@ -153,8 +153,8 @@ class ElectronOrbitalGenerator(GeneratorBase):
     ) -> MathObject:
         """Generate an electron orbital isosurface mesh.
 
-        The seed is accepted for interface conformance but does not affect
-        the output. The quantum numbers determine the orbital.
+        The quantum numbers determine the orbital. The method accepts seed
+        to match the interface. Its value does not affect the output.
         """
         merged = self.get_default_params()
         if params:
@@ -204,5 +204,5 @@ class ElectronOrbitalGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return SURFACE_SHELL as default representation."""
+        """Return SURFACE_SHELL as the default representation."""
         return RepresentationConfig(type=RepresentationType.SURFACE_SHELL)
