@@ -35,7 +35,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> None:
-    """Register torus if missing; reset the cache before and after the test."""
+    """Register torus if the registry lacks it. Reset the cache before and after the test."""
     _ensure_torus_registered()
     reset_cache()
     yield
@@ -76,7 +76,7 @@ def _small_mesh() -> Mesh:
 
 
 def _sample_small_mesh(voxel_resolution: int = 128, **kwargs: Any) -> MathObject:
-    """Apply resolution-scaled sampling to a small mesh at given resolution."""
+    """Apply resolution-scaled sampling to a small mesh at the given resolution."""
     obj = MathObject(generator_name="test", mesh=_small_mesh())
     return apply_resolution_scaled_sampling(
         obj,
@@ -91,7 +91,7 @@ class TestResolutionScaling:
     """Doubling voxel resolution roughly quadruples point count."""
 
     def test_double_resolution_quadruples_points(self) -> None:
-        """At 2x resolution, point count should be roughly 4x."""
+        """At 2x the default resolution, the point count is roughly 4x the default count."""
         count_default = len(_sample_small_mesh(128).point_cloud.points)
         count_double = len(_sample_small_mesh(256).point_cloud.points)
 
@@ -100,7 +100,7 @@ class TestResolutionScaling:
         assert ratio < 5.0, f"Expected ~4x, got {ratio:.1f}x"
 
     def test_quadruple_resolution_16x_points(self) -> None:
-        """At 4x resolution, point count should be roughly 16x."""
+        """At 4x the default resolution, the point count is roughly 16x the default count."""
         count_default = len(_sample_small_mesh(128).point_cloud.points)
         count_quad = len(_sample_small_mesh(512).point_cloud.points)
 
@@ -110,13 +110,13 @@ class TestResolutionScaling:
 
 
 class TestDefaultResolutionMatchesNormal:
-    """Default resolution gives the same count as empty resolution_kwargs."""
+    """The default resolution gives the same point count as empty resolution_kwargs."""
 
     def test_default_resolution_matches_base_density(self) -> None:
-        """voxel_resolution=128 and empty resolution_kwargs give equal counts."""
+        """voxel_resolution=128 and empty resolution_kwargs give the same point count."""
         obj = MathObject(generator_name="test", mesh=_small_mesh())
 
-        # Resolution-scaled at default resolution (scale=1.0)
+        # The explicit default resolution gives scale=1.0.
         result_scaled = _sample_small_mesh(128)
 
         # Direct call with same default resolution (also scale=1.0)
@@ -169,7 +169,7 @@ class TestSampleCountCap:
         assert len(result.point_cloud.points) <= 100
 
     def test_server_respects_cap(self, client: TestClient) -> None:
-        """Server-side Surface Cloud sampling doesn't exceed the cap."""
+        """The server limits the Surface Cloud point count to the sample cap."""
         data = _generate(
             client,
             sampling="resolution_scaled",
@@ -237,7 +237,7 @@ class TestResolutionScaledCacheKey:
         assert key_dense != key_hd
 
     def test_server_caches_separately(self, client: TestClient) -> None:
-        """Server stores default, dense, and surface under different keys."""
+        """The server caches default, dense, and surface results under separate keys."""
         default_data = _generate(client)
         dense_data = _generate(client, sampling="post_transform")
         hd_data = _generate(client, sampling="resolution_scaled")
@@ -251,24 +251,24 @@ class TestResolutionScaledCacheKey:
 
 
 class TestComputeResolutionScale:
-    """Unit tests for _compute_resolution_scale helper."""
+    """Unit tests for _compute_resolution_scale."""
 
     def test_same_resolution_returns_1(self) -> None:
-        """Same resolution as default produces scale 1.0."""
+        """The scale is 1.0 when the resolution matches the default."""
         scale = _compute_resolution_scale(
             {"voxel_resolution": 128}, {"voxel_resolution": 128},
         )
         assert scale == pytest.approx(1.0)
 
     def test_double_returns_4(self) -> None:
-        """Double resolution produces scale 4.0."""
+        """The scale is 4.0 at twice the default resolution."""
         scale = _compute_resolution_scale(
             {"voxel_resolution": 256}, {"voxel_resolution": 128},
         )
         assert scale == pytest.approx(4.0)
 
     def test_half_returns_quarter(self) -> None:
-        """Half resolution produces scale 0.25."""
+        """The scale is 0.25 at half the default resolution."""
         scale = _compute_resolution_scale(
             {"voxel_resolution": 64}, {"voxel_resolution": 128},
         )
@@ -291,14 +291,14 @@ class TestLegacyViewModeMigration:
     """UiState migrates legacy 'hd_cloud' to 'surface'."""
 
     def test_hd_cloud_migrates_to_surface(self) -> None:
-        """Legacy hd_cloud value is accepted and migrated to surface."""
+        """UiState accepts the legacy hd_cloud value and changes it to surface."""
         from mathviz.preview.server import UiState
 
         ui = UiState(view_mode="hd_cloud")
         assert ui.view_mode == "surface"
 
     def test_surface_accepted_directly(self) -> None:
-        """The new 'surface' value is accepted without migration."""
+        """UiState accepts the new 'surface' value without migration."""
         from mathviz.preview.server import UiState
 
         ui = UiState(view_mode="surface")

@@ -31,7 +31,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> None:
-    """Register torus if missing; reset the cache before the test."""
+    """Register torus if the registry lacks it. Reset the cache before the test."""
     _ensure_torus_registered()
     reset_cache()
 
@@ -49,7 +49,7 @@ class TestListGenerators:
     """Tests for GET /api/generators."""
 
     def test_returns_json_list_including_torus(self, client: TestClient) -> None:
-        """GET /api/generators returns JSON list including the torus."""
+        """GET /api/generators returns a JSON list that includes the torus generator."""
         resp = client.get("/api/generators")
         assert resp.status_code == 200
         data = resp.json()
@@ -58,7 +58,7 @@ class TestListGenerators:
         assert "torus" in names
 
     def test_generator_entries_have_expected_fields(self, client: TestClient) -> None:
-        """Each generator entry has name, category, aliases, description."""
+        """Each generator entry includes name, category, aliases, and description."""
         resp = client.get("/api/generators")
         data = resp.json()
         for entry in data:
@@ -75,7 +75,7 @@ class TestGetGeneratorDetails:
     """Tests for GET /api/generators/{name}."""
 
     def test_known_generator_returns_details(self, client: TestClient) -> None:
-        """Known generator returns its metadata."""
+        """The server returns metadata for a known generator."""
         resp = client.get("/api/generators/torus")
         assert resp.status_code == 200
         data = resp.json()
@@ -150,7 +150,7 @@ class TestGetMesh:
     """Tests for GET /api/geometry/{id}/mesh."""
 
     def _generate_torus(self, client: TestClient) -> str:
-        """Helper: generate a torus and return the geometry_id."""
+        """Generate a torus and return its geometry_id."""
         resp = client.post(
             "/api/generate",
             json={
@@ -190,8 +190,8 @@ class TestLodConstraints:
     """Tests for LOD decimation limits."""
 
     def test_preview_mesh_within_face_limit(self, client: TestClient) -> None:
-        """LOD preview mesh has <= 100K faces."""
-        # Use a high-res torus that exceeds the limit
+        """The LOD preview mesh has at most 100K faces."""
+        # Use a high-resolution torus whose face count exceeds the preview limit.
         resp = client.post(
             "/api/generate",
             json={
@@ -220,19 +220,19 @@ class TestGeometryCache:
     """Tests for the GeometryCache."""
 
     def test_cache_key_deterministic(self) -> None:
-        """Same inputs produce the same cache key."""
+        """The same inputs produce the same cache key."""
         key1 = compute_cache_key("torus", {"r": 1.0}, 42, {})
         key2 = compute_cache_key("torus", {"r": 1.0}, 42, {})
         assert key1 == key2
 
     def test_cache_key_varies_with_params(self) -> None:
-        """Different params produce different cache keys."""
+        """Different parameter values produce different cache keys."""
         key1 = compute_cache_key("torus", {"r": 1.0}, 42, {})
         key2 = compute_cache_key("torus", {"r": 2.0}, 42, {})
         assert key1 != key2
 
     def test_lru_eviction(self) -> None:
-        """Cache evicts oldest entry when at capacity."""
+        """When the cache is full, it evicts the oldest entry."""
         cache = GeometryCache(max_entries=2)
         obj = MathObject(
             mesh=Mesh(

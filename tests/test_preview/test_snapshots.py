@@ -28,7 +28,7 @@ def _ensure_torus_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _ensure_generators() -> None:
-    """Register torus if missing; reset the cache before the test."""
+    """Register the torus generator if it is missing. Reset the cache before the test."""
     _ensure_torus_registered()
     reset_cache()
 
@@ -48,7 +48,7 @@ def client() -> TestClient:
 
 @pytest.fixture
 def preview_html(client: TestClient) -> str:
-    """Fetch preview HTML for assertion tests."""
+    """Fetch the preview HTML for test assertions."""
     resp = client.get("/")
     assert resp.status_code == 200
     return resp.text
@@ -89,7 +89,7 @@ def _create_snapshot_with_ui_state(
     client: TestClient,
     ui_state: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Generate torus, save snapshot with ui_state, return response data."""
+    """Generate a torus, save a snapshot with ui_state if provided, and return the response data."""
     gid = _generate_torus(client)
     req = _make_snapshot_request(gid)
     if ui_state is not None:
@@ -100,7 +100,7 @@ def _create_snapshot_with_ui_state(
 
 
 class TestSaveAfterLoad:
-    """Tests for geometry_id in the listing and for a save after a new generate."""
+    """Tests for geometry_id in the snapshot listing and for saving after regenerating geometry."""
 
     def test_save_enabled_after_load_and_regenerate(
         self, client: TestClient
@@ -137,12 +137,12 @@ class TestSaveAfterLoad:
 
 
 class TestSnapshotUiState:
-    """Tests for ui_state in snapshot save payload."""
+    """Tests for ui_state in the request to save a snapshot."""
 
     def test_save_payload_includes_ui_state(
         self, client: TestClient, tmp_path: Path
     ) -> None:
-        """Snapshot save includes full ui_state in metadata."""
+        """Saving a snapshot stores the full ui_state in the metadata."""
         data = _create_snapshot_with_ui_state(client, SAMPLE_UI_STATE)
         meta_path = tmp_path / data["snapshot_id"] / "metadata.json"
         metadata = json.loads(meta_path.read_text())
@@ -173,7 +173,7 @@ class TestSnapshotUiState:
     def test_round_trip_ui_state_matches(
         self, client: TestClient, tmp_path: Path
     ) -> None:
-        """Save then load: all ui_state fields match original."""
+        """After saving and loading a snapshot, all ui_state fields match their original values."""
         _create_snapshot_with_ui_state(client, SAMPLE_UI_STATE)
         resp = client.get("/api/snapshots")
         snap = resp.json()[0]
@@ -191,7 +191,7 @@ class TestSnapshotUiState:
     def test_save_without_ui_state_works(
         self, client: TestClient
     ) -> None:
-        """Saving without ui_state still succeeds (backwards compat)."""
+        """For backward compatibility, saving a snapshot without ui_state still succeeds."""
         data = _create_snapshot_with_ui_state(client, ui_state=None)
         assert "snapshot_id" in data
 
@@ -200,7 +200,7 @@ class TestSnapshotUiState:
     ) -> None:
         """A snapshot saved before ui_state existed is listed with ui_state None."""
         data = _create_snapshot_with_ui_state(client)
-        # Remove ui_state from metadata to simulate old snapshot
+        # Remove ui_state from the metadata to simulate an older snapshot.
         meta_path = tmp_path / data["snapshot_id"] / "metadata.json"
         metadata = json.loads(meta_path.read_text())
         metadata.pop("ui_state", None)
@@ -212,26 +212,26 @@ class TestSnapshotUiState:
 
 
 class TestGalleryParamsDisplay:
-    """Tests for gallery card parameter display."""
+    """Tests for how gallery cards display parameters."""
 
     def test_gallery_has_params_grid_class(self, preview_html: str) -> None:
-        """Gallery card uses snap-params-grid for structured display."""
+        """The gallery card uses snap-params-grid to display parameters in a grid."""
         assert "snap-params-grid" in preview_html
 
     def test_gallery_shows_seed(self, preview_html: str) -> None:
-        """Gallery card builder includes seed in the params grid."""
+        """The gallery card builder adds seed to the parameter grid."""
         assert "addRow('seed'" in preview_html
 
     def test_gallery_shows_container_dimensions(
         self, preview_html: str
     ) -> None:
-        """Gallery card builder includes container dimensions."""
+        """The gallery card builder includes the container dimensions."""
         assert "addRow('container'" in preview_html
 
     def test_snapshot_listing_has_seed_and_container(
         self, client: TestClient
     ) -> None:
-        """Snapshot listing data includes seed and container for display."""
+        """The snapshot listing includes seed and container for display in the gallery."""
         _create_snapshot_with_ui_state(client)
         resp = client.get("/api/snapshots")
         snap = resp.json()[0]
@@ -248,20 +248,20 @@ class TestGalleryParamsDisplay:
 
 
 class TestRestoreUiStateHtml:
-    """Tests for restoreUiState function in HTML."""
+    """Tests for the restoreUiState function in the preview HTML."""
 
     def test_html_contains_restore_ui_state(self, preview_html: str) -> None:
-        """HTML contains restoreUiState function."""
+        """The preview HTML contains the restoreUiState function."""
         assert "function restoreUiState" in preview_html
 
     def test_html_contains_capture_ui_state(self, preview_html: str) -> None:
-        """HTML contains captureUiState function for save."""
+        """The preview HTML contains the captureUiState function for saving snapshots."""
         assert "function captureUiState" in preview_html
 
     def test_save_payload_includes_ui_state_call(
         self, preview_html: str
     ) -> None:
-        """Save button handler includes ui_state in POST body."""
+        """The Save button handler includes ui_state in the POST body."""
         assert "ui_state: captureUiState()" in preview_html
 
     def test_load_calls_restore_ui_state(self, preview_html: str) -> None:
@@ -280,7 +280,7 @@ class TestRestoreUiStateHtml:
         assert 'id="stretch-z"' in preview_html
 
     def test_html_has_show_axes_toggle(self, preview_html: str) -> None:
-        """HTML contains show-axes checkbox."""
+        """The preview HTML contains the show-axes checkbox."""
         assert 'id="show-axes"' in preview_html
 
     def test_capture_includes_stretch(self, preview_html: str) -> None:
