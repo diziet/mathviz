@@ -19,7 +19,7 @@ _ALL_GENERATORS = [
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and register generators for each test."""
+    """Reset the registry and register the generators for each test."""
     clear_registry(suppress_discovery=True)
     for gen_cls in _ALL_GENERATORS:
         register(gen_cls)
@@ -31,7 +31,7 @@ _TEST_VOXEL_RESOLUTION = 32
 
 
 # ===========================================================================
-# TPMS generators (Schwarz P & D) — parameterized
+# Parameterized tests for the gyroid, Schwarz P, and Schwarz D TPMS generators
 # ===========================================================================
 
 _TPMS_GENERATORS = [GyroidGenerator, SchwarzPGenerator, SchwarzDGenerator]
@@ -40,7 +40,7 @@ _TPMS_IDS = ["gyroid", "schwarz_p", "schwarz_d"]
 
 @pytest.mark.parametrize("gen_cls", _TPMS_GENERATORS, ids=_TPMS_IDS)
 def test_tpms_produces_manifold_mesh(gen_cls: type[GeneratorBase]) -> None:
-    """TPMS generator produces a non-empty mesh with positive area."""
+    """Each TPMS generator produces a non-empty mesh with positive area."""
     gen = gen_cls()
     obj = gen.generate(voxel_resolution=_TEST_VOXEL_RESOLUTION)
     obj.validate_or_raise()
@@ -56,7 +56,7 @@ def test_tpms_produces_manifold_mesh(gen_cls: type[GeneratorBase]) -> None:
 
 @pytest.mark.parametrize("gen_cls", _TPMS_GENERATORS, ids=_TPMS_IDS)
 def test_tpms_periods_scale_face_count(gen_cls: type[GeneratorBase]) -> None:
-    """TPMS with periods=3 has more faces than periods=1."""
+    """Each TPMS generator produces more faces at periods=3 than at periods=1."""
     gen = gen_cls()
     obj_1 = gen.generate(
         params={"periods": 1}, voxel_resolution=_TEST_VOXEL_RESOLUTION,
@@ -72,7 +72,7 @@ def test_tpms_periods_scale_face_count(gen_cls: type[GeneratorBase]) -> None:
 def test_tpms_default_params_no_cell_size(
     gen_cls: type[GeneratorBase],
 ) -> None:
-    """Default params dict does not contain cell_size."""
+    """The default parameter dictionary does not contain cell_size."""
     gen = gen_cls()
     defaults = gen.get_default_params()
     assert "cell_size" not in defaults
@@ -120,7 +120,7 @@ def test_tpms_periods3_larger_extent_than_periods1(
 
 
 def test_costa_surface_produces_geometry() -> None:
-    """Costa surface produces non-empty valid geometry."""
+    """The Costa surface generator produces valid, non-empty geometry."""
     gen = CostaSurfaceGenerator()
     obj = gen.generate(grid_resolution=32)
     obj.validate_or_raise()
@@ -138,7 +138,7 @@ _GENUS2_VOXEL_RESOLUTION = 48
 
 
 def test_genus2_surface_produces_mesh() -> None:
-    """Genus-2 surface produces a non-empty mesh."""
+    """The genus-2 surface generator produces a non-empty mesh."""
     gen = Genus2SurfaceGenerator()
     obj = gen.generate(voxel_resolution=_GENUS2_VOXEL_RESOLUTION)
     obj.validate_or_raise()
@@ -148,7 +148,7 @@ def test_genus2_surface_produces_mesh() -> None:
 
 
 def test_genus2_surface_has_genus_greater_than_one() -> None:
-    """Genus-2 surface has Euler characteristic consistent with genus > 1."""
+    """The genus-2 surface has a negative Euler characteristic, consistent with genus > 1."""
     gen = Genus2SurfaceGenerator()
     obj = gen.generate(voxel_resolution=_GENUS2_VOXEL_RESOLUTION)
     assert obj.mesh is not None
@@ -156,8 +156,8 @@ def test_genus2_surface_has_genus_greater_than_one() -> None:
     tm = trimesh.Trimesh(
         vertices=obj.mesh.vertices, faces=obj.mesh.faces, process=False,
     )
-    # For a closed genus-g surface: chi = 2 - 2g
-    # genus > 1 means chi < 0
+    # For a closed surface of genus g, chi = 2 - 2g.
+    # If genus > 1, then chi < 0.
     assert tm.euler_number < 0, (
         f"Expected negative Euler characteristic for genus > 1, "
         f"got {tm.euler_number}"

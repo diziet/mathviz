@@ -1,9 +1,9 @@
-"""Tests for Klein bottle u-seam wrapping fix (Task 96).
+"""Tests for the Klein bottle u-seam wrapping fix (Task 96).
 
-Verifies the vertex and face counts, that no edge is longer than 2x the
-average edge, that u-seam faces stay under 5x the average interior face
-area, that not every seam-adjacent face pair has opposite normals, and that
-no two vertices coincide.
+The tests check the vertex and face counts. No edge may exceed 2x the
+average edge length. Each u-seam face must have an area below 5x the
+average interior face area. At least one seam-adjacent face pair must
+have normals that are not opposite. No two vertices may coincide.
 """
 
 import numpy as np
@@ -19,7 +19,7 @@ _EXPECTED_FACE_COUNT = 2 * _GRID_RES * _GRID_RES
 
 @pytest.fixture()
 def klein_mesh() -> tuple[np.ndarray, np.ndarray]:
-    """Generate Klein bottle mesh at default resolution."""
+    """Generate a Klein bottle mesh at the default resolution."""
     gen = KleinBottleGenerator()
     obj = gen.generate(grid_resolution=_GRID_RES)
     assert obj.mesh is not None
@@ -29,7 +29,7 @@ def klein_mesh() -> tuple[np.ndarray, np.ndarray]:
 def _face_cross_products(
     vertices: np.ndarray, faces: np.ndarray,
 ) -> np.ndarray:
-    """Compute cross-product vector (v1-v0) x (v2-v0) for each face."""
+    """Compute the cross product (v1-v0) x (v2-v0) for each face."""
     result = np.empty((len(faces), 3), dtype=np.float64)
     for i in range(len(faces)):
         a, b, c = int(faces[i, 0]), int(faces[i, 1]), int(faces[i, 2])
@@ -40,7 +40,7 @@ def _face_cross_products(
 def _face_normals(
     vertices: np.ndarray, faces: np.ndarray,
 ) -> np.ndarray:
-    """Compute unit normal for each face."""
+    """Compute the unit normal for each face."""
     cross = _face_cross_products(vertices, faces)
     lengths = np.linalg.norm(cross, axis=1, keepdims=True)
     lengths = np.where(lengths < 1e-12, 1.0, lengths)
@@ -50,7 +50,7 @@ def _face_normals(
 def _face_areas(
     vertices: np.ndarray, faces: np.ndarray,
 ) -> np.ndarray:
-    """Compute area of each triangle face."""
+    """Compute the area of each triangular face."""
     cross = _face_cross_products(vertices, faces)
     return 0.5 * np.linalg.norm(cross, axis=1)
 
@@ -58,7 +58,7 @@ def _face_areas(
 def _all_edge_lengths(
     vertices: np.ndarray, faces: np.ndarray,
 ) -> np.ndarray:
-    """Compute all 3 edge lengths per face via direct vertex lookup."""
+    """Look up the vertices of each face directly to compute all 3 edge lengths."""
     result = np.empty((len(faces), 3), dtype=np.float64)
     for i in range(len(faces)):
         a, b, c = int(faces[i, 0]), int(faces[i, 1]), int(faces[i, 2])
@@ -70,14 +70,14 @@ def _all_edge_lengths(
 
 
 def _seam_face_mask(faces: np.ndarray, n_u: int, n_v: int) -> np.ndarray:
-    """Identify faces that straddle the u-seam (touch both row 0 and last)."""
+    """Identify faces that cross the u-seam by finding vertices in both row 0 and the last row."""
     row_indices = faces // n_v
     has_last_row = np.any(row_indices == n_u - 1, axis=1)
     has_first_row = np.any(faces < n_v, axis=1)
     return has_last_row & has_first_row
 
 
-# --- Vertex and face count unchanged ---
+# --- Vertex and face counts remain unchanged ---
 
 def test_vertex_count(klein_mesh: tuple[np.ndarray, np.ndarray]) -> None:
     """Vertex count matches grid_resolution squared."""
@@ -86,7 +86,7 @@ def test_vertex_count(klein_mesh: tuple[np.ndarray, np.ndarray]) -> None:
 
 
 def test_face_count(klein_mesh: tuple[np.ndarray, np.ndarray]) -> None:
-    """Face count matches 2 * grid_resolution squared."""
+    """The face count equals 2 * (grid_resolution squared)."""
     _, faces = klein_mesh
     assert len(faces) == _EXPECTED_FACE_COUNT
 
@@ -96,7 +96,7 @@ def test_face_count(klein_mesh: tuple[np.ndarray, np.ndarray]) -> None:
 def test_no_stretched_seam_edges(
     klein_mesh: tuple[np.ndarray, np.ndarray],
 ) -> None:
-    """No face edge spans more than 2x the average edge length."""
+    """No edge is longer than 2x the average edge length."""
     vertices, faces = klein_mesh
     edges = _all_edge_lengths(vertices, faces)
     avg_edge = np.mean(edges)
@@ -128,7 +128,7 @@ def test_seam_face_areas_comparable(
 # --- Consistent winding across seam ---
 
 def _build_adjacency(faces: np.ndarray) -> dict[tuple[int, int], list[int]]:
-    """Build edge-to-face adjacency map."""
+    """Map each edge to the faces that share it."""
     adj: dict[tuple[int, int], list[int]] = {}
     for fi in range(len(faces)):
         face = faces[fi]
@@ -197,7 +197,7 @@ def test_no_coincident_vertices(
     )
 
 
-# --- Existing generation still works ---
+# --- Mesh validity at different resolutions ---
 
 def test_klein_bottle_generates_valid_mesh() -> None:
     """Klein bottle generates a valid MathObject at various resolutions."""
