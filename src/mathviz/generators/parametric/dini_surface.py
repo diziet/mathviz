@@ -1,8 +1,8 @@
-"""Dini's surface parametric generator.
+"""Parametric generator for Dini's surface.
 
-Dini's surface is a twisted pseudospherical surface that looks like a
-seashell or spiral horn. It has constant negative Gaussian curvature
-and is parameterized by a helical twist around a tractrix.
+Dini's surface is a twisted pseudospherical surface that resembles a
+seashell or spiral horn. It has constant negative Gaussian curvature.
+The parameterization uses a helical twist around a tractrix.
 """
 
 import logging
@@ -32,10 +32,10 @@ _V_EPSILON = 0.01
 def _evaluate_dini_surface(
     u: np.ndarray, v: np.ndarray, a: float, b: float,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Evaluate Dini's surface immersion f(u, v) -> (x, y, z).
+    """Evaluate the immersion of Dini's surface f(u, v) -> (x, y, z).
 
-    u, v are 2D arrays from meshgrid.
-    u in [0, turns*2*pi], v in (epsilon, pi-epsilon).
+    u and v are 2D arrays from meshgrid.
+    u is in [0, turns*2*pi], and v is in (epsilon, pi-epsilon).
     """
     x = a * np.cos(u) * np.sin(v)
     y = a * np.sin(u) * np.sin(v)
@@ -63,7 +63,7 @@ def _validate_params(
 def _generate_dini_mesh(
     a: float, b: float, turns: int, grid_resolution: int,
 ) -> Mesh:
-    """Build triangle mesh for Dini's surface."""
+    """Build a triangle mesh for Dini's surface."""
     n = grid_resolution
     u_max = turns * 2.0 * np.pi
     u_vals = np.linspace(0, u_max, n, endpoint=True)
@@ -79,7 +79,7 @@ def _generate_dini_mesh(
 
 @register
 class DiniSurfaceGenerator(GeneratorBase):
-    """Parametric Dini's surface — twisted pseudospherical spiral."""
+    """Generate Dini's surface, a twisted pseudospherical spiral, parametrically."""
 
     name = "dini_surface"
     category = "parametric"

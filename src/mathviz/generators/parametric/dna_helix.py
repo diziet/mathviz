@@ -62,7 +62,7 @@ def _compute_helix(
     curve_points: int,
     phase_offset: float,
 ) -> np.ndarray:
-    """Compute a single helix backbone curve."""
+    """Compute the backbone curve of one helix."""
     t = np.linspace(0.0, turns * 2.0 * np.pi, curve_points)
     x = radius * np.cos(t + phase_offset)
     y = radius * np.sin(t + phase_offset)
@@ -77,7 +77,7 @@ def _compute_rungs(
     base_pairs_per_turn: int,
     rung_points: int,
 ) -> list[np.ndarray]:
-    """Compute base pair rung curves connecting the two helices."""
+    """Compute the curves for the base pair rungs that connect the two helices."""
     total_rungs = int(turns * base_pairs_per_turn)
     rungs = []
     for i in range(total_rungs):
@@ -126,7 +126,7 @@ class DNAHelixGenerator(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate DNA double helix as curves."""
+        """Generate a DNA double helix as curves."""
         merged = self.get_default_params()
         if params:
             merged.update(params)
@@ -153,7 +153,7 @@ class DNAHelixGenerator(GeneratorBase):
         )
         merged["curve_points"] = curve_points
 
-        # Backbone helices: offset by pi (180 degrees)
+        # The backbone helices differ in phase by pi (180 degrees).
         helix_a = _compute_helix(turns, radius, rise_per_turn, curve_points, 0.0)
         helix_b = _compute_helix(
             turns, radius, rise_per_turn, curve_points, np.pi,
@@ -192,5 +192,5 @@ class DNAHelixGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return the recommended representation for DNA helix."""
+        """Return the recommended representation for the DNA helix."""
         return RepresentationConfig(type=RepresentationType.TUBE)
