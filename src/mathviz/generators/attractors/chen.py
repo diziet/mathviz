@@ -1,13 +1,13 @@
-"""Chen attractor dynamical system generator.
+"""Generate the Chen attractor.
 
-Integrates the Chen system of ODEs to produce a 3D trajectory curve.
-The Chen system is defined by:
+The generator integrates the Chen system of ODEs to produce a 3D trajectory.
+The Chen equations are
     dx/dt = a*(y - x)
     dy/dt = (c - a)*x - x*z + c*y
     dz/dt = x*y - b*z
 
-With default parameters a=35, b=3, c=28, the attractor produces a
-double-scroll chaotic trajectory.
+With the default parameters a=35, b=3, c=28, the trajectory is chaotic
+and has a double-scroll shape.
 """
 
 from typing import Any
@@ -29,7 +29,7 @@ def _validate_positive(name: str, value: float) -> None:
 
 @register
 class ChenGenerator(AttractorGeneratorBase):
-    """Chen attractor dynamical system generator."""
+    """Generate trajectories for the Chen system."""
 
     name = "chen"
     aliases = ("chen_attractor",)
