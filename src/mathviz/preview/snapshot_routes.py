@@ -1,4 +1,4 @@
-"""Snapshot browse, serve, and delete API routes."""
+"""API routes for browsing, serving, and deleting snapshots."""
 
 import logging
 from typing import Any

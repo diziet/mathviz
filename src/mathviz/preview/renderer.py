@@ -136,8 +136,8 @@ def _get_pyvista_mesh(obj: MathObject) -> "object":
         return pv.PolyData(obj.point_cloud.points)
 
     if obj.curves is not None and len(obj.curves) > 0:
-        # TODO: Add line connectivity for proper curve rendering.
-        # Currently renders curves as disconnected points.
+        # TODO: Connect the points in each curve with lines.
+        # The renderer currently displays curves as disconnected points.
         all_points = np.vstack([c.points for c in obj.curves])
         return pv.PolyData(all_points)
 
@@ -167,7 +167,7 @@ def _setup_backlit_scene(plotter: "object", pv_mesh: "object", config: RenderCon
 
     plotter.add_mesh(pv_mesh, **mesh_kwargs)
 
-    # Backlit glass simulation: strong light from behind, softer fill from front
+    # Use strong backlighting and softer front fill to simulate backlit glass.
     plotter.remove_all_lights()
     back_light = pv.Light(position=(0, 0, -5), focal_point=(0, 0, 0), intensity=1.0)
     back_light.positional = False
@@ -188,7 +188,7 @@ def _create_plotter(
     output_path: Path,
     config: RenderConfig | None = None,
 ) -> Iterator[tuple["object", RenderConfig]]:
-    """Create a PyVista plotter with scene setup, screenshot on exit."""
+    """Create a PyVista plotter, set up the scene, and take a screenshot on exit."""
     config = config or RenderConfig()
     with _create_plotter_bare(obj, config) as (plotter, resolved_config):
         yield plotter, resolved_config
@@ -200,7 +200,7 @@ def _create_plotter_bare(
     obj: MathObject,
     config: RenderConfig | None = None,
 ) -> Iterator[tuple["object", RenderConfig]]:
-    """Create a PyVista plotter with scene setup, no automatic screenshot."""
+    """Create a PyVista plotter and set up the scene without taking a screenshot automatically."""
     require_pyvista()
     import pyvista as pv
 
@@ -220,7 +220,7 @@ def _create_plotter_bare(
 
 
 def _apply_camera_view(plotter: "object", view: str) -> None:
-    """Position camera for a named view on a sphere around the geometry."""
+    """Position the camera on a sphere around the geometry for the named view."""
     camera_pos, view_up = get_view_camera(view)
     plotter.camera.position = camera_pos
     plotter.camera.focal_point = (0, 0, 0)
@@ -273,7 +273,7 @@ def render_all_views(
     config: RenderConfig | None = None,
     use_2d: bool = False,
 ) -> list[Path]:
-    """Render all named views with a single plotter for efficiency."""
+    """Reuse one plotter to render all named views."""
     stem = output_path.stem
     suffix = output_path.suffix or ".png"
     parent = output_path.parent
