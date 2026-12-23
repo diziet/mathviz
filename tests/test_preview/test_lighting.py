@@ -1,4 +1,4 @@
-"""Tests for improved lighting, shadows, and materials in the preview UI."""
+"""Tests for lighting, shadows, and materials in the preview UI."""
 
 import re
 
@@ -31,7 +31,7 @@ class TestLightSources:
     """Verify the scene has at least 3 light sources configured."""
 
     def test_has_hemisphere_light(self, html: str) -> None:
-        """HemisphereLight is present in the scene."""
+        """The scene contains a HemisphereLight."""
         assert "HemisphereLight" in html
 
     def test_has_at_least_three_lights(self, html: str) -> None:
@@ -43,7 +43,7 @@ class TestLightSources:
         assert len(matches) >= 3, f"Expected >=3 lights, found {len(matches)}: {matches}"
 
     def test_key_light_intensity(self, html: str) -> None:
-        """Key directional light has intensity around 1.2."""
+        """The key directional light has an intensity of about 1.2."""
         assert re.search(r"key:\s*1\.2", html), "Key light intensity 1.2 not found"
 
 
@@ -88,10 +88,10 @@ class TestMeshMaterials:
 
 
 class TestNormalComputation:
-    """Verify normals are computed on loaded geometries."""
+    """Verify that the viewer computes vertex normals for loaded geometries."""
 
     def test_compute_vertex_normals_called(self, html: str) -> None:
-        """The HTML calls computeVertexNormals()."""
+        """The HTML contains a call to computeVertexNormals()."""
         assert "computeVertexNormals()" in html
 
 
@@ -108,7 +108,7 @@ class TestToneMapping:
 
 
 class TestLightingRigShared:
-    """Verify createLightingRig is used to avoid duplication."""
+    """Verify that the viewer uses createLightingRig to avoid duplicating the lighting setup."""
 
     def test_create_lighting_rig_exists(self, html: str) -> None:
         """A shared createLightingRig function exists."""
@@ -119,7 +119,7 @@ class TestLightingRigShared:
         assert "function applyLightIntensities" in html
 
     def test_light_intensities_constant(self, html: str) -> None:
-        """The HTML has LIGHT_INTENSITIES and "dark: {" and "light: {" blocks."""
+        """The HTML contains LIGHT_INTENSITIES and the blocks "dark: {" and "light: {"."""
         assert "LIGHT_INTENSITIES" in html
         assert re.search(r"dark:\s*\{", html), "Dark mode intensities not found"
         assert re.search(r"light:\s*\{", html), "Light mode intensities not found"

@@ -44,7 +44,7 @@ def client() -> TestClient:
 
 @pytest.fixture
 def html(client: TestClient) -> str:
-    """Return the preview HTML content."""
+    """Return the preview HTML."""
     resp = client.get("/")
     assert resp.status_code == 200
     return resp.text
@@ -54,7 +54,7 @@ class TestLockCameraButton:
     """Tests for the Lock Camera button existence and default state."""
 
     def test_button_exists_with_render_default(self, html: str) -> None:
-        """Lock Camera button exists and defaults to render state."""
+        """The Lock Camera button exists and defaults to render mode."""
         assert 'id="lock-camera"' in html
         assert 'data-mode="render"' in html
         assert "Render Lock" in html
@@ -71,7 +71,7 @@ class TestLockCameraButton:
 
 
 class TestLockCameraCycling:
-    """Tests for the three-state cycling behavior."""
+    """Tests how Lock Camera cycles through its three states."""
 
     def test_cycle_map_exists(self, html: str) -> None:
         """The HTML has the cycle map render: 'full', full: 'off', off: 'render'."""
@@ -80,7 +80,7 @@ class TestLockCameraCycling:
         assert "off: 'render'" in html
 
     def test_click_updates_dataset_and_state(self, html: str) -> None:
-        """The HTML sets btn.dataset.mode and state.cameraLocked to next."""
+        """The script in the HTML sets btn.dataset.mode and state.cameraLocked to next."""
         assert "btn.dataset.mode = next" in html
         assert "state.cameraLocked = next" in html
 
@@ -91,15 +91,15 @@ class TestLockCameraCycling:
         assert "Free" in html
 
     def test_invalid_state_fallback(self, html: str) -> None:
-        """Invalid cameraLocked value falls back to render via nullish coalescing."""
+        """If cameraLocked is invalid, the nullish coalescing operator returns 'render'."""
         assert "cycle[state.cameraLocked] ?? 'render'" in html
 
 
 class TestClickHandlerBehavior:
-    """Tests for controls/cursor behavior in the click handler."""
+    """Tests for how the click handler sets the controls and cursor."""
 
     def test_controls_enabled_gated_by_full(self, html: str) -> None:
-        """Controls disabled only in full lock mode."""
+        """The click handler disables controls only in full lock mode."""
         assert "controls.enabled = next !== 'full'" in html
 
     def test_cursor_not_allowed_in_full_only(self, html: str) -> None:
@@ -112,7 +112,7 @@ class TestSetupCameraForObject:
     """Tests for the lock-aware camera setup helper."""
 
     def test_fit_camera_guard(self, html: str) -> None:
-        """fitCamera runs when mode is off or on first render."""
+        """fitCamera runs on the first render or when state.cameraLocked is 'off'."""
         fn = _extract_fn_body(html, "function setupCameraForObject")
         assert "state.cameraLocked === 'off' || _firstRender" in fn
         assert "fitCamera(object3d)" in fn
@@ -123,7 +123,7 @@ class TestSetupCameraForObject:
         assert "updateClippingPlanes(object3d)" in fn
 
     def test_bounding_box_always_first(self, html: str) -> None:
-        """addBoundingBox is called before the lock guard."""
+        """setupCameraForObject calls addBoundingBox before checking state.cameraLocked."""
         fn = _extract_fn_body(html, "function setupCameraForObject")
         bbox_pos = fn.index("addBoundingBox")
         lock_pos = fn.index("state.cameraLocked")
@@ -144,7 +144,7 @@ class TestFirstRenderFitsCamera:
 
 
 class TestCameraPreservation:
-    """Tests for camera save/restore across regenerations."""
+    """Tests for saving and restoring camera settings across regenerations."""
 
     def test_camera_position_saved_and_restored(self, html: str) -> None:
         """The HTML clones camera.position and copies saved.position back."""
@@ -152,7 +152,7 @@ class TestCameraPreservation:
         assert "camera.position.copy(saved.position)" in html
 
     def test_controls_target_saved_and_restored(self, html: str) -> None:
-        """OrbitControls target is saved and restored."""
+        """The preview script saves and restores the OrbitControls target."""
         assert "controls.target.clone()" in html
         assert "controls.target.copy(saved.target)" in html
 
@@ -176,21 +176,21 @@ class TestResetView:
         assert "fitCamera(active)" in fn
 
     def test_reset_view_handles_full_lock(self, html: str) -> None:
-        """Reset View re-enables controls temporarily for full lock."""
+        """Reset View temporarily re-enables controls in full lock mode."""
         fn = _extract_fn_body(html, "function resetView()")
         assert "const wasFullLock = state.cameraLocked === 'full'" in fn
         assert "if (wasFullLock) controls.enabled = true" in fn
         assert "if (wasFullLock) controls.enabled = false" in fn
 
     def test_reset_view_uses_try_finally(self, html: str) -> None:
-        """resetView's body has a try/finally block."""
+        """resetView contains a try/finally block."""
         fn = _extract_fn_body(html, "function resetView()")
         assert "try {" in fn
         assert "} finally {" in fn
 
 
 class TestExistingBehaviorPreserved:
-    """Tests for features that must still work."""
+    """Regression tests for existing preview features."""
 
     def test_clipping_planes_function_exists(self, html: str) -> None:
         """The updateClippingPlanes(object3d) function exists."""

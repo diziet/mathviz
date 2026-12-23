@@ -13,7 +13,7 @@ from mathviz.preview.server import app, reset_cache
 
 
 def _ensure_generators_registered() -> None:
-    """Re-register test generators if missing from the registry."""
+    """Re-register any test generators missing from the registry."""
     import mathviz.core.generator as gen_mod
 
     gen_mod._discovered = True
@@ -27,7 +27,7 @@ def _ensure_generators_registered() -> None:
 
 @pytest.fixture(autouse=True)
 def _setup() -> Generator[None, None, None]:
-    """Register the test generators if missing; reset the cache before and after the test."""
+    """Register any missing test generators. Reset the cache before and after the test."""
     _ensure_generators_registered()
     reset_cache()
     yield
@@ -55,7 +55,7 @@ class TestGetGeneratorParams:
     """Tests for GET /api/generators/{name}/params."""
 
     def test_lorenz_returns_default_params(self, client: TestClient) -> None:
-        """Lorenz params include sigma, rho, beta, transient_steps."""
+        """Lorenz parameters include sigma, rho, beta, and transient_steps."""
         resp = client.get("/api/generators/lorenz/params")
         assert resp.status_code == 200
         data = resp.json()
@@ -66,7 +66,7 @@ class TestGetGeneratorParams:
         assert params["transient_steps"] == 1000
 
     def test_mandelbulb_returns_default_params(self, client: TestClient) -> None:
-        """Mandelbulb params include power, max_iterations, extent."""
+        """Mandelbulb parameters include power, max_iterations, and extent."""
         resp = client.get("/api/generators/mandelbulb/params")
         assert resp.status_code == 200
         data = resp.json()
@@ -82,21 +82,21 @@ class TestGetGeneratorParams:
         assert "not found" in resp.json()["detail"].lower()
 
     def test_lorenz_resolution_params_included(self, client: TestClient) -> None:
-        """Lorenz resolution includes integration_steps with default."""
+        """The Lorenz resolution settings include the default value of integration_steps."""
         resp = client.get("/api/generators/lorenz/params")
         data = resp.json()
         assert "resolution" in data
         assert data["resolution"]["integration_steps"] == 100_000
 
     def test_mandelbulb_resolution_params_included(self, client: TestClient) -> None:
-        """Mandelbulb resolution includes voxel_resolution."""
+        """The Mandelbulb resolution settings include voxel_resolution."""
         resp = client.get("/api/generators/mandelbulb/params")
         data = resp.json()
         assert "resolution" in data
         assert data["resolution"]["voxel_resolution"] == 128
 
     def test_descriptions_included(self, client: TestClient) -> None:
-        """Resolution descriptions are included in the response."""
+        """The response includes descriptions of the resolution parameters."""
         resp = client.get("/api/generators/lorenz/params")
         data = resp.json()
         assert "descriptions" in data
@@ -111,7 +111,7 @@ class TestGenerateWithCustomParams:
     """Tests for POST /api/generate with custom params."""
 
     def test_custom_params_different_geometry(self, client: TestClient) -> None:
-        """Custom params produce different geometry_id than defaults."""
+        """Custom parameters produce a different geometry_id than the default parameters."""
         resp_default = client.post(
             "/api/generate",
             json={
@@ -160,7 +160,7 @@ class TestParamEditorHTML:
         assert 'id="param-panel"' in preview_html
 
     def test_html_contains_param_fields_container(self, preview_html: str) -> None:
-        """Preview HTML contains the param fields container."""
+        """The preview HTML contains the container for parameter fields."""
         assert 'id="param-fields"' in preview_html
 
     def test_html_contains_resolution_section(self, preview_html: str) -> None:
@@ -168,11 +168,11 @@ class TestParamEditorHTML:
         assert 'id="param-resolution-fields"' in preview_html
 
     def test_html_contains_apply_button(self, preview_html: str) -> None:
-        """Preview HTML contains the Apply button for params."""
+        """The preview HTML contains the Apply button for parameters."""
         assert 'id="param-apply-btn"' in preview_html
 
     def test_html_contains_reset_button(self, preview_html: str) -> None:
-        """Preview HTML contains the Reset button for params."""
+        """The preview HTML contains the Reset button for parameters."""
         assert 'id="param-reset-btn"' in preview_html
 
     def test_html_fetches_params_on_generator_change(self, preview_html: str) -> None:
@@ -189,5 +189,5 @@ class TestParamEditorHTML:
         assert "resetParamDefaults" in preview_html
 
     def test_html_shows_error_display(self, preview_html: str) -> None:
-        """HTML contains error display element."""
+        """The preview HTML contains an element for displaying parameter errors."""
         assert 'id="param-error"' in preview_html
