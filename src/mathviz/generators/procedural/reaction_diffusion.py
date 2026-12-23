@@ -1,8 +1,8 @@
-"""Reaction-diffusion (Gray-Scott) generator.
+"""Gray-Scott reaction-diffusion generator.
 
-Runs the Gray-Scott reaction-diffusion model on a 2D grid and outputs the
-concentration field as a scalar field for HEIGHTMAP_RELIEF representation.
-Initial perturbation is seed-controlled for reproducibility.
+Runs the Gray-Scott model on a 2D grid and returns the concentration field
+as a scalar field for the HEIGHTMAP_RELIEF representation.
+The seed determines the initial perturbation so runs are reproducible.
 """
 
 import logging
@@ -69,7 +69,7 @@ def _validate_params(
 
 
 def _laplacian(field: np.ndarray) -> np.ndarray:
-    """Compute discrete Laplacian with periodic boundary conditions."""
+    """Compute the discrete Laplacian with periodic boundary conditions."""
     return (
         np.roll(field, 1, axis=0)
         + np.roll(field, -1, axis=0)
@@ -83,13 +83,13 @@ def _init_concentrations(
     grid_size: int,
     seed: int,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Initialize U and V concentration fields with seed-controlled perturbation."""
+    """Initialize the U and V concentration fields with perturbations determined by the seed."""
     rng = default_rng(seed)
 
     u = np.ones((grid_size, grid_size), dtype=np.float64)
     v = np.zeros((grid_size, grid_size), dtype=np.float64)
 
-    # Add seed-controlled square perturbations
+    # The seed determines the number and positions of the square perturbations.
     num_seeds = rng.integers(3, 8)
     patch_size = max(4, grid_size // 8)
 
@@ -117,7 +117,7 @@ def _run_gray_scott(
     timesteps: int,
     dt: float,
 ) -> np.ndarray:
-    """Run Gray-Scott simulation and return the V concentration field."""
+    """Run the Gray-Scott simulation and return the V concentration field."""
     for _ in range(timesteps):
         lap_u = _laplacian(u)
         lap_v = _laplacian(v)
@@ -136,9 +136,9 @@ def _run_gray_scott(
 class ReactionDiffusionGenerator(GeneratorBase):
     """Gray-Scott reaction-diffusion pattern generator.
 
-    Runs the Gray-Scott model on a 2D grid with seed-controlled initial
-    conditions. Outputs the V concentration field as a scalar field for
-    HEIGHTMAP_RELIEF representation.
+    Runs the Gray-Scott model on a 2D grid. The seed determines the initial
+    conditions. The generator returns the V concentration field as a scalar
+    field for the HEIGHTMAP_RELIEF representation.
     """
 
     name = "reaction_diffusion"
@@ -216,5 +216,5 @@ class ReactionDiffusionGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return HEIGHTMAP_RELIEF as default representation."""
+        """Return HEIGHTMAP_RELIEF as the default representation."""
         return RepresentationConfig(type=RepresentationType.HEIGHTMAP_RELIEF)

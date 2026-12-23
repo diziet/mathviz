@@ -1,9 +1,9 @@
 """3D Penrose tiling generator.
 
-Generates a 2D Penrose tiling (P3 rhombus type) via Robinson triangle
-subdivision with inflate-and-subdivide, then extrudes each tile as a
-prism to create a relief surface. Thick and thin rhombuses receive
-different extrusion heights.
+The generator inflates and subdivides Robinson triangles to produce a
+2D Penrose tiling (P3 rhombus type). It extrudes each tile into a prism
+to form a relief surface. Thick and thin rhombuses have different
+extrusion heights.
 """
 
 import logging
@@ -58,7 +58,7 @@ def _validate_params(
 def _generate_initial_sun(
     rotation: float,
 ) -> list[tuple[int, np.ndarray, np.ndarray, np.ndarray]]:
-    """Create initial sun pattern: 10 golden triangles in a decagon."""
+    """Arrange 10 golden triangles in a decagon to form the initial sun pattern."""
     triangles: list[tuple[int, np.ndarray, np.ndarray, np.ndarray]] = []
     for i in range(10):
         angle_b = rotation + 2.0 * np.pi * i / 10
@@ -107,7 +107,7 @@ def _clip_to_extent(
 def _generate_penrose_tiling(
     generations: int, extent: float, rotation: float,
 ) -> list[tuple[int, np.ndarray, np.ndarray, np.ndarray]]:
-    """Generate 2D Penrose tiling via inflate-and-subdivide."""
+    """Generate a 2D Penrose tiling by inflating and subdividing triangles."""
     triangles = _generate_initial_sun(rotation)
     for _ in range(generations):
         triangles = [
@@ -122,7 +122,7 @@ def _extrude_tiles(
     triangles: list[tuple[int, np.ndarray, np.ndarray, np.ndarray]],
     tile_height_ratio: float,
 ) -> Mesh:
-    """Extrude 2D triangles into 3D prisms with type-dependent height."""
+    """Extrude 2D triangles into 3D prisms whose height depends on the triangle type."""
     num_tris = len(triangles)
     vertices = np.zeros((num_tris * 6, 3), dtype=np.float64)
     faces = np.zeros((num_tris * 8, 3), dtype=np.int64)
@@ -157,7 +157,7 @@ def _extrude_tiles(
 
 @register
 class PenroseTiling3D(GeneratorBase):
-    """3D Penrose tiling — aperiodic rhombus tiling extruded as relief."""
+    """Extrude an aperiodic Penrose rhombus tiling to form a 3D relief."""
 
     name = "penrose_3d"
     category = "procedural"
@@ -167,7 +167,7 @@ class PenroseTiling3D(GeneratorBase):
     _resolution_defaults: dict[str, Any] = {}
 
     def get_default_params(self) -> dict[str, Any]:
-        """Return default parameters for Penrose 3D tiling."""
+        """Return the default parameters for a 3D Penrose tiling."""
         return {
             "generations": _DEFAULT_GENERATIONS,
             "tile_height_ratio": _DEFAULT_TILE_HEIGHT_RATIO,
@@ -180,7 +180,7 @@ class PenroseTiling3D(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate a 3D Penrose tiling relief mesh."""
+        """Generate a 3D relief mesh from a Penrose tiling."""
         merged = self.get_default_params()
         if params:
             merged.update(params)
@@ -217,5 +217,5 @@ class PenroseTiling3D(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return SURFACE_SHELL as default representation."""
+        """Return SURFACE_SHELL as the default representation."""
         return RepresentationConfig(type=RepresentationType.SURFACE_SHELL)

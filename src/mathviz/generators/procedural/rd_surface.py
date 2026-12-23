@@ -1,8 +1,8 @@
-"""Reaction-diffusion (Gray-Scott) on curved surfaces.
+"""Gray-Scott reaction-diffusion on curved surfaces.
 
-Runs the Gray-Scott model on a surface mesh (torus, sphere, or Klein bottle)
-using the mesh Laplacian for diffusion. Displaces vertices along normals
-proportional to the V concentration to produce Turing-pattern geometry.
+The Gray-Scott model uses the mesh Laplacian for diffusion on a torus, sphere,
+or Klein bottle. To form a Turing pattern, the generator moves each vertex
+along its normal by a distance proportional to the V concentration.
 
 Pattern presets (feed_rate, kill_rate):
   - Spots:   (0.035, 0.065)
@@ -87,7 +87,7 @@ def _validate_params(
 def _init_vertex_concentrations(
     num_vertices: int, seed: int,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Initialize U=1, V=0 everywhere, then seed V with random patches."""
+    """Set U=1 and V=0 at every vertex, then seed V with random patches."""
     rng = default_rng(seed)
     u_field = np.ones(num_vertices, dtype=np.float64)
     v_field = np.zeros(num_vertices, dtype=np.float64)
@@ -117,7 +117,7 @@ def _run_gray_scott_mesh(
     diffusion_v: float,
     iterations: int,
 ) -> np.ndarray:
-    """Run Gray-Scott iteration on mesh vertices using the mesh Laplacian."""
+    """Run Gray-Scott iterations at the mesh vertices using the mesh Laplacian."""
     dt = 1.0
     check_interval = max(1, iterations // 10)
     for step in range(iterations):
@@ -159,8 +159,8 @@ def _displace_mesh(
 class ReactionDiffusionSurface(GeneratorBase):
     """Gray-Scott reaction-diffusion on curved surfaces.
 
-    Simulates reaction-diffusion directly on a surface mesh, displacing
-    vertices along normals to produce Turing-pattern geometry.
+    Simulates reaction-diffusion directly on a surface mesh and displaces
+    vertices along their normals to form Turing patterns.
     """
 
     name = "rd_surface"
@@ -173,7 +173,7 @@ class ReactionDiffusionSurface(GeneratorBase):
     _resolution_defaults = {"grid_resolution": _DEFAULT_GRID_RESOLUTION}
 
     def get_default_params(self) -> dict[str, Any]:
-        """Return default parameters for reaction-diffusion surface."""
+        """Return the default parameters for the reaction-diffusion surface."""
         return {
             "base_surface": _DEFAULT_BASE_SURFACE,
             "feed_rate": _DEFAULT_FEED_RATE,
@@ -190,10 +190,10 @@ class ReactionDiffusionSurface(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate a reaction-diffusion patterned surface mesh.
+        """Generate a surface mesh with a reaction-diffusion pattern.
 
-        grid_resolution is a resolution kwarg, not a params entry.
-        Pass it as a keyword argument: generate(grid_resolution=64).
+        Pass grid_resolution as a resolution keyword argument, as in
+        generate(grid_resolution=64). Do not include it in params.
         """
         merged = self.get_default_params()
         if params:
@@ -248,5 +248,5 @@ class ReactionDiffusionSurface(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return SURFACE_SHELL as default representation."""
+        """Return SURFACE_SHELL as the default representation."""
         return RepresentationConfig(type=RepresentationType.SURFACE_SHELL)
