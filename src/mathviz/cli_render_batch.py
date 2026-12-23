@@ -1,4 +1,4 @@
-"""CLI render-all command: batch render every generator across multiple views."""
+"""The CLI render-all command renders every generator from multiple views in a batch."""
 
 import logging
 import os
@@ -24,7 +24,7 @@ DATA_DRIVEN_CATEGORY = "data_driven"
 
 @dataclass
 class RenderJob:
-    """A single generator+view render task."""
+    """A render job for one generator and one view."""
 
     generator_name: str
     view: str
@@ -60,7 +60,7 @@ def _render_single_job(
     height: int,
     style: str,
 ) -> RenderResult:
-    """Render a single generator+view combination to PNG."""
+    """Render one view of a generator to PNG."""
     start = time.monotonic()
     try:
         result = run(
@@ -123,12 +123,12 @@ def _filter_generators(requested: list[str] | None) -> list[str]:
 
 
 def _validate_views(views: list[str]) -> list[str]:
-    """Validate and resolve view names, raising on invalid ones."""
+    """Resolve view names. Raise an exception if a view name is invalid."""
     return [resolve_view_name(view) for view in views]
 
 
 def _build_jobs(generators: list[str], views: list[str]) -> list[RenderJob]:
-    """Build list of render jobs from generators x views."""
+    """Build a list with one render job for each pair of generator and view."""
     return [
         RenderJob(generator_name=gen, view=view)
         for gen in generators
@@ -137,7 +137,7 @@ def _build_jobs(generators: list[str], views: list[str]) -> list[RenderJob]:
 
 
 def _print_summary(summary: BatchSummary, console: Console) -> None:
-    """Print final batch render summary."""
+    """Print the final batch render summary."""
     console.print("\n[bold]Batch render complete[/bold]")
     console.print(f"  Total renders: {summary.total}")
     console.print(f"  Successes:     {summary.successes}")
@@ -161,7 +161,7 @@ def run_batch_render(
     console: Console,
     quiet: bool = False,
 ) -> BatchSummary:
-    """Execute batch rendering with progress tracking."""
+    """Run the batch render and track its progress."""
     jobs = _build_jobs(generators, views)
     summary = BatchSummary(total=len(jobs))
     start_time = time.monotonic()
@@ -261,7 +261,7 @@ def register_render_all_command(
             output_console.print(f"[red]{exc}[/red]")
             raise typer.Exit(code=2)
 
-        # Constructing RenderConfig validates the style; the instance is discarded.
+        # Construct RenderConfig to validate the style, then discard the instance.
         try:
             RenderConfig(style=style)
         except ValueError as exc:

@@ -1,4 +1,4 @@
-"""CLI preview command: start the preview server for a generator or file."""
+"""The CLI preview command starts the preview server for a generator or file."""
 
 import threading
 from dataclasses import dataclass
@@ -59,7 +59,7 @@ def _build_preview_query(
     seed: int,
     parse_params_fn: Any,
 ) -> dict[str, Any]:
-    """Build query parameters dict for the preview URL."""
+    """Build a dictionary of query parameters for the preview URL."""
     target_path = Path(target)
     if target_path.is_file():
         return {"file": str(target_path.resolve())}
@@ -70,7 +70,7 @@ def _build_preview_query(
 
 
 def _run_preview_server(config: PreviewConfig, console: Console) -> None:
-    """Start uvicorn and optionally open browser after server is ready."""
+    """Start uvicorn and optionally open a browser after the server is ready."""
     import uvicorn
 
     from mathviz.preview.server import set_served_file
