@@ -1,4 +1,4 @@
-"""Sampler: mesh-to-point-cloud conversion with multiple algorithms."""
+"""Convert meshes to point clouds using one of several sampling algorithms."""
 
 import logging
 from enum import Enum
@@ -27,8 +27,8 @@ class SamplingMethod(str, Enum):
 class SamplerConfig(BaseModel):
     """Configuration for the sampler stage.
 
-    Provide either density or num_points, not both. If neither is given,
-    DEFAULT_SURFACE_DENSITY or DEFAULT_VOLUME_DENSITY is used.
+    Set at most one of density and num_points. If neither is set, the sampler
+    uses DEFAULT_SURFACE_DENSITY or DEFAULT_VOLUME_DENSITY.
     """
 
     method: SamplingMethod = SamplingMethod.UNIFORM_SURFACE
@@ -50,10 +50,10 @@ class SamplerConfig(BaseModel):
 
 
 def sample(obj: MathObject, config: SamplerConfig) -> MathObject:
-    """Convert mesh to point cloud on a MathObject.
+    """Convert the mesh on a MathObject to a point cloud.
 
-    Mutates obj.point_cloud in place and returns obj.
-    Skips sampling if point_cloud already exists and resample is False.
+    Update obj.point_cloud in place and return obj.
+    Skip sampling if obj.point_cloud already exists and resample is False.
     """
     if obj.point_cloud is not None and not config.resample:
         logger.info("Skipping sampler: point_cloud already exists (resample=False)")
@@ -95,7 +95,7 @@ def _to_trimesh(mesh: Mesh) -> trimesh.Trimesh:
 
 
 def _resolve_point_count(measure: float, config: SamplerConfig, default_density: float) -> int:
-    """Resolve target point count from config and a geometric measure."""
+    """Determine the target point count from the configuration and a geometric measure."""
     if config.num_points is not None:
         return config.num_points
     density = config.density if config.density is not None else default_density
@@ -107,7 +107,7 @@ def _sample_uniform_surface(
     config: SamplerConfig,
     rng: np.random.Generator,
 ) -> np.ndarray:
-    """Approximately even surface sampling via Poisson-disk rejection."""
+    """Use Poisson-disk rejection to sample the surface approximately evenly."""
     count = _resolve_point_count(tm.area, config, DEFAULT_SURFACE_DENSITY)
     points, _ = trimesh.sample.sample_surface_even(
         tm, count, seed=rng.integers(0, 2**31)
@@ -133,7 +133,7 @@ def _sample_volume_fill(
     config: SamplerConfig,
     rng: np.random.Generator,
 ) -> np.ndarray:
-    """Jittered grid volume fill inside a watertight mesh."""
+    """Fill the interior of a watertight mesh with points from a jittered grid."""
     mesh_volume = abs(float(tm.volume))
     if mesh_volume < 1e-15:
         raise ValueError("Mesh has zero volume; is it watertight?")

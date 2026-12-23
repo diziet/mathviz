@@ -1,4 +1,4 @@
-"""Transformer: fits abstract-space geometry into a physical container."""
+"""Fit abstract-space geometry into a physical container."""
 
 import logging
 from dataclasses import replace
@@ -124,11 +124,11 @@ def _compute_anchor_point(
     scaled_size: np.ndarray,
     anchor: str,
 ) -> np.ndarray:
-    """Compute the target center position based on anchor mode.
+    """Compute the target center from the anchor mode.
 
-    When depth_bias > 1.0 with a z-axis anchor (front or back), the biased size
-    can exceed the usable volume and place geometry outside the container. The
-    task spec documents this trade-off as intended.
+    If depth_bias > 1.0 and the z-axis anchor is front or back, the scaled
+    geometry can exceed the usable volume and extend outside the container.
+    The task spec documents this trade-off as intentional.
     """
     point = container_center.copy()
 
@@ -152,7 +152,7 @@ def _compute_anchor_point(
 
 
 def _deep_copy_math_object(obj: MathObject) -> MathObject:
-    """Create a deep copy of a MathObject with copied arrays."""
+    """Deep-copy a MathObject, including its arrays."""
     result = replace(obj)
     if result.mesh is not None:
         result.mesh = Mesh(
@@ -197,13 +197,13 @@ def _apply_scale_and_translate(
     scale_vec: np.ndarray,
     anchor_point: np.ndarray,
 ) -> None:
-    """Apply scale-and-translate to all point arrays in place."""
+    """Scale and translate all point arrays in place."""
     for arr in obj.all_point_arrays():
         arr[:] = (arr - bbox_center) * scale_vec + anchor_point
 
 
 def _apply_offset(obj: MathObject, offset: np.ndarray) -> None:
-    """Apply an offset translation to all geometry in place."""
+    """Add the offset to all point arrays in place."""
     for arr in obj.all_point_arrays():
         arr += offset
 
