@@ -1,22 +1,22 @@
-"""Blocking gate: repo references in tracked .md code spans must resolve.
+"""The gate blocks merges if repo references in tracked .md code spans do not resolve.
 
-Reads every inline code span in each tracked .md file outside fixtures, generated
-and data trees. Fenced blocks, HTML comments and ~~struck-through~~ text are not
-read. In each span:
+The check reads every inline code span in tracked .md files outside the fixtures,
+generated and data trees. It skips fenced blocks, HTML comments and
+~~struck-through~~ text. The following rules apply to each span:
 
-- one path-shaped token (it contains `/` or ends in a known extension) must name
-  a file or directory in the tree, or a path git ignores;
-- `make <target>` must name a Makefile target;
-- `--flag` must be defined by the command the span names: a pyproject console
-  script, a repo script path, `python -m <module>`, or a subcommand of a console
-  script. A console script with 2+ subcommands must define the subcommand too.
-  A span of flags alone is checked against every flag the repo defines.
+- A single token that contains `/` or ends in a known extension must name
+  a file or directory in the tree or a path git ignores.
+- `make <target>` must name a Makefile target.
+- The command named in the span must define `--flag`. The command can be a
+  pyproject console script, a repo script path, `python -m <module>`, or a console
+  script subcommand. A console script with 2+ subcommands must also define the named subcommand.
+  If a span contains only flags, the check compares them with all flags defined in the repo.
 
-Exemptions live in docs/doc-refs-allow.txt, one per line:
+List exemptions in docs/doc-refs-allow.txt, one per line, in this format:
 `<doc glob> | <reference glob> | <reason>`. The reference is the text a finding
 prints between backticks. An exemption that matches no finding fails the check.
-Exit 0 when clean, 1 on findings or stale exemptions, 2 on a usage or
-allowlist error.
+The check exits with 0 on success, 1 for findings or stale exemptions, and 2 for
+usage or allowlist errors.
 
 TODO: read `make` lines in fenced shell blocks, `VAR=path` values in `make` spans,
 flags passed through `args="..."`, and relative Markdown link targets.
@@ -62,7 +62,7 @@ class AllowlistError(ValueError):
 
 @dataclass(frozen=True)
 class Finding:
-    """One reference in a doc that does not resolve."""
+    """An unresolved reference in a document."""
 
     doc: str
     line: int
@@ -72,7 +72,7 @@ class Finding:
     ignore_probes: tuple[str, ...] = ()
 
     def render(self) -> str:
-        """Return the failure line: file, line, kind, reference and reason."""
+        """Return one line with the file, line number, kind, reference and reason for failure."""
         return f"{self.doc}:{self.line}: {self.kind} `{self.reference}` {self.detail}"
 
 
@@ -93,7 +93,7 @@ class Exemption:
 
 
 def load_exemptions(path: Path, label: str = ALLOWLIST) -> list[Exemption]:
-    """Parse the allowlist; a missing file means no exemptions."""
+    """Parse the allowlist. Return an empty list if the file is missing."""
     if not path.is_file():
         return []
     entries: list[Exemption] = []
@@ -122,7 +122,7 @@ class Checker:
         self.checked: list[str] = []
 
     def check_doc(self, doc: str) -> list[Finding]:
-        """Return the unresolved references in one doc, ignored paths included."""
+        """Return unresolved references in one document, including paths git ignores."""
         text = (self.root / doc).read_text(encoding="utf-8")
         findings: list[Finding] = []
         for span in code_spans(text):
@@ -137,7 +137,7 @@ class Checker:
         return findings
 
     def _check_path(self, doc: str, line: int, token: str) -> list[Finding]:
-        """Report a path-shaped token that names nothing in the tree."""
+        """Report a token that looks like a path but names no file or directory in the tree."""
         candidate = path_candidate(token)
         if candidate is None:
             return []
@@ -169,7 +169,7 @@ class Checker:
     def _program(
         self, doc: str, line: int, words: list[str]
     ) -> tuple[list[Finding], Program | None, list[str]]:
-        """Identify the repo program a command runs; None for an outside command."""
+        """Identify the repo program a command runs. Use None for an external command."""
         if words[0] == "uv":
             words = words[2:] if words[1:2] == ["run"] else []
         if words and words[0] in PYTHONS:
@@ -221,7 +221,7 @@ class Checker:
     def _check_flags(
         self, doc: str, line: int, program: Program | None, words: list[str]
     ) -> list[Finding]:
-        """Report `--flags` the program, or for bare flags the whole repo, lacks."""
+        """Report `--flags` the program does not define. For bare flags, check all repo commands."""
         defined = program.flags if program else self.programs.all_flags()
         owner = program.label if program else "any command in the repo"
         findings: list[Finding] = []
@@ -239,7 +239,7 @@ class Checker:
 
 
 def _split(text: str) -> list[str]:
-    """Split a span into shell words; fall back to whitespace on bad quoting."""
+    """Split a span into shell words. Split on whitespace if the quoting is invalid."""
     try:
         return shlex.split(text)
     except ValueError:
@@ -247,7 +247,7 @@ def _split(text: str) -> list[str]:
 
 
 def _commands(words: list[str]) -> list[list[str]]:
-    """Split shell words at `&&`, `||`, `;` and `|`; drop leading VAR=value words."""
+    """Split shell words at `&&`, `||`, `;` and `|`. Drop leading VAR=value words."""
     commands: list[list[str]] = [[]]
     for word in words:
         if word in SEPARATORS:
@@ -258,14 +258,14 @@ def _commands(words: list[str]) -> list[list[str]]:
 
 
 def drop_ignored(root: Path, findings: list[Finding]) -> list[Finding]:
-    """Remove path findings git ignores; they are runtime or build artifacts."""
+    """Remove findings for paths git ignores. These paths name runtime or build artifacts."""
     probes = sorted({probe for f in findings for probe in f.ignore_probes})
     ignored = ignored_paths(root, probes)
     return [f for f in findings if not ignored.intersection(f.ignore_probes)]
 
 
 def run(root: Path, allowlist: Path) -> int:
-    """Check every doc, apply exemptions, print the verdict; return the exit code."""
+    """Check every doc, apply exemptions, print the verdict and return the exit code."""
     exemptions = load_exemptions(allowlist)
     docs = list_docs(root)
     checker = Checker(root)

@@ -62,7 +62,7 @@ def build_demo(
     profile: str,
     use_presets: bool = True,
 ) -> int:
-    """Build the full demo site. Returns count of successful generators."""
+    """Build the full demo site and return the number of generators that succeeded."""
     result = _lib_build_demo(generator_spec, output_dir, profile, use_presets)
     return result.succeeded
 
