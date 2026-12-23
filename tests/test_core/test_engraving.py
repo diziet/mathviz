@@ -33,11 +33,11 @@ def _assert_idempotent(
     tolerance: float = 0.05,
     check_intensities: bool = False,
 ) -> None:
-    """Assert that a second optimize changes the point count by under tolerance.
+    """Assert that a second call to optimize changes the point count by less than the tolerance.
 
-    The tolerance is a fraction of the first run's point count. With check_intensities,
-    both runs must have intensities that pass np.testing.assert_allclose with atol=1e-10
-    and the default rtol=1e-7.
+    The tolerance is a fraction of the first run's point count. When check_intensities
+    is true, np.testing.assert_allclose must pass for the two runs' intensities with
+    atol=1e-10 and the default rtol=1e-7.
     """
     cloud = _make_cloud(num_points, seed=seed)
     obj = _make_obj(cloud)
@@ -79,7 +79,7 @@ class TestOcclusionNone:
         np.testing.assert_array_equal(result.point_cloud.points, cloud.points)
 
     def test_none_with_budget_trims(self) -> None:
-        """No occlusion still enforces budget."""
+        """optimize enforces the point budget even when occlusion is disabled."""
         cloud = _make_cloud(1000)
         obj = _make_obj(cloud)
         profile = EngravingProfile(occlusion_mode="none", point_budget=500)
@@ -122,7 +122,7 @@ class TestShellFade:
         )
 
     def test_shell_fade_zero_falloff_keeps_all(self) -> None:
-        """With falloff=0, shell_fade should keep all points."""
+        """With falloff=0, shell_fade preserves all points."""
         cloud = _make_cloud(500)
         obj = _make_obj(cloud)
         profile = EngravingProfile(
@@ -140,7 +140,7 @@ class TestDepthCompensation:
     """Depth compensation raises point intensities at max depth."""
 
     def test_depth_compensation_boosts_back_intensities(self) -> None:
-        """Points at max depth should have higher intensities than front."""
+        """Points at maximum depth have higher intensities than points at the front."""
         cloud = _make_cloud(1000)
         obj = _make_obj(cloud)
         profile = EngravingProfile(
@@ -199,7 +199,7 @@ class TestDepthCompensation:
         )
 
     def test_no_depth_compensation_no_intensities(self) -> None:
-        """Without depth compensation, intensities should remain None."""
+        """Without depth compensation, intensities remain None."""
         cloud = _make_cloud(500)
         obj = _make_obj(cloud)
         profile = EngravingProfile(
@@ -214,7 +214,7 @@ class TestDepthCompensation:
 
 
 class TestPointBudget:
-    """Point budget enforcement never exceeds the budget."""
+    """The output point count never exceeds the point budget."""
 
     def test_budget_enforced(self) -> None:
         """Point count must not exceed budget."""
@@ -228,7 +228,7 @@ class TestPointBudget:
         assert len(result.point_cloud.points) <= 500
 
     def test_under_budget_unchanged(self) -> None:
-        """Under-budget clouds are not downsampled."""
+        """optimize skips downsampling when the point count is below the budget."""
         cloud = _make_cloud(100)
         obj = _make_obj(cloud)
         profile = EngravingProfile(point_budget=500)
@@ -239,7 +239,7 @@ class TestPointBudget:
         assert len(result.point_cloud.points) == 100
 
     def test_budget_with_occlusion(self) -> None:
-        """Budget is enforced after occlusion thinning."""
+        """optimize enforces the point budget after occlusion thinning."""
         cloud = _make_cloud(3000)
         obj = _make_obj(cloud)
         profile = EngravingProfile(
@@ -254,7 +254,7 @@ class TestPointBudget:
         assert len(result.point_cloud.points) <= 500
 
     def test_budget_prefers_high_intensity_points(self) -> None:
-        """With depth compensation and point_budget=500, mean intensity > 0.6."""
+        """With depth compensation and point_budget=500, the mean intensity exceeds 0.6."""
         cloud = _make_cloud(2000)
         obj = _make_obj(cloud)
         profile = EngravingProfile(
@@ -276,7 +276,7 @@ class TestIdempotent:
     """optimize(optimize(cloud)) ≈ optimize(cloud) in point count."""
 
     def test_idempotent_shell_fade(self) -> None:
-        """Running shell_fade twice changes the point count by under 5%."""
+        """A second run of shell_fade changes the first run's point count by less than 5%."""
         _assert_idempotent(EngravingProfile(
             occlusion_mode="shell_fade",
             occlusion_shell_layers=3,
@@ -318,7 +318,7 @@ class TestEdgeCases:
     """Edge cases for the engraving optimizer."""
 
     def test_no_point_cloud_raises(self) -> None:
-        """Optimizer requires a point cloud."""
+        """The engraving optimizer requires a point cloud."""
         obj = MathObject(generator_name="test")
         profile = EngravingProfile()
         container = _default_container()
@@ -354,7 +354,7 @@ class TestEdgeCases:
         assert len(result.point_cloud.points) >= 0
 
     def test_preserves_normals(self) -> None:
-        """Optimizer preserves normals through filtering."""
+        """The optimizer preserves normals when it filters points."""
         rng = np.random.default_rng(42)
         points = rng.uniform(-10, 10, (500, 3)).astype(np.float64)
         normals = rng.standard_normal((500, 3)).astype(np.float64)
@@ -372,7 +372,7 @@ class TestEdgeCases:
         assert len(result.point_cloud.normals) == len(result.point_cloud.points)
 
     def test_does_not_mutate_input(self) -> None:
-        """Optimizer does not modify the input MathObject."""
+        """The optimizer does not modify the input MathObject."""
         cloud = _make_cloud(500)
         obj = _make_obj(cloud)
         original_points = cloud.points.copy()
