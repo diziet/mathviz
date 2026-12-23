@@ -17,7 +17,7 @@ from mathviz.generators.data_driven.soundwave import SoundwaveGenerator
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry and re-register data-driven generators for each test."""
+    """Reset the registry and re-register the data-driven generators for each test."""
     clear_registry(suppress_discovery=True)
     register(HeightmapGenerator)
     register(BuildingExtrudeGenerator)
@@ -40,7 +40,7 @@ def test_png(tmp_path: Path) -> Path:
 
 @pytest.fixture()
 def test_geojson_rect(tmp_path: Path) -> Path:
-    """Create a GeoJSON file with a simple rectangle polygon."""
+    """Create a GeoJSON file with a rectangular polygon."""
     geojson = {
         "type": "FeatureCollection",
         "features": [
@@ -69,7 +69,7 @@ def test_geojson_rect(tmp_path: Path) -> Path:
 
 @pytest.fixture()
 def test_wav(tmp_path: Path) -> Path:
-    """Create a simple WAV file with a sine wave."""
+    """Create a WAV file containing a sine wave."""
     path = tmp_path / "test.wav"
     sample_rate = 8000
     duration = 0.1  # 100ms
@@ -91,7 +91,7 @@ def test_wav(tmp_path: Path) -> Path:
 
 
 def test_heightmap_from_png_produces_mesh_with_z_range(test_png: Path) -> None:
-    """Heightmap from a 16x16 gradient PNG gives a 16x16 scalar field from 0 to 1."""
+    """A 16x16 gradient PNG produces a 16x16 heightmap scalar field with values from 0 to 1."""
     gen = HeightmapGenerator()
     obj = gen.generate(params={"input_file": str(test_png), "height_scale": 1.0})
     obj.validate_or_raise()
@@ -142,7 +142,7 @@ def test_heightmap_height_scale(test_png: Path) -> None:
 
 
 def test_heightmap_downsample(test_png: Path) -> None:
-    """Downsample parameter reduces field resolution."""
+    """The downsample parameter reduces the resolution of the scalar field."""
     gen = HeightmapGenerator()
     obj = gen.generate(
         params={"input_file": str(test_png), "downsample": 2},
@@ -169,11 +169,11 @@ def test_building_extrude_rectangle_produces_box(test_geojson_rect: Path) -> Non
     # Rectangle has 4 vertices * 2 (top + bottom) = 8 vertices
     assert len(obj.mesh.vertices) == 8
 
-    # Side faces: 4 sides * 2 triangles = 8
-    # Top + bottom caps: 2 triangles each = 4
+    # Each of the 4 sides has 2 triangles, for a total of 8.
+    # The top and bottom caps have 2 triangles each, for a total of 4.
     assert len(obj.mesh.faces) == 12
 
-    # Height should be 2.0 (from the feature property)
+    # The feature's height property sets the expected height to 2.0.
     z_values = obj.mesh.vertices[:, 2]
     assert float(z_values.min()) == pytest.approx(0.0)
     assert float(z_values.max()) == pytest.approx(2.0)
@@ -197,7 +197,7 @@ def test_building_extrude_metadata(test_geojson_rect: Path) -> None:
 
 
 def test_building_extrude_default_height(tmp_path: Path) -> None:
-    """Default height is used when feature has no height property."""
+    """The generator uses the default height when the feature has no height property."""
     geojson = {
         "type": "FeatureCollection",
         "features": [
@@ -230,7 +230,7 @@ def test_building_extrude_default_height(tmp_path: Path) -> None:
 
 
 def test_soundwave_produces_curve(test_wav: Path) -> None:
-    """Soundwave from a WAV file produces a valid curve."""
+    """The soundwave generator produces a valid curve from a WAV file."""
     gen = SoundwaveGenerator()
     obj = gen.generate(
         params={"input_file": str(test_wav)},
@@ -245,7 +245,7 @@ def test_soundwave_produces_curve(test_wav: Path) -> None:
     assert curve.points.dtype == np.float64
     assert not curve.closed
 
-    # Amplitude should be non-negative (envelope is absolute values)
+    # The amplitude should be non-negative because the envelope uses absolute values.
     assert np.all(curve.points[:, 1] >= 0)
 
 
@@ -265,7 +265,7 @@ def test_soundwave_metadata(test_wav: Path) -> None:
 
 
 def test_soundwave_representation() -> None:
-    """Soundwave recommends TUBE representation."""
+    """The default representation for soundwave is TUBE."""
     gen = SoundwaveGenerator()
     rep = gen.get_default_representation()
     assert rep.type == RepresentationType.TUBE
@@ -290,7 +290,7 @@ def test_missing_input_file_raises_error() -> None:
 
 
 def test_unsupported_format_raises_error(tmp_path: Path) -> None:
-    """Unsupported file format raises a descriptive error."""
+    """The generators raise a descriptive error when the file format is unsupported."""
     bad_file = tmp_path / "data.xyz"
     bad_file.write_text("dummy")
 
@@ -301,7 +301,7 @@ def test_unsupported_format_raises_error(tmp_path: Path) -> None:
 
 
 def test_empty_input_file_uses_demo_mode() -> None:
-    """Empty input_file parameter triggers demo mode instead of raising."""
+    """When input_file is empty, the generators use demo mode without raising an error."""
     for gen_cls in [HeightmapGenerator, BuildingExtrudeGenerator, SoundwaveGenerator]:
         gen = gen_cls()
         obj = gen.generate()
