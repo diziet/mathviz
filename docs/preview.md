@@ -1,7 +1,7 @@
 # Preview UI
 
-`mathviz preview` starts an interactive 3D preview: a Three.js viewer served by
-FastAPI.
+`mathviz preview` starts an interactive 3D preview. FastAPI serves the
+Three.js viewer.
 
 ## Starting the Preview
 
@@ -40,21 +40,21 @@ margins that the Transform pipeline stage uses.
 | Margin Z | 5 mm | Depth margin |
 | Uniform Margin | on | Lock all margins to the same value |
 
-The panel shows the calculated usable volume. **Apply** regenerates with the
-new dimensions. **Reset** restores the defaults.
+The panel shows the calculated usable volume. **Apply** regenerates the
+preview with the new dimensions. **Reset** restores the defaults.
 
 ## Parameter Editor
 
 The left-column **Parameter** panel shows an editable field for each parameter
-in the selected generator's schema. Each field is a text, number, or checkbox
-input, chosen from the parameter's detected type.
+in the selected generator's schema. The detected parameter type determines
+whether the field is a text input, a number input, or a checkbox.
 
-- **Apply** — regenerate with the current parameter values
+- **Apply** — regenerate the preview with the current parameter values
 - **Reset** — restore the generator's default parameters
 - **Randomize** (dice button) — set every parameter to a random value within
   its valid range. The **R** keyboard shortcut does the same.
-- **Resolution fields** — generators with resolution parameters (e.g.
-  `integration_steps`, `grid_resolution`) show an additional section.
+- **Resolution fields** — an additional section appears if the generator has
+  resolution parameters such as `integration_steps` or `grid_resolution`.
 
 ### Auto-Apply
 
@@ -70,9 +70,9 @@ The random button next to it picks a random seed.
 
 The **View Mode** dropdown in `src/mathviz/static/index.html`
 has <!-- fact:preview-view-mode-count -->8<!-- /fact --> modes: <!-- fact:preview-view-modes -->Shaded Mesh, Wireframe, Vertex Cloud, Dense Cloud, Edge Cloud, Surface Cloud, Crystal Preview, Color Map<!-- /fact -->.
-Vertex Cloud is the default, called Point Cloud below.
-[preview-ui.md](preview-ui.md) describes five of the modes. This table describes
-three:
+Vertex Cloud is the default mode. This guide calls it Point Cloud below.
+[preview-ui.md](preview-ui.md) describes five of the modes. The table below
+describes three.
 
 | Mode | Description |
 |---|---|
@@ -117,8 +117,8 @@ Snapshots are stored in the directory configured by `MATHVIZ_SNAPSHOTS_DIR`
 
 **Load** opens the snapshot gallery. Each snapshot card shows a thumbnail,
 generator name, seed, and timestamp. Clicking a card restores the snapshot's
-geometry, parameters, and view state. The gallery can also delete a snapshot,
-after a confirmation dialog.
+geometry, parameters, and view state. You can also delete a snapshot in the
+gallery after you confirm the deletion in a dialog.
 
 ## Comparison Mode
 

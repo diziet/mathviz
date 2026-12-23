@@ -33,7 +33,7 @@ The browser is a full-screen modal that lists all generators by category.
 
 The first view is a grid of category cards. Each card shows the category name,
 the generator count, and a row of thumbnails from generators in that category.
-Clicking a category opens its generators.
+Click a category to see its generators.
 
 ### Generator Grid
 
@@ -78,14 +78,14 @@ parameter in the selected generator's schema.
 
 ### Parameter Fields
 
-Each parameter is a text, number, or checkbox input, chosen from the
-parameter's detected type. A field shows the parameter name, the current
-value, and, where one exists, the valid range (min–max).
+The parameter's detected type determines whether the field is a text input,
+a number input, or a checkbox. Each field shows the parameter name and current
+value. If the parameter has a valid range, the field also shows it (min–max).
 
 ### Editable Min/Max Ranges
 
-Numeric parameters show their allowed bounds next to the field. The bounds
-come from the generator schema.
+The preview shows the allowed bounds next to each numeric parameter field.
+The bounds come from the generator schema.
 
 ### Auto-Apply
 
@@ -127,10 +127,10 @@ Higher resolutions produce finer detail but take longer to generate.
 
 ## Container Panel
 
-The left-column **Container** panel sets the glass block dimensions and
-margins that the Transform pipeline stage uses. The panel is collapsible:
-clicking its header expands or collapses it. The collapsed state is stored in
-localStorage and restored in later sessions.
+The **Container** panel on the left sets the glass block dimensions and
+margins for the Transform stage. Click the panel header to expand or collapse
+the panel. The preview stores the collapsed state in localStorage and restores
+it in later sessions.
 
 <!-- Screenshot: container-panel.png — dimensions and margin controls -->
 
@@ -145,8 +145,8 @@ localStorage and restored in later sessions.
 | Uniform Margin | on | Lock all three margins to the same value |
 
 The panel shows the calculated usable volume (dimensions minus margins).
-**Apply** regenerates with the new dimensions. **Reset** restores the
-defaults.
+**Apply** regenerates the preview with the new dimensions. **Reset** restores
+the defaults.
 
 ---
 
@@ -154,8 +154,8 @@ defaults.
 
 The **View Mode** dropdown in `src/mathviz/static/index.html`
 has <!-- fact:preview-view-mode-count -->8<!-- /fact --> modes: <!-- fact:preview-view-modes -->Shaded Mesh, Wireframe, Vertex Cloud, Dense Cloud, Edge Cloud, Surface Cloud, Crystal Preview, Color Map<!-- /fact -->.
-Vertex Cloud is the default, called Point Cloud below. The table describes five
-of them:
+Vertex Cloud is the default view mode. The table below calls it Point Cloud
+and describes five view modes:
 
 | Mode | Description | When to Use |
 |---|---|---|
@@ -209,7 +209,7 @@ Custom shows start and end color pickers that define the gradient.
 | **Right-click drag** | Pan |
 | **Reset View** button / **Home** key | Fit all geometry in view |
 
-The orbit controls are damped, with a damping factor of 0.08.
+The orbit controls use a damping factor of 0.08.
 
 ### Camera Lock Modes
 
@@ -286,9 +286,9 @@ When the turntable is on, export controls appear:
 | Resolution | 1x, 2x | Capture resolution multiplier |
 | Export button | — | Start capturing a full 360-degree rotation |
 
-During export, a progress overlay shows the current frame (out of 360) and
-a progress bar. The export captures one frame per degree of rotation and
-downloads the file when it finishes.
+During export, an overlay shows a progress bar and the current frame number
+(out of 360). The preview captures one frame per degree of rotation and
+downloads the file when the export finishes.
 
 ---
 
@@ -358,8 +358,8 @@ confirmation. Clicking outside the gallery or pressing **Escape** closes it.
 
 ## Disk Cache
 
-The preview server caches generated geometry and does not recompute geometry
-that is already in the cache.
+The preview server caches generated geometry. It reuses cached geometry
+without recomputing it.
 
 ### Cache Indicator
 
@@ -369,8 +369,8 @@ generation.
 
 ### Force Regenerate
 
-The **Regenerate** button skips the cache and generates again with the
-current parameters. Use it after a code change, or to check that generation
+The **Regenerate** button skips the cache and regenerates the geometry with
+the current parameters. Use it after a code change or to check that generation
 is deterministic.
 
 ---
