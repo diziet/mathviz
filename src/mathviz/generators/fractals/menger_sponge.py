@@ -1,9 +1,9 @@
 """Menger sponge fractal generator.
 
-Recursively subdivides a cube into a 3x3x3 grid and removes the center
-of each face plus the center cube (7 removals per level), keeping 20
-sub-cubes. Generates a triangle mesh with internal faces culled for
-efficiency. Default representation: SURFACE_SHELL.
+At each recursion level, the generator divides each cube into a 3x3x3 grid.
+It removes 7 sub-cubes, one at the center of each face and one at the cube's
+center. It keeps 20 sub-cubes and omits internal faces from the triangle
+mesh for efficiency. The default representation is SURFACE_SHELL.
 """
 
 import logging
@@ -22,7 +22,7 @@ _MAX_LEVEL = 4
 _DEFAULT_SIZE = 1.0
 _MIN_SIZE = 1e-6  # Prevents degenerate meshes at float64 precision
 
-# Sub-cube offsets removed at each recursion step (center of each face + center)
+# Each recursion step removes the sub-cubes at the face centers and the cube center.
 _REMOVED_OFFSETS: frozenset[tuple[int, int, int]] = frozenset([
     (1, 1, 0), (1, 1, 2),  # z-faces center
     (1, 0, 1), (1, 2, 1),  # y-faces center
@@ -46,10 +46,10 @@ _KEPT_OFFSETS: list[tuple[int, int, int]] = [
 
 
 def _build_cube_set(level: int, size: float) -> set[tuple[int, int, int]]:
-    """Build set of occupied grid positions at given level.
+    """Build the set of occupied grid positions at the given level.
 
-    Returns integer grid coordinates at the finest subdivision level.
-    Grid side length is 3**level.
+    Return integer grid coordinates at the finest subdivision level.
+    Each side of the grid has length 3**level.
     """
     if level == 0:
         return {(0, 0, 0)}
@@ -67,7 +67,7 @@ def _build_cube_set(level: int, size: float) -> set[tuple[int, int, int]]:
 def _count_exposed_faces(
     occupied: set[tuple[int, int, int]],
 ) -> int:
-    """Count exposed (non-internal) faces across all occupied cubes."""
+    """Count the exposed faces of all occupied cubes."""
     count = 0
     for gx, gy, gz in occupied:
         for axis, sign in _FACE_DIRECTIONS:
@@ -79,13 +79,13 @@ def _count_exposed_faces(
 
 
 def _build_menger_mesh(level: int, size: float) -> Mesh:
-    """Build triangle mesh for a Menger sponge at the given level."""
+    """Build a triangle mesh for a Menger sponge at the given level."""
     occupied = _build_cube_set(level, size)
     grid_side = 3 ** level
     cube_size = size / grid_side
     half_size = size / 2.0
 
-    # Pre-allocate arrays based on exposed face count
+    # Use the number of exposed faces to preallocate the arrays.
     exposed_count = _count_exposed_faces(occupied)
     vertices = np.empty((exposed_count * 4, 3), dtype=np.float64)
     faces = np.empty((exposed_count * 2, 3), dtype=np.int64)
@@ -119,7 +119,7 @@ def _build_menger_mesh(level: int, size: float) -> Mesh:
 def _make_face_quad(
     center: np.ndarray, cube_size: float, axis: int, sign: int,
 ) -> np.ndarray:
-    """Create 4 vertices for a quad face on a cube."""
+    """Create the 4 vertices of a square face of a cube."""
     half = cube_size / 2.0
     # Two tangent axes
     ax1 = (axis + 1) % 3
@@ -146,7 +146,7 @@ def _validate_params(level: int, size: float) -> None:
 
 @register
 class MengerSpongeGenerator(GeneratorBase):
-    """Menger sponge fractal — recursive cube subdivision."""
+    """Generate a Menger sponge fractal by recursively subdividing cubes."""
 
     name = "menger_sponge"
     category = "fractals"
@@ -212,5 +212,5 @@ class MengerSpongeGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return SURFACE_SHELL as default representation."""
+        """Return SURFACE_SHELL as the default representation."""
         return RepresentationConfig(type=RepresentationType.SURFACE_SHELL)

@@ -42,7 +42,7 @@ _DEFAULT_SLICE_W = 0.0
 
 @register
 class QuaternionJuliaGenerator(GeneratorBase):
-    """Quaternion Julia set via escape-time iteration and marching cubes."""
+    """Generate a quaternion Julia set using escape-time iteration and marching cubes."""
 
     name = "quaternion_julia"
     category = "fractals"
@@ -139,5 +139,5 @@ class QuaternionJuliaGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return SURFACE_SHELL as default representation."""
+        """Return SURFACE_SHELL as the default representation."""
         return RepresentationConfig(type=RepresentationType.SURFACE_SHELL)
