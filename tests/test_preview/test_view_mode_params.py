@@ -53,7 +53,7 @@ def apply_sampling_body(preview_html: str) -> str:
 
 
 class TestApplySamplingMode:
-    """Verify applySamplingMode helper exists and is used by both code paths."""
+    """Verify that the page defines applySamplingMode and both code paths call it."""
 
     def test_helper_exists(self, preview_html: str) -> None:
         """applySamplingMode helper function is defined."""
@@ -78,12 +78,12 @@ class TestApplySamplingMode:
         assert "applySamplingMode(body)" in load_match.group(0)
 
     def test_do_generate_uses_helper(self, do_generate_body: str) -> None:
-        """_doGenerate calls applySamplingMode to respect current view mode."""
+        """_doGenerate calls applySamplingMode to set sampling for the current view mode."""
         assert "applySamplingMode(body)" in do_generate_body
 
 
 class TestDoGenerateUpdatesState:
-    """Verify _doGenerate sets state.generatedWith after success."""
+    """Verify that _doGenerate sets state.generatedWith after generation succeeds."""
 
     def test_sets_generated_with(self, do_generate_body: str) -> None:
         """_doGenerate's body refers to state.generatedWith."""
@@ -98,7 +98,7 @@ class TestDoGenerateUpdatesState:
         )
 
     def test_generated_with_includes_resolution(self, do_generate_body: str) -> None:
-        """state.generatedWith in _doGenerate includes resolution field."""
+        """In _doGenerate, state.generatedWith includes the resolution field."""
         gw_match = re.search(
             r"state\.generatedWith\s*=\s*\{([^}]+)\}", do_generate_body,
         )
@@ -108,7 +108,7 @@ class TestDoGenerateUpdatesState:
         )
 
     def test_generated_with_set_after_display(self, do_generate_body: str) -> None:
-        """state.generatedWith is set after displayGenerateResult, not before."""
+        """_doGenerate sets state.generatedWith after calling displayGenerateResult."""
         display_pos = do_generate_body.find("displayGenerateResult")
         gw_pos = do_generate_body.find("state.generatedWith")
         assert display_pos < gw_pos, (
@@ -136,7 +136,7 @@ class TestDoGenerateUpdatesState:
     def test_view_mode_handler_reads_generated_with(
         self, preview_html: str,
     ) -> None:
-        """View mode change handler reads state.generatedWith for re-generate."""
+        """The view mode change handler reads state.generatedWith to regenerate the geometry."""
         assert "state.generatedWith" in preview_html
         assert "const gw = state.generatedWith" in preview_html
         assert "loadFromAPI(gw.generator, gw.params, gw.seed" in preview_html

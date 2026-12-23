@@ -18,7 +18,7 @@ UNIT_BOUNDS = SpatialBounds(min_corner=(-2.0, -2.0, -2.0), max_corner=(2.0, 2.0,
 
 
 class TestSphereImplicitField:
-    """Sphere implicit field x²+y²+z²-1 produces a roughly spherical mesh."""
+    """The implicit field x²+y²+z²-1 produces a roughly spherical mesh."""
 
     def test_sphere_mesh_is_roughly_spherical(self) -> None:
         """Vertices should lie approximately on a unit sphere."""
@@ -32,7 +32,7 @@ class TestSphereImplicitField:
         )
 
     def test_sphere_mesh_has_normals(self) -> None:
-        """Output mesh should include vertex normals."""
+        """The output mesh should include vertex normals."""
         field = _sphere_field(resolution=30)
         mesh = extract_mesh(field, UNIT_BOUNDS)
 
@@ -40,7 +40,7 @@ class TestSphereImplicitField:
         assert mesh.normals.shape == mesh.vertices.shape
 
     def test_sphere_mesh_validates(self) -> None:
-        """Output mesh passes its own validate()."""
+        """mesh.validate() returns an empty list for the output mesh."""
         field = _sphere_field(resolution=30)
         mesh = extract_mesh(field, UNIT_BOUNDS)
         assert mesh.validate() == []
@@ -62,7 +62,7 @@ class TestCoordinateSpace:
 
     def test_asymmetric_bounds_shift_vertices(self) -> None:
         """Asymmetric bounds should shift vertex positions accordingly."""
-        # Sphere centered at origin in a shifted bounding box
+        # The sphere is centered at the origin in a shifted bounding box.
         lin = np.linspace(-1.0, 1.0, 30)
         x, y, z = np.meshgrid(lin, lin, lin, indexing="ij")
         field = x**2 + y**2 + z**2 - 0.5**2
@@ -89,14 +89,14 @@ class TestCoordinateSpace:
         field = _sphere_field(resolution=30)
         mesh = extract_mesh(field, UNIT_BOUNDS)
 
-        # If in voxel space, vertices would range from 0 to ~29
-        # In coordinate space they should range from ~-1 to ~1 (sphere surface)
+        # In voxel space, vertex coordinates would range from 0 to ~29.
+        # On the sphere's surface, spatial coordinates should range from ~-1 to ~1.
         assert mesh.vertices.max() < 5.0
         assert mesh.vertices.min() > -5.0
 
 
 class TestWatertight:
-    """Mesh is watertight for a closed implicit surface."""
+    """A closed implicit surface produces a watertight mesh."""
 
     def test_sphere_is_watertight(self) -> None:
         field = _sphere_field(resolution=40)
@@ -109,7 +109,7 @@ class TestWatertight:
 
 
 class TestDecimation:
-    """Decimation reduces face count, to at most 1.5 times the target."""
+    """Decimation reduces the face count to at most 1.5 times the target."""
 
     def test_decimation_reduces_faces(self) -> None:
         field = _sphere_field(resolution=40)
@@ -118,12 +118,12 @@ class TestDecimation:
 
         mesh_decimated = extract_mesh(field, UNIT_BOUNDS, target_face_count=target)
 
-        # At most 50% above target (decimation is approximate)
+        # Decimation is approximate, so the face count can exceed the target by up to 50%.
         assert len(mesh_decimated.faces) < len(mesh_full.faces)
         assert len(mesh_decimated.faces) <= target * 1.5
 
     def test_decimation_preserves_shape(self) -> None:
-        """Decimated sphere should still be roughly spherical."""
+        """The sphere should remain roughly spherical after decimation."""
         field = _sphere_field(resolution=40)
         mesh = extract_mesh(field, UNIT_BOUNDS, target_face_count=200)
 
