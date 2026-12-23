@@ -13,7 +13,7 @@ from mathviz.generators.geometry.geodesic_sphere import (
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Reset registry for each test."""
+    """Reset the registry for each test."""
     clear_registry(suppress_discovery=True)
     register(GeodesicSphereGenerator)
     yield
@@ -42,7 +42,7 @@ def test_frequency_1_is_icosahedron() -> None:
 
 
 def test_higher_frequency_produces_more_faces() -> None:
-    """Higher frequency produces 20 * N^2 faces."""
+    """A frequency of N produces 20 * N^2 faces."""
     gen = GeodesicSphereGenerator()
     for freq in (1, 2, 3, 4):
         obj = gen.generate(params={"frequency": freq})
@@ -71,18 +71,18 @@ def test_dual_mode_produces_pentagonal_and_hexagonal_faces() -> None:
     obj.validate_or_raise()
 
     assert obj.mesh is not None
-    # Count face types from the original (pre-dual) mesh
+    # Count dual face types using the mesh before dual conversion.
     _, faces_orig = _get_pre_dual_mesh(frequency=2)
     side_counts = _count_dual_face_sides(faces_orig)
-    # Icosahedron original vertices become pentagons (12),
-    # subdivision vertices become hexagons
+    # The 12 original vertices of the icosahedron become pentagons in the dual.
+    # The vertices added during subdivision become hexagons.
     assert 5 in side_counts, "Expected pentagonal faces in dual"
     assert 6 in side_counts, "Expected hexagonal faces in dual"
     assert side_counts[5] == 12, "Expected exactly 12 pentagonal faces"
 
 
 def _get_pre_dual_mesh(frequency: int) -> tuple[np.ndarray, np.ndarray]:
-    """Helper to get the subdivided mesh before dual conversion."""
+    """Return the subdivided mesh before dual conversion."""
     from mathviz.generators.geometry.geodesic_sphere import (
         _build_icosahedron,
         _subdivide_and_project,
@@ -92,12 +92,12 @@ def _get_pre_dual_mesh(frequency: int) -> tuple[np.ndarray, np.ndarray]:
 
 
 # ---------------------------------------------------------------------------
-# Sphere property — all vertices equidistant from center
+# All vertices are the same distance from the sphere's center
 # ---------------------------------------------------------------------------
 
 
 def test_all_vertices_on_sphere() -> None:
-    """All vertices are equidistant from center (on sphere surface)."""
+    """All vertices lie on the sphere at the same distance from its center."""
     gen = GeodesicSphereGenerator()
     obj = gen.generate(params={"frequency": 3, "radius": 2.5})
     obj.validate_or_raise()
@@ -107,7 +107,7 @@ def test_all_vertices_on_sphere() -> None:
 
 
 def test_all_vertices_on_unit_sphere_default_radius() -> None:
-    """Default radius=1.0 puts all vertices on unit sphere."""
+    """With the default radius=1.0, all vertices lie on the unit sphere."""
     gen = GeodesicSphereGenerator()
     obj = gen.generate(params={"frequency": 4})
     obj.validate_or_raise()
@@ -117,7 +117,7 @@ def test_all_vertices_on_unit_sphere_default_radius() -> None:
 
 
 def test_dual_mode_vertices_on_sphere() -> None:
-    """Dual-mode vertices are also equidistant from center."""
+    """In dual mode, all vertices are the same distance from the sphere's center."""
     gen = GeodesicSphereGenerator()
     obj = gen.generate(params={"frequency": 3, "radius": 2.0, "dual": True})
     obj.validate_or_raise()
@@ -159,7 +159,7 @@ def test_default_representation_is_surface_shell() -> None:
 
 
 def test_frequency_zero_rejected() -> None:
-    """Frequency 0 raises ValueError."""
+    """generate raises ValueError when frequency is 0."""
     gen = GeodesicSphereGenerator()
     with pytest.raises(ValueError, match="frequency must be >= 1"):
         gen.generate(params={"frequency": 0})
@@ -173,7 +173,7 @@ def test_frequency_too_large_rejected() -> None:
 
 
 def test_negative_radius_rejected() -> None:
-    """Negative radius raises ValueError."""
+    """generate raises ValueError when radius is negative."""
     gen = GeodesicSphereGenerator()
     with pytest.raises(ValueError, match="radius must be > 0"):
         gen.generate(params={"radius": -1.0})
@@ -185,7 +185,7 @@ def test_negative_radius_rejected() -> None:
 
 
 def test_deterministic_output() -> None:
-    """Same parameters produce identical output."""
+    """The same parameters produce identical output."""
     gen = GeodesicSphereGenerator()
     obj1 = gen.generate(params={"frequency": 3})
     obj2 = gen.generate(params={"frequency": 3})
@@ -202,7 +202,7 @@ def test_deterministic_output() -> None:
 
 
 def test_default_params() -> None:
-    """Default params are frequency=4, radius=1.0, dual=False."""
+    """The default parameters are frequency=4, radius=1.0, and dual=False."""
     gen = GeodesicSphereGenerator()
     defaults = gen.get_default_params()
     assert defaults["frequency"] == 4
@@ -215,12 +215,12 @@ def test_dual_string_true_activates_dual_mode() -> None:
     gen = GeodesicSphereGenerator()
     obj = gen.generate(params={"frequency": 2, "dual": "true"})
     obj.validate_or_raise()
-    # Dual mode should still produce valid mesh
+    # Dual mode should still produce a valid mesh.
     assert obj.mesh is not None
 
 
 def test_unrecognized_bool_string_rejected() -> None:
-    """Unrecognized boolean string raises ValueError."""
+    """generate raises ValueError for an unrecognized boolean string."""
     gen = GeodesicSphereGenerator()
     with pytest.raises(ValueError, match="Unrecognized boolean value"):
         gen.generate(params={"frequency": 2, "dual": "nope"})
