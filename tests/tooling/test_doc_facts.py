@@ -40,7 +40,7 @@ FACTS = {"answer": Fact("ANSWER", lambda root: read_text(root, "ANSWER").strip()
 
 @pytest.fixture
 def repo(tmp_path: Path, isolated_git_env: None) -> Path:
-    """A git repo with one marked doc whose values match ANSWER."""
+    """A Git repository with one marked document whose values match ANSWER."""
     root = tmp_path / "repo"
     root.mkdir()
     (root / "ANSWER").write_text("42\n")
