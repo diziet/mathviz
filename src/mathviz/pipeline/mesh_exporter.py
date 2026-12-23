@@ -1,4 +1,4 @@
-"""MeshExporter: exports MathObject mesh geometry to STL, OBJ, and PLY."""
+"""MeshExporter exports mesh geometry from a MathObject to STL, OBJ, and PLY."""
 
 import logging
 from pathlib import Path
@@ -14,7 +14,7 @@ SUPPORTED_MESH_FORMATS = {"stl", "obj", "ply"}
 
 
 class MeshExportError(ValueError):
-    """Raised when a mesh export fails due to missing geometry."""
+    """Raised when a mesh export fails because the MathObject has no mesh geometry."""
 
 
 def export_mesh(obj: MathObject, path: Path, fmt: str | None = None) -> Path:
