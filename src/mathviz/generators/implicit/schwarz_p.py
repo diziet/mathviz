@@ -19,11 +19,11 @@ from mathviz.shared.marching_cubes import SpatialBounds
 class SchwarzPGenerator(TPMSGeneratorBase):
     """Implicit Schwarz P surface generator.
 
-    Evaluates the Schwarz P scalar field cos(x) + cos(y) + cos(z) on an N³
-    voxel grid and extracts the isosurface via marching cubes.
+    The generator evaluates the Schwarz P scalar field cos(x) + cos(y) + cos(z)
+    on an N³ voxel grid. It uses marching cubes to extract the isosurface.
 
-    Seed has no effect on output; the surface is fully deterministic
-    for given periods and voxel_resolution.
+    For fixed periods and voxel_resolution, the generator always produces
+    the same surface regardless of seed.
     """
 
     name = "schwarz_p"

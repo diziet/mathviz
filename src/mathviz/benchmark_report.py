@@ -57,7 +57,7 @@ def _warn_missing_stages(result: BenchmarkResult) -> None:
 
 
 def _format_ms(seconds: float) -> str:
-    """Format seconds as milliseconds string."""
+    """Convert seconds to milliseconds and return the result as a string."""
     return f"{seconds * 1000:.1f}ms"
 
 

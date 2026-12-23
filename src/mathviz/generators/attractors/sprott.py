@@ -1,8 +1,8 @@
-"""Sprott minimal chaotic systems generator.
+"""Generate trajectories for Sprott's minimal chaotic systems.
 
-Implements several of J.C. Sprott's minimal chaotic flows, selectable via
-a ``system`` parameter. Each is a 3D ODE with very few terms, and each
-produces a different strange attractor.
+The ``system`` parameter selects one of J.C. Sprott's minimal chaotic flows.
+Each flow is a 3D ODE with very few terms. Each produces a different
+strange attractor.
 
 Supported systems:
     sprott_a:  dx/dt = y,        dy/dt = -x + y*z,  dz/dt = 1 - y^2
@@ -68,7 +68,7 @@ SPROTT_VARIANTS = frozenset(_SPROTT_SYSTEMS.keys())
 
 @register
 class SprottGenerator(AttractorGeneratorBase):
-    """Sprott minimal chaotic systems generator."""
+    """Generate trajectories for Sprott's minimal chaotic systems."""
 
     name = "sprott"
     aliases = ("sprott_attractor",)
@@ -85,7 +85,7 @@ class SprottGenerator(AttractorGeneratorBase):
         }
 
     def _validate_ode_params(self, params: dict[str, Any]) -> None:
-        """Validate that the selected Sprott system is recognized."""
+        """Raise ValueError if the selected Sprott system is unknown."""
         system = str(params.get("system", "sprott_a"))
         if system not in SPROTT_VARIANTS:
             raise ValueError(
@@ -94,7 +94,7 @@ class SprottGenerator(AttractorGeneratorBase):
             )
 
     def _get_initial_condition(self, params: dict[str, Any]) -> np.ndarray:
-        """Return system-specific initial condition."""
+        """Return the initial condition for the selected Sprott system."""
         system = str(params.get("system", "sprott_a"))
         _, ic = _SPROTT_SYSTEMS[system]
         return np.array(ic)

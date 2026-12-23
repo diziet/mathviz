@@ -1,8 +1,8 @@
 """Twisted torus parametric surface generator.
 
-A torus where the circular cross-section rotates N half-twists as it
-traverses the loop. twist=0 is a standard torus; twist=1 yields a
-Möbius-torus (non-orientable). Even twists produce orientable surfaces.
+The circular cross-section makes N half-twists in one loop around the torus.
+twist=0 produces a standard torus. twist=1 produces a non-orientable
+Möbius-torus. Even values of twist produce orientable surfaces.
 """
 
 import logging
@@ -66,7 +66,7 @@ def _build_odd_twist_seam_faces(n: int) -> np.ndarray:
     sc = np.arange(n)
     s00 = (n - 1) * n + sc
     s01 = (n - 1) * n + ((sc + 1) % n)
-    s10 = (sc + half) % n  # row 0, shifted by half period
+    s10 = (sc + half) % n  # row 0, shifted by half a period
     s11 = ((sc + 1 + half) % n)  # row 0, next column shifted
 
     seam_t1 = np.stack([s00, s11, s10], axis=-1)
@@ -83,7 +83,7 @@ def _build_twisted_torus_mesh(
     twist: int,
     grid_resolution: int,
 ) -> Mesh:
-    """Build triangle mesh for a twisted torus."""
+    """Build a triangle mesh for a twisted torus."""
     n = grid_resolution
     u_vals = np.linspace(0, 2 * np.pi, n, endpoint=False)
     v_vals = np.linspace(0, 2 * np.pi, n, endpoint=False)

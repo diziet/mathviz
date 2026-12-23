@@ -1,4 +1,4 @@
-"""Shared mesh face-building utilities for parametric surface generators."""
+"""Shared utilities for building mesh faces in parametric surface generators."""
 
 import numpy as np
 from scipy.spatial import cKDTree
@@ -13,7 +13,7 @@ _MAX_SEPARATION_EPSILON = 1.0
 
 
 def compute_padded_bounding_box(vertices: np.ndarray) -> BoundingBox:
-    """Compute axis-aligned bounding box from vertices with padding."""
+    """Compute a padded, axis-aligned bounding box around the vertices."""
     vmin = vertices.min(axis=0)
     vmax = vertices.max(axis=0)
     padding = (vmax - vmin) * _BBOX_RELATIVE_PADDING + _BBOX_ABSOLUTE_PADDING
@@ -57,11 +57,11 @@ def separate_coincident_vertices(
     faces: np.ndarray,
     epsilon: float = DEFAULT_SEPARATION_EPSILON,
 ) -> np.ndarray:
-    """Offset one vertex in each coincident pair along its face normal.
+    """Offset one vertex in each coincident pair along its averaged face normal.
 
-    Finds coincident vertex pairs (distance < COINCIDENCE_THRESHOLD)
-    and displaces the higher-indexed vertex by ``epsilon`` along its
-    averaged face normal. Returns a copy of *vertices*; *faces* is unchanged.
+    Two vertices coincide when their distance is < COINCIDENCE_THRESHOLD.
+    Move the vertex with the higher index by ``epsilon`` along its averaged
+    face normal. Return a copy of *vertices* and leave *faces* unchanged.
     """
     if epsilon == 0:
         return vertices.copy()
@@ -108,7 +108,7 @@ def build_wrapped_grid_faces(n_u: int, n_v: int) -> np.ndarray:
 def _build_v_wrapped_interior_faces(
     n_u_rows: int, n_v: int,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Build interior triangle faces for rows 0..n_u_rows-1 with v-wrapping."""
+    """Build interior triangle faces for rows 0..n_u_rows-1 and wrap in v."""
     rows = np.arange(n_u_rows)
     cols = np.arange(n_v)
     rr, cc = np.meshgrid(rows, cols, indexing="ij")
@@ -135,15 +135,15 @@ def build_klein_wrapped_faces(n_u: int, n_v: int) -> np.ndarray:
         n_u - 1, n_v,
     )
 
-    # Seam faces: row n_u-1 wrapping to row 0 with v-reflection
+    # At the seam, row n_u-1 wraps to row 0 and v reverses direction.
     # The figure-8 immersion satisfies f(0, v) = f(2π, -v), so vertex
     # (n_u-1, v) is spatially adjacent to (0, (n_v - v) % n_v).
     sc = np.arange(n_v)
     s00 = (n_u - 1) * n_v + sc
     s01 = (n_u - 1) * n_v + ((sc + 1) % n_v)
-    # Row 0 reflected: v maps to -v, and v+1 maps to -(v+1).
-    # Since v increases clockwise at the seam but counter-clockwise in
-    # row 0 after reflection, the winding is swapped to keep faces consistent.
+    # In reflected row 0, v maps to -v and v+1 maps to -(v+1).
+    # v increases clockwise at the seam and counterclockwise in reflected
+    # row 0. Reverse the winding to keep the face orientations consistent.
     s10 = (n_v - sc) % n_v  # row 0, reflected v
     s11 = (n_v - sc - 1) % n_v  # row 0, reflected v+1
 
@@ -158,7 +158,7 @@ def build_klein_wrapped_faces(n_u: int, n_v: int) -> np.ndarray:
 def _build_open_v_interior_faces(
     n_u_rows: int, n_v: int,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Build interior triangle faces for rows 0..n_u_rows-1 open in v."""
+    """Build interior triangle faces for rows 0..n_u_rows-1 without wrapping in v."""
     rows = np.arange(n_u_rows)
     cols = np.arange(n_v - 1)
     rr, cc = np.meshgrid(rows, cols, indexing="ij")
@@ -175,17 +175,17 @@ def _build_open_v_interior_faces(
 
 
 def build_mobius_wrapped_faces(n_u: int, n_v: int) -> np.ndarray:
-    """Build triangle faces for a Möbius strip with half-twist at u-seam.
+    """Build triangle faces for a Möbius strip with a half-twist at the u-seam.
 
-    Interior faces cover rows 0..n_u-2, open in v. Seam faces connect
-    row n_u-1 to a duplicate of row 0 (starting at index n_u*n_v) with
-    v-reversal: vertex (n_u-1, v) connects to duplicate (0, n_v-1-v).
+    Interior faces cover rows 0..n_u-2 without wrapping in v. Seam faces
+    connect row n_u-1 to a copy of row 0 starting at index n_u*n_v. The seam
+    reverses v, so vertex (n_u-1, v) connects to the copy of (0, n_v-1-v).
     """
     interior_tri1, interior_tri2 = _build_open_v_interior_faces(
         n_u - 1, n_v,
     )
 
-    # Seam faces: row n_u-1 → duplicate row 0 with v-reversal
+    # Seam faces connect row n_u-1 to a copy of row 0 in reverse v order.
     dup_offset = n_u * n_v
     sc = np.arange(n_v - 1)
     s00 = (n_u - 1) * n_v + sc
@@ -210,7 +210,7 @@ def build_open_grid_faces(n_u: int, n_v: int) -> np.ndarray:
 def build_mixed_grid_faces(
     n_u: int, n_v: int, wrap_u: bool, wrap_v: bool,
 ) -> np.ndarray:
-    """Build triangle faces for a grid with independent per-axis wrapping."""
+    """Build triangle faces for a grid that can wrap independently in u and v."""
     u_range = np.arange(n_u) if wrap_u else np.arange(n_u - 1)
     v_range = np.arange(n_v) if wrap_v else np.arange(n_v - 1)
     rr, cc = np.meshgrid(u_range, v_range, indexing="ij")

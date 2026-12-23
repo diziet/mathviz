@@ -1,9 +1,9 @@
 """Weaire-Phelan foam structure generator.
 
-Generates the Weaire-Phelan structure — the most efficient known foam
-partition of space into equal-volume cells. The unit cell contains
-2 irregular dodecahedra and 6 tetrakaidecahedra, derived from the
-Voronoi tessellation of the A15 crystal structure.
+The Weaire-Phelan structure is the most efficient known foam partition
+of space into equal-volume cells. Its unit cell contains 2 irregular
+dodecahedra and 6 tetrakaidecahedra. These cells come from the Voronoi
+tessellation of the A15 crystal structure.
 """
 
 import logging
@@ -38,7 +38,7 @@ _FALSY_STRINGS = frozenset({"false", "0", "no", "off"})
 
 
 def _parse_bool(value: Any) -> bool:
-    """Parse a boolean value, handling string representations from CLI."""
+    """Parse a boolean value, including strings from the CLI."""
     if isinstance(value, str):
         return value.lower() not in _FALSY_STRINGS
     return bool(value)
@@ -58,7 +58,7 @@ def _validate_params(cells_per_axis: int) -> None:
 
 
 def _build_sites(n: int) -> tuple[np.ndarray, list[int]]:
-    """Build A15 sites with one layer of periodic padding for Voronoi."""
+    """Build A15 sites with one layer of periodic padding for the Voronoi tessellation."""
     sites: list[np.ndarray] = []
     interior: list[int] = []
     idx = 0
@@ -112,7 +112,7 @@ def _collect_edges(vor: Voronoi, indices: list[int]) -> list[Curve]:
 
 
 def _sort_polygon(vertices: np.ndarray, indices: list[int]) -> list[int]:
-    """Sort polygon vertex indices by angle around centroid."""
+    """Sort polygon vertex indices by angle around the centroid."""
     pts = vertices[indices]
     centroid = pts.mean(axis=0)
     relative = pts - centroid
@@ -198,8 +198,8 @@ class WeairePhelanGenerator(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate Weaire-Phelan foam structure."""
-        # seed unused: structure is purely deterministic (no RNG)
+        """Generate the Weaire-Phelan foam structure."""
+        # The structure is deterministic and uses no RNG, so seed has no effect on it.
         merged = self.get_default_params()
         if params:
             merged.update(params)
@@ -224,7 +224,7 @@ class WeairePhelanGenerator(GeneratorBase):
         params: dict[str, Any],
         seed: int,
     ) -> MathObject:
-        """Build MathObject with curve edges."""
+        """Build a MathObject with curves for the cell edges."""
         curves = _collect_edges(vor, interior)
         if not curves:
             raise ValueError("No finite edges produced")
@@ -249,7 +249,7 @@ class WeairePhelanGenerator(GeneratorBase):
         params: dict[str, Any],
         seed: int,
     ) -> MathObject:
-        """Build MathObject with triangulated face mesh."""
+        """Build a MathObject with a mesh of triangulated cell faces."""
         mesh = _collect_faces(vor, interior)
         if len(mesh.faces) == 0:
             raise ValueError("No finite faces produced")
@@ -267,5 +267,5 @@ class WeairePhelanGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return TUBE as default for wireframe edges."""
+        """Return TUBE as the default representation for wireframe edges."""
         return RepresentationConfig(type=RepresentationType.TUBE)

@@ -35,7 +35,7 @@ def _quoted_list(root: Path, relative: str, pattern: str) -> str:
 
 
 def render_all_style_default(root: Path) -> str:
-    """Return the default of `render-all --style`."""
+    """Return the default value for `render-all --style`."""
     return regex_group(
         root, RENDER_BATCH, r'style: str = typer\.Option\(\s*"([^"]+)",\s*"--style"'
     )

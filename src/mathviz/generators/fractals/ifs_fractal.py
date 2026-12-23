@@ -1,9 +1,9 @@
 """Iterated Function System (IFS) fractal generator.
 
-An IFS is defined by a set of affine transformations with associated
-probabilities.  The chaos-game algorithm iterates by randomly choosing
-a transform and applying it to the current point, producing a fractal
-point cloud.
+An IFS assigns a probability to each affine transformation in a set.
+At each step, the chaos-game algorithm randomly selects a transformation
+according to these probabilities and applies it to the current point.
+The resulting points form a fractal point cloud.
 
 Presets: barnsley_fern, maple_leaf, spiral, custom.
 Modes: 3d (native 3×3 affine), 2d_extruded (classic 2D IFS with z-thickness).
@@ -35,7 +35,7 @@ VALID_DIMENSIONS = ("2d_extruded", "3d")
 
 
 def _barnsley_fern_2d() -> tuple[list[np.ndarray], list[np.ndarray], list[float]]:
-    """Return classic Barnsley fern 2D IFS (matrices, offsets, probs)."""
+    """Return the matrices, offsets, and probs for the classic 2D Barnsley fern IFS."""
     matrices = [
         np.array([[0.0, 0.0], [0.0, 0.16]]),
         np.array([[0.85, 0.04], [-0.04, 0.85]]),
@@ -53,7 +53,7 @@ def _barnsley_fern_2d() -> tuple[list[np.ndarray], list[np.ndarray], list[float]
 
 
 def _maple_leaf_2d() -> tuple[list[np.ndarray], list[np.ndarray], list[float]]:
-    """Return maple-leaf IFS (matrices, offsets, probs)."""
+    """Return the matrices, offsets, and probs for the maple leaf IFS."""
     matrices = [
         np.array([[0.14, 0.01], [0.0, 0.51]]),
         np.array([[0.43, 0.52], [-0.45, 0.50]]),
@@ -71,7 +71,7 @@ def _maple_leaf_2d() -> tuple[list[np.ndarray], list[np.ndarray], list[float]]:
 
 
 def _spiral_2d() -> tuple[list[np.ndarray], list[np.ndarray], list[float]]:
-    """Return spiral IFS (matrices, offsets, probs)."""
+    """Return the matrices, offsets, and probs for the spiral IFS."""
     cos30 = np.cos(np.radians(30))
     sin30 = np.sin(np.radians(30))
     matrices = [
@@ -106,7 +106,7 @@ def _get_2d_preset(
 
 
 def _embed_2d_to_3d(mat_2d: np.ndarray, z_scale: float) -> np.ndarray:
-    """Embed a 2×2 matrix into 3×3 with z_scale on diagonal."""
+    """Embed a 2×2 matrix in a 3×3 matrix and set the last diagonal entry to z_scale."""
     mat_3d = np.zeros((3, 3), dtype=np.float64)
     mat_3d[:2, :2] = mat_2d
     mat_3d[2, 2] = z_scale
@@ -198,15 +198,15 @@ def _iterate(
     num_points: int,
     rng: np.random.Generator,
 ) -> np.ndarray:
-    """Run the chaos game and return (N, ndim) points.
+    """Run the chaos game and return an array of points with shape (N, ndim).
 
-    Pre-stacks matrices/offsets into contiguous arrays and uses scalar
-    arithmetic to avoid numpy dispatch overhead on tiny vectors.
+    Stack matrices and offsets into contiguous arrays before iteration.
+    Use scalar arithmetic to avoid NumPy dispatch overhead on small vectors.
     """
     ndim = matrices[0].shape[0]
     total = num_points + _SKIP_INITIAL
 
-    # Pre-stack for contiguous memory access
+    # Stack matrices and offsets for contiguous memory access.
     mat_stack = np.array(matrices, dtype=np.float64)  # (K, ndim, ndim)
     off_stack = np.array(offsets, dtype=np.float64)    # (K, ndim)
 
@@ -219,7 +219,7 @@ def _iterate(
     elif ndim == 3:
         _iterate_3d_scalar(mat_stack, off_stack, choices, points, point)
     else:
-        # Generic fallback for arbitrary dimensions
+        # Use matrix multiplication for other dimensions.
         for i in range(total):
             idx = choices[i]
             point = mat_stack[idx] @ point + off_stack[idx]
@@ -235,7 +235,7 @@ def _iterate_2d_scalar(
     points: np.ndarray,
     point: np.ndarray,
 ) -> None:
-    """Scalar-arithmetic 2D chaos game loop (avoids numpy dispatch)."""
+    """Run the 2D chaos game with scalar arithmetic to avoid NumPy dispatch."""
     x, y = float(point[0]), float(point[1])
     for i in range(len(choices)):
         idx = choices[i]
@@ -255,7 +255,7 @@ def _iterate_3d_scalar(
     points: np.ndarray,
     point: np.ndarray,
 ) -> None:
-    """Scalar-arithmetic 3D chaos game loop (avoids numpy dispatch)."""
+    """Run the 3D chaos game with scalar arithmetic to avoid NumPy dispatch."""
     x, y, z = float(point[0]), float(point[1]), float(point[2])
     for i in range(len(choices)):
         idx = choices[i]
@@ -434,7 +434,7 @@ class IFSFractalGenerator(GeneratorBase):
     def _generate_2d_extruded(
         self, preset: str, num_points: int, rng: np.random.Generator,
     ) -> np.ndarray:
-        """Generate 2D IFS points and extrude to 3D."""
+        """Generate 2D IFS points and extrude them into 3D."""
         matrices, offsets, probs = _get_2d_preset(preset)
         points_2d = _iterate(matrices, offsets, probs, num_points, rng)
         return _extrude_to_3d(points_2d, rng)

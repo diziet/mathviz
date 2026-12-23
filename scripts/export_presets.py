@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Export snapshot presets to demo_presets.json.
 
-Reads all snapshots from ~/.mathviz/snapshots/ (or MATHVIZ_SNAPSHOTS_DIR),
-picks the newest snapshot per generator, and writes a demo_presets.json file
-with the curated params and seed for each generator.
+Read all snapshots from ~/.mathviz/snapshots/ (or MATHVIZ_SNAPSHOTS_DIR).
+Select the newest snapshot for each generator. Write each generator's curated
+parameters and seed to demo_presets.json.
 
 Usage:
     python scripts/export_presets.py
@@ -77,7 +77,7 @@ def build_presets_from_snapshots(snapshots_dir: Path | None = None) -> dict[str,
 
 
 def write_presets(presets: dict[str, dict], output_path: Path) -> None:
-    """Write presets dict to JSON file."""
+    """Write the presets dictionary to a JSON file."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(
         json.dumps(presets, indent=2, sort_keys=True) + "\n",

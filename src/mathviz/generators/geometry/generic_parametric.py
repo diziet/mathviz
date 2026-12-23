@@ -1,10 +1,10 @@
 """Generic parametric surface from user-supplied string expressions.
 
-Evaluates f(u, v) -> (x, y, z) from three string expressions using a
-restricted namespace containing only numpy math functions. Expressions
-are validated via AST whitelist — only arithmetic, calls to allowed
-functions, and constants are permitted. No attribute access, imports,
-comprehensions, or lambdas.
+The generator evaluates f(u, v) -> (x, y, z) from three string expressions.
+The evaluation namespace provides only NumPy math functions. An AST
+allowlist permits only arithmetic, calls to allowed functions, and constants.
+The validator rejects attribute access, imports, comprehensions, and
+lambdas.
 """
 
 import ast
@@ -118,9 +118,9 @@ def validate_expression(expr: str) -> None:
 def evaluate_expression(
     expr: str, u: np.ndarray, v: np.ndarray,
 ) -> np.ndarray:
-    """Safely evaluate a parametric expression with u and v arrays.
+    """Validate and evaluate a parametric expression with u and v arrays.
 
-    Only numpy math functions are available in the evaluation namespace.
+    The only functions available in the evaluation namespace are NumPy math functions.
     """
     validate_expression(expr)
 
@@ -142,7 +142,7 @@ def evaluate_expression(
 def _validate_params(
     grid_resolution: int, u_range: tuple[float, float], v_range: tuple[float, float],
 ) -> None:
-    """Validate generic parametric parameters."""
+    """Validate the grid resolution and the ranges of u and v."""
     if grid_resolution < _MIN_GRID_RESOLUTION:
         raise ValueError(
             f"grid_resolution must be >= {_MIN_GRID_RESOLUTION}, "
@@ -156,10 +156,10 @@ def _validate_params(
 
 @register
 class GenericParametricGenerator(GeneratorBase):
-    """Generic parametric surface from user-supplied expressions.
+    """Generate a generic parametric surface from user-supplied expressions.
 
-    The seed parameter is accepted for interface compatibility but has no
-    effect — the surface is fully determined by expressions and grid settings.
+    The generator accepts seed for interface compatibility but ignores it.
+    The expressions and grid settings fully determine the surface.
     """
 
     name = "generic_parametric"

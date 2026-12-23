@@ -1,1 +1,1 @@
-"""MathViz: 3D mathematical form generation for subsurface laser engraving."""
+"""MathViz generates 3D mathematical forms for subsurface laser engraving."""

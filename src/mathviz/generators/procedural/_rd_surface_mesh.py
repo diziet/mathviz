@@ -1,7 +1,7 @@
 """Mesh helpers for the reaction-diffusion surface generator.
 
-Provides base surface mesh generation (torus, sphere, Klein bottle),
-mesh Laplacian construction, and vertex normal computation.
+These helpers generate a base mesh for a torus, sphere, or Klein bottle.
+They also build the mesh Laplacian and compute vertex normals.
 """
 
 import numpy as np
@@ -95,11 +95,11 @@ def _generate_klein_bottle(resolution: int) -> Mesh:
 def build_mesh_laplacian(
     faces: np.ndarray, num_vertices: int,
 ) -> sparse.csr_matrix:
-    """Build a normalized graph Laplacian from mesh face connectivity.
+    """Build a normalized graph Laplacian from the edges of the mesh faces.
 
-    Returns a sparse matrix L such that L @ f computes the Laplacian of
-    a per-vertex scalar field f. Uses the cotangent-weight-free
-    (combinatorial) Laplacian: L = A / degree - I, where A is adjacency.
+    Return a sparse matrix L where L @ f computes the Laplacian of a scalar
+    field f defined at the vertices. The combinatorial Laplacian uses no
+    cotangent weights. L = A / degree - I, where A is the adjacency matrix.
     """
     edges = np.concatenate([
         faces[:, [0, 1]],
@@ -114,11 +114,11 @@ def build_mesh_laplacian(
     adjacency = sparse.coo_matrix(
         (data, (rows, cols)), shape=(num_vertices, num_vertices),
     ).tocsr()
-    # tocsr() sums duplicate edges; set every entry to 1 so the adjacency is binary
+    # tocsr() sums duplicate edges. Set each stored entry to 1 for binary adjacency.
     adjacency.data[:] = 1.0
 
     degree = np.array(adjacency.sum(axis=1)).flatten()
-    degree[degree == 0] = 1.0  # avoid division by zero for isolated verts
+    degree[degree == 0] = 1.0  # Avoid division by zero for isolated vertices.
     inv_degree = sparse.diags(1.0 / degree)
     identity = sparse.eye(num_vertices, format="csr")
     return inv_degree @ adjacency - identity

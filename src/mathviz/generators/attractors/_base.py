@@ -1,8 +1,8 @@
 """Shared base class and utilities for attractor generators.
 
-Provides AttractorGeneratorBase with common ODE integration scaffolding,
-parameter validation, and bounding box computation. Concrete attractors
-define only their RHS function, default parameters, and initial condition.
+AttractorGeneratorBase provides shared code for ODE integration, parameter
+validation, and bounding box computation. Each concrete attractor defines
+only its RHS function, default parameters, and initial condition.
 """
 
 import logging
@@ -50,7 +50,7 @@ def validate_integration_params(
 
 
 def compute_bounding_box(points: np.ndarray) -> BoundingBox:
-    """Compute axis-aligned bounding box from trajectory points."""
+    """Compute the axis-aligned bounding box of the trajectory points."""
     min_corner = tuple(float(v) for v in points.min(axis=0))
     max_corner = tuple(float(v) for v in points.max(axis=0))
     return BoundingBox(min_corner=min_corner, max_corner=max_corner)
@@ -65,16 +65,16 @@ def integrate_ode(
     system_name: str,
     output_dims: int = 3,
 ) -> np.ndarray:
-    """Integrate an ODE system and return trajectory after transient.
+    """Integrate an ODE system and return the trajectory after the transient steps.
 
     Args:
         rhs_fn: Right-hand side function f(t, state) -> derivatives.
         t_span_end: End time for integration.
         initial_condition: Initial state vector.
         integration_steps: Total number of time steps.
-        transient_steps: Steps to discard from start.
-        system_name: Name for error messages.
-        output_dims: Number of dimensions to keep (for projection).
+        transient_steps: Number of steps to discard from the start of the trajectory.
+        system_name: System name to use in error messages.
+        output_dims: Number of dimensions to keep for projection.
     """
     t_eval = np.linspace(0.0, t_span_end, integration_steps)
 
@@ -106,7 +106,7 @@ class AttractorGeneratorBase(GeneratorBase):
     }
     _resolution_defaults = {"integration_steps": DEFAULT_INTEGRATION_STEPS}
 
-    # Subclasses must set these
+    # Subclasses must set these attributes.
     _t_span_end: float = 100.0
     _default_initial_condition: tuple[float, ...] = (0.0, 0.0, 0.0)
     _perturbation_scale: float = PERTURBATION_SCALE
@@ -119,7 +119,7 @@ class AttractorGeneratorBase(GeneratorBase):
 
     @abstractmethod
     def _validate_ode_params(self, params: dict[str, Any]) -> None:
-        """Validate ODE-specific parameters (called before integration)."""
+        """Validate ODE-specific parameters before integration."""
         ...
 
     def _get_initial_condition(self, params: dict[str, Any]) -> np.ndarray:
@@ -136,7 +136,7 @@ class AttractorGeneratorBase(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate an attractor trajectory curve."""
+        """Generate an attractor trajectory."""
         merged = self.get_default_params()
         if params:
             merged.update(params)

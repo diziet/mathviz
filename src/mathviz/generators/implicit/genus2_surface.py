@@ -37,7 +37,7 @@ def _torus_field(
     xx: np.ndarray, yy: np.ndarray, zz: np.ndarray,
     center_x: float, major_r: float, tube_r: float,
 ) -> np.ndarray:
-    """Evaluate torus implicit field centered at (center_x, 0, 0) in xz-plane."""
+    """Evaluate the implicit field of a torus centered at (center_x, 0, 0) in the xz-plane."""
     r_xz = np.sqrt((xx - center_x) ** 2 + zz**2)
     return (r_xz - major_r) ** 2 + yy**2 - tube_r**2
 

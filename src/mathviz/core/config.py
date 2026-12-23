@@ -47,7 +47,7 @@ class ResolvedConfig:
 
 
 def load_toml(path: Path) -> dict[str, Any]:
-    """Load and parse a TOML file, raising FileNotFoundError with clear message."""
+    """Load and parse a TOML file. If the file is missing, raise FileNotFoundError with its path."""
     if not path.exists():
         raise FileNotFoundError(f"Config file not found: {path}")
     with open(path, "rb") as f:
@@ -55,7 +55,7 @@ def load_toml(path: Path) -> dict[str, Any]:
 
 
 def discover_project_config(search_dir: Path | None = None) -> Path | None:
-    """Find mathviz.toml in the given directory (default: cwd)."""
+    """Find mathviz.toml in the given directory. The default is the current working directory."""
     base = search_dir or Path.cwd()
     candidate = base / PROJECT_CONFIG_NAME
     if candidate.is_file():
@@ -93,7 +93,7 @@ def load_sampling_profile(name: str) -> dict[str, Any]:
 
 
 def deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
-    """Recursively merge override into base, returning a new dict."""
+    """Recursively merge override into base and return a new dictionary."""
     result = dict(base)
     for key, value in override.items():
         if key in result and isinstance(result[key], dict) and isinstance(value, dict):
@@ -118,13 +118,13 @@ def merge_configs(
 
 
 def _build_container(cfg: dict[str, Any]) -> Container:
-    """Build a Container from a config dict section."""
+    """Build a Container from the container section of the config dictionary."""
     container_data = cfg.get("container", {})
     return Container(**container_data)
 
 
 def _build_placement(cfg: dict[str, Any]) -> PlacementPolicy:
-    """Build a PlacementPolicy from a config dict section."""
+    """Build a PlacementPolicy from the placement section of the config dictionary."""
     placement_data = cfg.get("placement", {})
     return PlacementPolicy(**placement_data)
 
@@ -147,7 +147,7 @@ def _build_sampler_config(cfg: dict[str, Any]) -> SamplerConfig | None:
 
 
 def _build_representation_config(cfg: dict[str, Any]) -> RepresentationConfig | None:
-    """Validate the [representation] section, if present, as a RepresentationConfig."""
+    """If the config contains a [representation] section, validate it as a RepresentationConfig."""
     if "representation" not in cfg:
         return None
     try:
@@ -161,7 +161,7 @@ def _build_representation_config(cfg: dict[str, Any]) -> RepresentationConfig | 
 
 
 def _format_validation_errors(exc: ValidationError) -> str:
-    """Join pydantic errors into one line of 'field: message' entries."""
+    """Join Pydantic errors into one line of 'field: message' entries."""
     entries: list[str] = []
     for error in exc.errors():
         location = ".".join(str(part) for part in error["loc"])

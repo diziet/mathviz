@@ -1,7 +1,7 @@
 """Rose surface parametric generator.
 
-A rhodonea (rose) curve extended into 3D by modulating radius on a sphere:
-r(θ, φ) = cos(k₁·θ) · cos(k₂·φ), producing flower-like petal patterns.
+The generator extends a rhodonea (rose) curve into 3D by varying a sphere's
+radius as r(θ, φ) = cos(k₁·θ) · cos(k₂·φ). This produces petal patterns.
 """
 
 import logging
@@ -45,7 +45,7 @@ def _evaluate_rose_surface(
 
 
 def _build_rose_surface_mesh(k1: int, k2: int, grid_resolution: int) -> Mesh:
-    """Build triangle mesh for the rose surface."""
+    """Build a triangle mesh for the rose surface."""
     n = grid_resolution
     theta_vals = np.linspace(0, np.pi, n)
     phi_vals = np.linspace(0, 2 * np.pi, n, endpoint=False)

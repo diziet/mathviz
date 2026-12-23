@@ -1,4 +1,4 @@
-"""Pipeline runner: chains stages with timing and validation at every boundary."""
+"""Run pipeline stages in sequence, time each stage, and validate at every stage boundary."""
 
 import logging
 import threading
@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 
 _VALID_EXPORT_TYPES = frozenset({"auto", "mesh", "point_cloud"})
 
-# File extensions that unambiguously map to one exporter.
+# File extensions that identify a single exporter.
 _MESH_ONLY_EXTENSIONS = frozenset({".stl", ".obj"})
 _CLOUD_ONLY_EXTENSIONS = frozenset({".xyz", ".pcd"})
 
@@ -113,18 +113,18 @@ def run(
     sampling_mode: SamplingMode = "default",
     max_samples: int | None = None,
 ) -> PipelineResult:
-    """Execute the full or partial pipeline.
+    """Run all or part of the pipeline.
 
-    Chains: generate -> represent -> transform -> sample -> validate -> export.
-    Calls validate_or_raise() at every stage boundary.
+    The stages run in order: generate -> represent -> transform -> sample -> validate -> export.
+    The runner calls validate_or_raise() at every stage boundary.
 
-    If *cancel_event* is provided, it is checked between stages. Cancellation
-    is cooperative: a long-running stage (e.g. generate) will not be interrupted
-    mid-execution — the event is only checked at stage boundaries.
+    If the caller provides *cancel_event*, the runner checks it only between stages.
+    Cancellation is cooperative. A long-running stage such as generate
+    finishes before the runner checks the event again.
 
     The *sampling_mode* parameter selects the post-transform sampling strategy:
     - ``"default"``: no post-transform sampling
-    - ``"post_transform"``: dense surface + edge combined sampling
+    - ``"post_transform"``: dense sampling of both surfaces and edges
     - ``"edge"``: edge-only wireframe skeleton
     - ``"resolution_scaled"``: density scaled by (resolution / default)²
     """
@@ -132,7 +132,7 @@ def run(
 
     gen_instance = _resolve_generator(generator)
 
-    # --- Validate param keys ---
+    # --- Validate parameter keys ---
     gen_instance.validate_param_keys(params)
 
     # --- Generate ---
@@ -181,7 +181,7 @@ def run(
     _check_cancelled(cancel_event)
     with timer.stage("transform"):
         obj = transformer.fit(obj, container, placement)
-    # transformer.fit already calls validate_or_raise internally
+    # transformer.fit already calls validate_or_raise.
 
     # --- Post-transform sampling (dense / edge / resolution-scaled) ---
     if sampling_mode != "default" and obj.mesh is not None:
@@ -233,7 +233,7 @@ def _run_validation(
     container: Container,
     engraving_profile: EngravingProfile | None,
 ) -> ValidationResult:
-    """Run mesh and/or engraving validation on the final object."""
+    """Run mesh validation, engraving validation, or both on the final object."""
     result = ValidationResult()
 
     if obj.mesh is not None:
@@ -255,7 +255,7 @@ def _run_validation(
 
 
 def _run_export(obj: MathObject, config: ExportConfig) -> Path:
-    """Run the export stage, auto-detecting geometry type when export_type is 'auto'."""
+    """Run the export stage. If export_type is 'auto', detect the geometry type."""
     export_type = config.export_type
     if export_type == "auto":
         export_type = _detect_export_type(obj, config.path)
@@ -265,7 +265,7 @@ def _run_export(obj: MathObject, config: ExportConfig) -> Path:
 
 
 def _detect_export_type(obj: MathObject, path: Path) -> str:
-    """Decide whether to export as mesh or point_cloud based on geometry and extension."""
+    """Use the available geometry and file extension to choose mesh or point_cloud for export."""
     has_mesh = obj.mesh is not None
     has_cloud = obj.point_cloud is not None
 
@@ -280,12 +280,12 @@ def _detect_export_type(obj: MathObject, path: Path) -> str:
     if has_cloud and not has_mesh:
         return "point_cloud"
 
-    # Both present — use file extension to disambiguate.
+    # Both geometries are present. Use the file extension to choose the exporter.
     suffix = path.suffix.lower()
     if suffix in _MESH_ONLY_EXTENSIONS:
         return "mesh"
     if suffix in _CLOUD_ONLY_EXTENSIONS:
         return "point_cloud"
 
-    # Ambiguous extension (e.g. .ply) with both geometries — prefer mesh.
+    # If both geometries are present and the extension is ambiguous (e.g. .ply), prefer mesh.
     return "mesh"

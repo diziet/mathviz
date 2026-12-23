@@ -1,7 +1,7 @@
 """3D Hilbert curve generator.
 
-A space-filling curve that visits every cell in a cubic grid exactly once,
-using the Skilling transpose algorithm for index-to-coordinate mapping.
+The space-filling curve visits every cell in a cubic grid exactly once.
+The generator uses the Skilling transpose algorithm to map indices to coordinates.
 """
 
 import logging
@@ -25,9 +25,9 @@ _NDIM = 3
 def _d2xyz(d: int, order: int) -> tuple[int, int, int]:
     """Convert a 1D Hilbert index to 3D coordinates.
 
-    Implements the Skilling transpose algorithm (2004) which converts
-    a Hilbert distance to N-dimensional coordinates via bit interleaving
-    and Gray-code transformations.
+    The Skilling transpose algorithm (2004) converts a Hilbert distance
+    to N-dimensional coordinates using bit interleaving and Gray-code
+    transformations.
     """
     coords = [0, 0, 0]
 
@@ -124,7 +124,7 @@ class Hilbert3DGenerator(GeneratorBase):
 
         points = _generate_hilbert_points(order)
 
-        # Normalize to [0, size] range
+        # Scale each coordinate to the range [0, size].
         grid_max = (1 << order) - 1
         if grid_max > 0:
             points = points / grid_max * size

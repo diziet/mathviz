@@ -1,8 +1,8 @@
 """Ulam spiral generator.
 
-Integers are placed on a rectangular spiral grid. Prime numbers are
-elevated in z to create a 3D point cloud with per-point intensity weights.
-Default representation: WEIGHTED_CLOUD.
+The generator places integers on a rectangular spiral grid and raises points
+for primes along the z-axis. Each point in the 3D cloud has an intensity weight.
+The default representation is WEIGHTED_CLOUD.
 """
 
 import logging
@@ -70,7 +70,7 @@ def _build_ulam_cloud(
 
 @register
 class UlamSpiralGenerator(GeneratorBase):
-    """Ulam spiral: integers on a rectangular grid with primes elevated."""
+    """Place integers on a rectangular spiral grid and raise the points for primes."""
 
     name = "ulam_spiral"
     category = "number_theory"

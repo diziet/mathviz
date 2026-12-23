@@ -1,12 +1,12 @@
 """Mandelbulb 3D fractal generator.
 
-Evaluates the Mandelbulb escape-time field on a voxel grid and extracts the
-boundary surface via marching cubes. The inner iteration kernel is
-numba-JIT-compiled for acceptable performance at voxel_resolution >= 128.
+The generator evaluates the Mandelbulb escape-time field on a voxel grid
+and uses marching cubes to extract the boundary surface. Numba JIT-compiles
+the inner iteration kernel for acceptable performance at voxel_resolution >= 128.
 Default representation: SPARSE_SHELL.
 
-The seed is stored as metadata only. The Mandelbulb computation is
-deterministic for given parameters.
+The generator stores the seed only as metadata. The same parameters always
+produce the same Mandelbulb.
 """
 
 import logging
@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 @register
 class MandelbulbGenerator(GeneratorBase):
-    """Mandelbulb 3D fractal via escape-time iteration and marching cubes."""
+    """Generate a 3D Mandelbulb using escape-time iteration and marching cubes."""
 
     name = "mandelbulb"
     category = "fractals"
@@ -65,9 +65,9 @@ class MandelbulbGenerator(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate a Mandelbulb mesh via marching cubes.
+        """Generate a Mandelbulb mesh using marching cubes.
 
-        The seed is stored as metadata only. The output is deterministic.
+        The output is deterministic. The generator stores the seed only as metadata.
         """
         merged = self.get_default_params()
         if params:
@@ -109,5 +109,5 @@ class MandelbulbGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return SPARSE_SHELL as default representation."""
+        """Return SPARSE_SHELL as the default representation."""
         return RepresentationConfig(type=RepresentationType.SPARSE_SHELL)

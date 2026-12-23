@@ -25,7 +25,7 @@ TEST_DEF_PATTERN = re.compile(r"^\s*(async\s+)?def\s+test_", re.MULTILINE)
 BLOCKING_TARGET_PATTERN = re.compile(
     r"^([A-Za-z0-9_-]+):.*## Blocking gate", re.MULTILINE
 )
-# Only an unindented list matches, not an indented subset inside a branch.
+# Match only the unindented list. Skip indented subsets inside branches.
 STAGES_PATTERN = re.compile(r'^stages="([^"]*)"', re.MULTILINE)
 GATE_SCRIPT = "scripts/gate.sh"
 KNOWN_TEST_MODULES: frozenset[str] = frozenset(
@@ -50,7 +50,7 @@ KNOWN_TEST_MODULES: frozenset[str] = frozenset(
 )
 # Scripts an operator runs by hand. No target, hook, script or test calls them.
 OPERATOR_SCRIPTS: frozenset[str] = frozenset({"generate_thumbnails.py"})
-# Targets that are the roots of the wiring and therefore need no caller.
+# These targets are entry points, so they need no caller.
 WIRING_ROOTS = frozenset({"gate"})
 
 
@@ -82,7 +82,7 @@ def collected_test_files(root: Path, python: str) -> set[str]:
 
 
 def test_files_on_disk(root: Path) -> set[str]:
-    """Return every tests/**/*.py (except conftest) that defines a test function."""
+    """Return every file matching tests/**/*.py that defines a test function. Skip conftest.py."""
     found: set[str] = set()
     for path in sorted((root / "tests").rglob("*.py")):
         if path.name == "conftest.py" or "__pycache__" in path.parts:
@@ -128,7 +128,7 @@ def check_collected_tests(
 
 
 def _reference_corpus(root: Path) -> dict[Path, str]:
-    """Return {file: text} for Makefile, hooks, scripts and tests, comment lines stripped."""
+    """Remove comment lines and return {file: text} for the Makefile, hooks, scripts and tests."""
     files = [
         root / "Makefile",
         *sorted((root / ".githooks").glob("*")),
@@ -137,7 +137,7 @@ def _reference_corpus(root: Path) -> dict[Path, str]:
     ]
     corpus: dict[Path, str] = {}
     for path in files:
-        # This file names the operator scripts in OPERATOR_SCRIPTS; that is not a use.
+        # Skip this file because listing scripts in OPERATOR_SCRIPTS does not count as using them.
         if not path.is_file() or path.resolve() == Path(__file__).resolve():
             continue
         lines = path.read_text(errors="replace").splitlines()
@@ -150,7 +150,7 @@ def _reference_corpus(root: Path) -> dict[Path, str]:
 def check_scripts_referenced(
     root: Path, operator_scripts: frozenset[str] = OPERATOR_SCRIPTS
 ) -> list[str]:
-    """(b) Every scripts/* file is referenced, or is a still-valid operator exemption."""
+    """(b) Check that every scripts/* file has a reference or a valid operator exemption."""
     corpus = _reference_corpus(root)
     problems: list[str] = []
     for script in sorted((root / "scripts").glob("*")):
@@ -201,7 +201,7 @@ def recipe_text(makefile_text: str, target: str) -> str:
 
 
 def gate_stages(gate_text: str) -> list[str] | None:
-    """Return the stage list from gate.sh, or None without a `stages=` line."""
+    """Return the stage list from gate.sh. Return None if gate.sh has no `stages=` line."""
     match = STAGES_PATTERN.search(gate_text)
     return match.group(1).split() if match else None
 

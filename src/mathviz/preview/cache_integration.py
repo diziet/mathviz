@@ -19,7 +19,7 @@ def load_from_disk(
     disk_cache: DiskCache,
     memory_cache: GeometryCache,
 ) -> CacheEntry | None:
-    """Load geometry from disk cache into memory cache."""
+    """Load geometry from the disk cache into the in-memory cache."""
     mesh_path = disk_cache.get_mesh_path(cache_key)
     cloud_path = disk_cache.get_cloud_path(cache_key)
 
@@ -51,7 +51,7 @@ def store_to_disk(
     disk_cache: DiskCache,
     container_kwargs: dict[str, Any] | None = None,
 ) -> None:
-    """Store a generation result to disk cache."""
+    """Store a generation result in the disk cache."""
     mesh_data = None
     cloud_data = None
     if entry.math_object.mesh is not None:
@@ -71,7 +71,7 @@ def store_to_disk(
 
 
 def _load_mesh_from_path(mesh_path: Any) -> Mesh | None:
-    """Load a Mesh model from a GLB file path."""
+    """Load a Mesh from the GLB file at the given path."""
     if mesh_path is None:
         return None
     try:
@@ -94,7 +94,7 @@ def _load_mesh_from_path(mesh_path: Any) -> Mesh | None:
 
 
 def _load_cloud_from_path(cloud_path: Any) -> PointCloud | None:
-    """Load a PointCloud model from a PLY file path."""
+    """Load a PointCloud from the PLY file at the given path."""
     if cloud_path is None:
         return None
     try:

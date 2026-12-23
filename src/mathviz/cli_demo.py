@@ -1,4 +1,4 @@
-"""CLI export-demo command: build a static demo site from generator output."""
+"""The CLI export-demo command builds a static demo site from generator output."""
 
 import logging
 from collections.abc import Callable
@@ -11,7 +11,7 @@ from mathviz.demo_builder import build_demo
 
 logger = logging.getLogger(__name__)
 
-# The 15 default export-demo generators, chosen for their appearance
+# These 15 generators are the export-demo defaults because of how their output looks.
 DEFAULT_GENERATORS = ",".join([
     "lorenz",
     "rossler",

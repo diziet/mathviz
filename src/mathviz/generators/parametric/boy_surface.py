@@ -1,8 +1,8 @@
-"""Boy surface parametric generator.
+"""Parametric generator for Boy's surface.
 
 Boy's surface is an immersion of the real projective plane in R³. It has
-self-intersections (a triple point) but no boundary. This implementation
-uses the Apéry parameterization.
+no boundary and intersects itself at a triple point. The generator uses
+Apéry's parameterization.
 """
 
 import logging
@@ -46,7 +46,7 @@ def _evaluate_boy_surface(
     sin_3u = np.sin(3.0 * u)
 
     denom = 2.0 - _SQRT2 * sin_3u * sin_2v
-    # Clamp denominator preserving sign to avoid division by zero
+    # Clamp the denominator without changing its sign to avoid division by zero.
     sign = np.where(denom >= 0, 1.0, -1.0)
     denom = np.where(np.abs(denom) < 1e-10, sign * 1e-10, denom)
 
@@ -57,7 +57,7 @@ def _evaluate_boy_surface(
 
 
 def _validate_params(scale: float, grid_resolution: int) -> None:
-    """Validate Boy surface parameters."""
+    """Validate the parameters for Boy's surface."""
     if scale <= 0:
         raise ValueError(f"scale must be positive, got {scale}")
     if grid_resolution < _MIN_GRID_RESOLUTION:
@@ -70,7 +70,7 @@ def _validate_params(scale: float, grid_resolution: int) -> None:
 def _generate_boy_mesh(
     scale: float, grid_resolution: int, separation_epsilon: float,
 ) -> Mesh:
-    """Build triangle mesh for Boy's surface."""
+    """Build a triangle mesh for Boy's surface."""
     n = grid_resolution
     u_vals = np.linspace(0, np.pi, n)
     v_vals = np.linspace(0, np.pi, n)
@@ -87,7 +87,7 @@ def _generate_boy_mesh(
 def _compute_bounding_box(
     scale: float, separation_epsilon: float,
 ) -> BoundingBox:
-    """Compute conservative bounding box for Boy's surface."""
+    """Compute a conservative bounding box for Boy's surface."""
     extent = scale * 4.0
     pad = separation_epsilon
     return BoundingBox(
@@ -98,7 +98,7 @@ def _compute_bounding_box(
 
 @register
 class BoySurfaceGenerator(GeneratorBase):
-    """Boy surface immersion of the real projective plane."""
+    """Generate Boy's surface, an immersion of the real projective plane."""
 
     name = "boy_surface"
     category = "parametric"
@@ -120,7 +120,7 @@ class BoySurfaceGenerator(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate a Boy surface mesh."""
+        """Generate a mesh for Boy's surface."""
         merged = self.get_default_params()
         if params:
             merged.update(params)

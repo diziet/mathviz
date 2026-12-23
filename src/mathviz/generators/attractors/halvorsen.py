@@ -1,13 +1,13 @@
-"""Halvorsen attractor dynamical system generator.
+"""Generate the Halvorsen attractor.
 
-Integrates the Halvorsen system of ODEs to produce a 3D trajectory curve.
-The Halvorsen system is defined by:
+The generator integrates the Halvorsen system of ODEs to produce a 3D trajectory.
+The Halvorsen equations are
     dx/dt = -a*x - 4*y - 4*z - y^2
     dy/dt = -a*y - 4*z - 4*x - z^2
     dz/dt = -a*z - 4*x - 4*y - x^2
 
-With default parameter a=1.89, the attractor produces a three-winged
-chaotic trajectory with approximate three-fold symmetry.
+With the default parameter a=1.89, the chaotic trajectory has three wings
+and approximate three-fold symmetry.
 """
 
 from typing import Any
@@ -23,7 +23,7 @@ from mathviz.generators.attractors._base import (
 
 @register
 class HalvorsenGenerator(AttractorGeneratorBase):
-    """Halvorsen attractor dynamical system generator."""
+    """Generate trajectories for the Halvorsen system."""
 
     name = "halvorsen"
     aliases = ("halvorsen_attractor",)

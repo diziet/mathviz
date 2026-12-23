@@ -1,8 +1,8 @@
-"""The Fact type and the value readers that scripts/doc_facts_registry.py builds on.
+"""scripts/doc_facts_registry.py uses the Fact type and value readers in this module.
 
-Stdlib only; another repo copies this file unchanged. Each reader raises FactError
-when its source no longer has the expected shape, so a moved or renamed authority
-fails `make doc-facts-check` instead of producing a stale value.
+This file uses only the standard library. Another repo copies it unchanged.
+Each reader raises FactError if its source no longer matches the expected format.
+If a source moves or changes name, `make doc-facts-check` fails instead of returning a stale value.
 """
 
 from __future__ import annotations
@@ -20,19 +20,19 @@ if TYPE_CHECKING:
 
 
 class FactError(ValueError):
-    """A fact's source is missing or no longer has the shape its reader expects."""
+    """A fact's source is missing or no longer matches the format its reader expects."""
 
 
 @dataclass(frozen=True)
 class Fact:
-    """A registered fact: where its value comes from, and how to compute it."""
+    """A registered fact describes its source and specifies how to compute its value."""
 
     describe: str
     compute: Callable[[Path], str | int]
 
 
 def read_text(root: Path, relative: str) -> str:
-    """Return a repo file's text; FactError when it is missing."""
+    """Return a repo file's text. Raise FactError if the file is missing."""
     path = root / relative
     if not path.is_file():
         raise FactError(f"{relative} does not exist")
@@ -56,7 +56,7 @@ def count_distinct(root: Path, relative: str, pattern: str) -> int:
 
 
 def makefile_recipe(root: Path, target: str) -> list[str]:
-    """Return a Makefile target's recipe lines; FactError when the target is gone."""
+    """Return a Makefile target's recipe lines. Raise FactError if the target is missing."""
     rules = makefile_rules(root)
     if target not in rules:
         raise FactError(f"the Makefile has no `{target}` target")

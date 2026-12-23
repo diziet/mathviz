@@ -48,7 +48,7 @@ def _compute_noise_field(
     pixel_resolution: int,
     seed: int,
 ) -> np.ndarray:
-    """Generate a simplex noise heightmap field."""
+    """Generate a heightmap field from simplex noise."""
     extent = frequency
     field = evaluate_2d_grid(
         resolution=pixel_resolution,
@@ -61,10 +61,10 @@ def _compute_noise_field(
 
 @register
 class NoiseSurfaceGenerator(GeneratorBase):
-    """Simplex noise heightmap surface.
+    """Generate a heightmap from simplex noise.
 
-    Evaluates seed-controlled simplex noise on a 2D grid and outputs the
-    result as a scalar field for HEIGHTMAP_RELIEF representation.
+    The generator evaluates seeded simplex noise on a 2D grid and returns
+    a scalar field for the HEIGHTMAP_RELIEF representation.
     """
 
     name = "noise_surface"
@@ -77,7 +77,7 @@ class NoiseSurfaceGenerator(GeneratorBase):
     _resolution_defaults = {"pixel_resolution": _DEFAULT_PIXEL_RESOLUTION}
 
     def get_default_params(self) -> dict[str, Any]:
-        """Return default parameters for noise surface."""
+        """Return the default parameters for the noise surface."""
         return {
             "frequency": _DEFAULT_FREQUENCY,
             "height_scale": _DEFAULT_HEIGHT_SCALE,
@@ -124,5 +124,5 @@ class NoiseSurfaceGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return HEIGHTMAP_RELIEF as default representation."""
+        """Return HEIGHTMAP_RELIEF as the default representation."""
         return RepresentationConfig(type=RepresentationType.HEIGHTMAP_RELIEF)

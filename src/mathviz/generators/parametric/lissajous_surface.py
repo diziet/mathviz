@@ -44,7 +44,7 @@ def _compute_bishop_frames(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Compute parallel-transport frames along a closed curve.
 
-    Returns tangent, normal, binormal arrays each of shape (N, 3).
+    Return tangent, normal, and binormal arrays, each of shape (N, 3).
     """
     n = len(curve)
     tangents = np.roll(curve, -1, axis=0) - np.roll(curve, 1, axis=0)
@@ -52,7 +52,7 @@ def _compute_bishop_frames(
     tangent_norms = np.clip(tangent_norms, 1e-10, None)
     tangents = tangents / tangent_norms
 
-    # Initial normal: perpendicular to first tangent
+    # Choose an initial normal perpendicular to the first tangent.
     t0 = tangents[0]
     arbitrary = np.array([0.0, 0.0, 1.0])
     if abs(np.dot(t0, arbitrary)) > 0.9:
@@ -63,7 +63,7 @@ def _compute_bishop_frames(
     normals = np.empty((n, 3), dtype=np.float64)
     normals[0] = normal
 
-    # Propagate via parallel transport
+    # Use parallel transport to compute each successive normal.
     for i in range(1, n):
         b = np.cross(tangents[i - 1], tangents[i])
         b_norm = np.linalg.norm(b)
@@ -83,7 +83,7 @@ def _compute_bishop_frames(
 def _rotate_around_axis(
     vec: np.ndarray, axis: np.ndarray, angle: float,
 ) -> np.ndarray:
-    """Rodrigues' rotation of vec around axis by angle."""
+    """Use Rodrigues' rotation formula to rotate vec around axis by angle."""
     cos_a = np.cos(angle)
     sin_a = np.sin(angle)
     return (
@@ -97,13 +97,13 @@ def _generate_tube_mesh(
     curve: np.ndarray, normals: np.ndarray, binormals: np.ndarray,
     tube_radius: float, n_cross: int,
 ) -> Mesh:
-    """Sweep a circle along curve to create a tube mesh (vectorized)."""
+    """Use vectorized operations to sweep a circle along curve and create a tube mesh."""
     n_along = len(curve)
     theta = np.linspace(0, 2 * np.pi, n_cross, endpoint=False)
     cos_t = np.cos(theta)
     sin_t = np.sin(theta)
 
-    # Vectorized: (n_along, n_cross, 3) via broadcasting
+    # Broadcasting computes all offsets as an array of shape (n_along, n_cross, 3).
     offsets = tube_radius * (
         cos_t[np.newaxis, :, np.newaxis] * normals[:, np.newaxis, :]
         + sin_t[np.newaxis, :, np.newaxis] * binormals[:, np.newaxis, :]
@@ -133,7 +133,7 @@ def _validate_params(
 
 @register
 class LissajousSurfaceGenerator(GeneratorBase):
-    """Lissajous knot tube surface generator."""
+    """Generate a tubular surface around a Lissajous knot."""
 
     name = "lissajous_surface"
     category = "parametric"
@@ -158,7 +158,7 @@ class LissajousSurfaceGenerator(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate a Lissajous knot tube mesh."""
+        """Generate a tube mesh around a Lissajous knot."""
         merged = self.get_default_params()
         if params:
             merged.update(params)

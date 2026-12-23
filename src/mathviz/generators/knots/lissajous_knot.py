@@ -1,8 +1,8 @@
 """Lissajous knot generator.
 
-A Lissajous knot is a knot defined by parametric equations using three
-frequency/phase pairs. When the frequencies are pairwise coprime and
-phases are chosen to avoid self-intersections, the result is a closed knot.
+The parametric equations for a Lissajous knot use three frequency/phase
+pairs. The curve forms a closed knot when the frequencies are pairwise
+coprime and the chosen phases prevent self-intersections.
 """
 
 import logging
@@ -129,8 +129,8 @@ class LissajousKnotGenerator(GeneratorBase):
             nx, ny, nz, phase_x, phase_y, phase_z, scale, curve_points,
         )
 
-        # Lissajous curves with integer frequencies are always closed
-        # over 2*pi period
+        # Lissajous curves with integer frequencies always close
+        # over a period of 2*pi.
         curve = Curve(points=points, closed=True)
         bbox = BoundingBox.from_points(points)
 

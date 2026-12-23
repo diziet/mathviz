@@ -27,7 +27,7 @@ def register_render_commands(
     run_pipeline_fn: Any,
     console: Console | None = None,
 ) -> None:
-    """Register render and render-2d commands on the given Typer app."""
+    """Register the render and render-2d commands on the given Typer app."""
     output_console = console or Console()
 
     @app.command()
@@ -117,7 +117,7 @@ def _run_render(
     console: Console,
     quiet: bool,
 ) -> None:
-    """Shared render logic for render and render-2d commands."""
+    """Run the rendering steps shared by the render and render-2d commands."""
     # Reject an unknown view name before running the pipeline
     if view != "all":
         try:

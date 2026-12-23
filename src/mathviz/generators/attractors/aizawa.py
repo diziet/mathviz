@@ -1,13 +1,13 @@
-"""Aizawa attractor dynamical system generator.
+"""Generate the Aizawa attractor.
 
-Integrates the Aizawa system of ODEs to produce a 3D trajectory curve.
-The Aizawa system is defined by:
+The generator integrates the Aizawa system of ODEs to produce a 3D trajectory.
+The Aizawa equations are
     dx/dt = (z - b)*x - d*y
     dy/dt = d*x + (z - b)*y
     dz/dt = c + a*z - z^3/3 - (x^2 + y^2)*(1 + e*z) + f*z*x^3
 
-With default parameters a=0.95, b=0.7, c=0.6, d=3.5, e=0.25, f=0.1,
-the attractor produces a torus-like chaotic trajectory.
+With the default parameters a=0.95, b=0.7, c=0.6, d=3.5, e=0.25, f=0.1,
+the trajectory is chaotic and resembles a torus.
 """
 
 from typing import Any
@@ -23,7 +23,7 @@ from mathviz.generators.attractors._base import (
 
 @register
 class AizawaGenerator(AttractorGeneratorBase):
-    """Aizawa attractor dynamical system generator."""
+    """Generate trajectories for the Aizawa system."""
 
     name = "aizawa"
     aliases = ("aizawa_attractor",)

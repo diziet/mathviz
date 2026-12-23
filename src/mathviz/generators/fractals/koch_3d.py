@@ -1,8 +1,8 @@
 """Koch snowflake 3D generator.
 
-Generates the classic Koch snowflake curve at a given recursion level,
-then produces 3D geometry by either extrusion (along the z-axis) or
-revolution (around the y-axis). Default representation: SURFACE_SHELL.
+The generator builds the classic Koch snowflake curve at the given recursion
+level. It then extrudes the curve along the z-axis or revolves it around
+the y-axis to create 3D geometry. The default representation is SURFACE_SHELL.
 """
 
 import logging
@@ -29,9 +29,9 @@ _SIN60 = np.sin(np.pi / 3)
 
 
 def _koch_snowflake_2d(level: int) -> np.ndarray:
-    """Generate 2D Koch snowflake curve points at given recursion level.
+    """Generate points on the 2D Koch snowflake curve at the given recursion level.
 
-    Returns (N, 2) array of points forming the closed snowflake curve.
+    Return an (N, 2) array of points that form the closed snowflake curve.
     Level 0 produces an equilateral triangle.
     """
     angle_offsets = [np.pi / 2, np.pi / 2 - 2 * np.pi / 3,
@@ -76,12 +76,12 @@ def _subdivide_segments(
 
 
 def _triangulate_cap(curve_2d: np.ndarray) -> np.ndarray:
-    """Triangulate a 2D polygon using Delaunay triangulation.
+    """Use Delaunay triangulation to build the cap of a 2D polygon.
 
-    Delaunay covers the convex hull of the points, so the cap also fills the
-    snowflake's concave notches instead of following the outline. Fan
-    triangulation would produce self-intersecting faces.
-    Returns (M, 3) array of triangle indices into curve_2d.
+    Delaunay triangulation covers the convex hull of the points. The cap
+    therefore fills the snowflake's concave notches instead of following
+    the outline. Fan triangulation would produce self-intersecting faces.
+    Return an (M, 3) array of triangle indices into curve_2d.
     """
     # TODO: drop the triangles outside the outline, or use a constrained triangulation.
     tri = Delaunay(curve_2d)
@@ -91,7 +91,7 @@ def _triangulate_cap(curve_2d: np.ndarray) -> np.ndarray:
 def _build_side_faces(
     num_pts: int, bottom_offset: int, top_offset: int,
 ) -> np.ndarray:
-    """Build triangle faces for side walls between two rings."""
+    """Build triangular faces for the side walls between two rings."""
     idx = np.arange(num_pts)
     next_idx = (idx + 1) % num_pts
     b0 = bottom_offset + idx
@@ -107,7 +107,7 @@ def _build_side_faces(
 def _build_extrusion_mesh(
     curve_2d: np.ndarray, height: float,
 ) -> Mesh:
-    """Extrude a closed 2D curve along z to create a 3D mesh."""
+    """Extrude a closed 2D curve along the z-axis to create a 3D mesh."""
     num_pts = len(curve_2d)
 
     bottom = np.column_stack([
@@ -138,7 +138,7 @@ def _build_revolution_mesh(
     num_pts = len(curve_2d)
     angles = np.linspace(0, 2 * np.pi, num_segments, endpoint=False)
 
-    # Build vertices: rotate curve around y-axis at each angle
+    # Rotate the curve around the y-axis at each angle to generate the vertices.
     vertices = np.empty((num_segments * num_pts, 3), dtype=np.float64)
     cos_angles = np.cos(angles)
     sin_angles = np.sin(angles)
@@ -188,7 +188,7 @@ def _validate_params(level: int, mode: str, height: float) -> None:
 
 @register
 class Koch3DGenerator(GeneratorBase):
-    """Koch snowflake 3D — extruded or revolved fractal curve."""
+    """Extrude or revolve the Koch snowflake curve to create a 3D mesh."""
 
     name = "koch_3d"
     category = "fractals"
@@ -220,9 +220,9 @@ class Koch3DGenerator(GeneratorBase):
         # unused: the Koch geometry depends on level, not on resolution.
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate a Koch snowflake 3D mesh.
+        """Generate a 3D mesh of the Koch snowflake.
 
-        The output is deterministic. The seed is stored as metadata only.
+        The output is deterministic. The generator stores the seed only as metadata.
         """
         merged = self.get_default_params()
         if params:
@@ -259,5 +259,5 @@ class Koch3DGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return SURFACE_SHELL as default representation."""
+        """Return SURFACE_SHELL as the default representation."""
         return RepresentationConfig(type=RepresentationType.SURFACE_SHELL)

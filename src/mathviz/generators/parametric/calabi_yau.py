@@ -1,8 +1,8 @@
 """Calabi-Yau manifold cross-section generator.
 
-Projects a complex algebraic surface satisfying z1^n + z2^n = 1 in C² down to
-R³, the shape used in string-theory illustrations. The patches, one per value
-of k in 0..n-1, are combined into one surface.
+The generator projects the complex algebraic surface z1^n + z2^n = 1 in C²
+into R³ to produce the shape used in string theory illustrations. It combines
+one patch for each value of k in 0..n-1 into a single surface.
 """
 
 import logging
@@ -26,7 +26,7 @@ _MAX_N = 20
 
 
 def _complex_power(z: np.ndarray, exponent: float) -> np.ndarray:
-    """Raise complex array to a real power, preserving branch structure."""
+    """Raise a complex array to a real power while preserving the branch structure."""
     r = np.abs(z)
     theta = np.angle(z)
     return (r ** exponent) * np.exp(1.0j * exponent * theta)
@@ -94,7 +94,7 @@ def _validate_params(n: int, alpha: float, grid_resolution: int) -> None:
 def _generate_calabi_yau_mesh(
     n: int, alpha: float, grid_resolution: int,
 ) -> Mesh:
-    """Build combined triangle mesh for all n patches."""
+    """Combine all n patches into one triangle mesh."""
     res = grid_resolution
     u_vals = np.linspace(0, np.pi / 2, res)
     v_vals = np.linspace(0, 2.0 * np.pi, res)
@@ -118,8 +118,8 @@ def _generate_calabi_yau_mesh(
 
 
 def _compute_bounding_box() -> BoundingBox:
-    """Compute conservative bounding box for Calabi-Yau surface."""
-    # Conservative envelope: surface fits within ±2.0 for any valid n
+    """Compute a conservative bounding box for the Calabi-Yau surface."""
+    # For any valid n, each coordinate of the surface stays within ±2.0.
     extent = 2.0
     return BoundingBox(
         min_corner=(-extent, -extent, -extent),
@@ -142,7 +142,7 @@ class CalabiYauGenerator(GeneratorBase):
     _resolution_defaults = {"grid_resolution": _DEFAULT_GRID_RESOLUTION}
 
     def get_default_params(self) -> dict[str, Any]:
-        """Return default parameters for Calabi-Yau surface."""
+        """Return default parameters for the Calabi-Yau surface."""
         return {
             "n": _DEFAULT_N,
             "alpha": _DEFAULT_ALPHA,
@@ -154,7 +154,7 @@ class CalabiYauGenerator(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate a Calabi-Yau manifold cross-section mesh."""
+        """Generate a mesh for a cross-section of a Calabi-Yau manifold."""
         merged = self.get_default_params()
         if params:
             merged.update(params)
@@ -189,5 +189,5 @@ class CalabiYauGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return the recommended representation for Calabi-Yau surface."""
+        """Return the recommended representation for the Calabi-Yau surface."""
         return RepresentationConfig(type=RepresentationType.SURFACE_SHELL)

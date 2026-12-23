@@ -1,7 +1,7 @@
-"""Git and gh helpers for scripts/merge.py: refusals, PR lookup, preview worktree.
+"""Git and gh helpers for merge refusals, PR lookup and preview worktrees in scripts/merge.py.
 
-Every PR runs the full gate. There is no docs-only mode: tests/test_docs reads README.md and
-every docs/*.md, so a Markdown-only change can fail the tests.
+Every PR runs the full gate, including docs-only PRs. tests/test_docs reads README.md and
+every docs/*.md file, so a Markdown-only change can fail the tests.
 """
 
 from __future__ import annotations
@@ -18,12 +18,12 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
 
 class MergeRefusalError(Exception):
-    """A guard refused the merge; the message says why. Always fails closed."""
+    """The guard always blocks the merge on failure. The error message explains why."""
 
 
 @dataclass(frozen=True)
 class PullRequest:
-    """The fields of `gh pr view` the merge path reads."""
+    """Fields that the merge script reads from `gh pr view`."""
 
     number: int
     head_ref: str
@@ -46,7 +46,7 @@ def git(cwd: Path, *args: str) -> str:
 
 
 def refuse_dirty_tree(cwd: Path) -> None:
-    """Refuse when the invoking tree has modified or untracked files."""
+    """Refuse the merge if the invoking worktree has modified or untracked files."""
     status = git(cwd, "status", "--porcelain", "--untracked-files=all")
     if status:
         raise MergeRefusalError(
@@ -55,7 +55,7 @@ def refuse_dirty_tree(cwd: Path) -> None:
 
 
 def refuse_divergent_main(cwd: Path) -> None:
-    """Refuse when local main holds commits origin/main does not."""
+    """Refuse the merge if local main contains commits that origin/main lacks."""
     if run(
         ["git", "show-ref", "--verify", "--quiet", "refs/heads/main"], cwd, check=False
     ).returncode:
@@ -144,7 +144,7 @@ def temp_worktree(repo: Path, base_sha: str) -> Iterator[Path]:
     finally:
         run(["git", "worktree", "remove", "--force", str(tree)], repo, check=False)
         run(["git", "worktree", "prune"], repo, check=False)
-        # The branch holds only the preview merge commit, so -D loses nothing.
+        # The branch contains only the preview merge commit, so -D discards no other work.
         run(["git", "branch", "-D", branch], repo, check=False)
 
 

@@ -31,7 +31,7 @@ _DEFAULT_MAX_ITERATIONS = 256
 _DEFAULT_HEIGHT_SCALE = 0.3
 _DEFAULT_PIXEL_RESOLUTION = 512
 
-# Burning Ship spans roughly [-2.5, 1.5] x [-2, 1] — zoom=1 covers ~4 units
+# Burning Ship spans roughly [-2.5, 1.5] x [-2, 1]. At zoom=1, the grid spans ~4 units.
 _BASE_EXTENT = 2.0
 
 
@@ -126,5 +126,5 @@ class BurningShipGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return HEIGHTMAP_RELIEF as default representation."""
+        """Return HEIGHTMAP_RELIEF as the default representation."""
         return RepresentationConfig(type=RepresentationType.HEIGHTMAP_RELIEF)

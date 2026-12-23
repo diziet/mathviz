@@ -1,4 +1,4 @@
-"""Generator base class and registry for mathematical object generators."""
+"""Base class and registry for mathematical object generators."""
 
 import importlib
 import logging
@@ -47,7 +47,7 @@ class GeneratorBase(ABC):
 
     @classmethod
     def create(cls, resolved_name: str = "") -> "GeneratorBase":
-        """Factory method to construct a generator with a resolved name."""
+        """Create a generator with the resolved name."""
         return cls(resolved_name=resolved_name)
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
@@ -60,7 +60,7 @@ class GeneratorBase(ABC):
 
     @abstractmethod
     def get_default_params(self) -> dict[str, Any]:
-        """Return default parameter dict with descriptions and valid ranges."""
+        """Return a dictionary of default parameters with descriptions and valid ranges."""
         ...
 
     @abstractmethod
@@ -77,10 +77,10 @@ class GeneratorBase(ABC):
         self,
         params: dict[str, Any] | None,
     ) -> None:
-        """Validate that user-supplied param keys are recognized.
+        """Check that the generator recognizes the parameter names supplied by the user.
 
-        Raises ValueError for any unrecognized key, listing valid param names.
-        Also detects resolution params mistakenly passed as regular params.
+        Raise ValueError for any unknown name and list the valid parameter names.
+        Detect resolution parameters passed as regular parameters.
         """
         if not params:
             return
@@ -92,7 +92,7 @@ class GeneratorBase(ABC):
         if not unknown:
             return
 
-        # Check if any unknown params are resolution params
+        # Check whether any unknown parameters are resolution parameters.
         misplaced_resolution = unknown & resolution_keys
         if misplaced_resolution:
             res_names = ", ".join(sorted(misplaced_resolution))
@@ -116,8 +116,8 @@ class GeneratorBase(ABC):
     def get_param_ranges(self) -> dict[str, dict[str, float]]:
         """Return exploration ranges for parameters as {name: {min, max, step}}.
 
-        Override in subclasses to provide explicit ranges. When not overridden,
-        the server derives ranges from defaults automatically.
+        Override this method in a subclass to specify ranges. Otherwise,
+        the server derives the ranges from the default values.
         """
         return {}
 
@@ -191,7 +191,7 @@ def register(
 
 
 def _check_name_available(name: str, gen_cls: type[GeneratorBase]) -> None:
-    """Raise DuplicateRegistrationError if name is already taken."""
+    """Raise DuplicateRegistrationError if the name is already registered."""
     if name in _alias_map:
         existing = _registry[_alias_map[name]].generator_class
         raise DuplicateRegistrationError(

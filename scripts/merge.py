@@ -42,7 +42,7 @@ say = partial(print, flush=True)
 
 
 def default_gate_commands(tree: Path) -> list[list[str]]:
-    """Seed the preview tree's venv, then run the shared gate stage list."""
+    """Return commands to set up the preview tree's venv and run the shared gate stages."""
     return [
         ["make", "-C", str(tree), "-s", "venv"],
         ["bash", str(tree / "scripts" / "gate.sh")],
@@ -50,7 +50,7 @@ def default_gate_commands(tree: Path) -> list[list[str]]:
 
 
 def run_preview_gate(tree: Path, gate_cmd: str | None) -> None:
-    """Run the gate in the preview tree; raise MergeRefusalError on a red stage."""
+    """Run the gate in the preview tree. Raise MergeRefusalError if any stage fails."""
     commands = [shlex.split(gate_cmd)] if gate_cmd else default_gate_commands(tree)
     for command in commands:
         result = subprocess.run(command, cwd=tree, check=False)
@@ -62,8 +62,8 @@ def run_preview_gate(tree: Path, gate_cmd: str | None) -> None:
 
 def resolve_head(repo: Path, pr: PullRequest) -> PullRequest:
     """Prefer the fetched origin/<branch> tip; gh's headRefOid lags after a push."""
-    # TODO: a fork PR whose branch name also exists on origin would resolve to the
-    # wrong tip; the spec only covers branches pushed to origin.
+    # TODO: If a fork PR's branch name also exists on origin, this lookup returns
+    # the wrong tip. The spec covers only branches pushed to origin.
     remote_sha = remote_branch_sha(repo, pr.head_ref)
     if remote_sha is None or remote_sha == pr.head_sha:
         return pr
@@ -112,8 +112,8 @@ def cleanup_merged_worktree(repo: Path, head_ref: str, head_sha: str) -> None:
             f"{removed.stderr.strip()}"
         )
         return
-    # Never force deletion: git must preserve new, unmerged commits or a branch
-    # checked out elsewhere since removal. Failure here does not undo the merge.
+    # Never force deletion. Git must preserve new unmerged commits and any branch checked
+    # out elsewhere since worktree removal. A deletion failure does not undo the merge.
     deleted = run(["git", "branch", "-d", head_ref], primary, check=False)
     if deleted.returncode:
         say(
@@ -129,11 +129,11 @@ def cleanup_merged_worktree(repo: Path, head_ref: str, head_sha: str) -> None:
 def merge_pull_request(
     repo: Path, number: int, keep: bool, dry_run: bool, gate_cmd: str | None
 ) -> None:
-    """Run the whole merge flow; raises MergeRefusalError on any guard."""
+    """Run the merge procedure. Raise MergeRefusalError if any guard rejects the merge."""
     refuse_dirty_tree(repo)
     refuse_divergent_main(repo)
-    # Resolve both parents only once the lock is held: a merge that lands while
-    # this run queues would otherwise invalidate the base before the gate starts.
+    # Resolve both parents only after acquiring the lock. Another merge could change
+    # the base while this process waits, before the gate starts.
     with gate_lock():
         run(["git", "fetch", "-q", "origin"], repo)
         pr = resolve_head(repo, fetch_pull_request(number, repo))
@@ -153,9 +153,9 @@ def merge_pull_request(
                 "stopping before pr merge"
             )
             return
-        # Serialize cooperating local mergers through the final remote write.
-        # GitHub also checks the head SHA; unrelated remote base writers are not
-        # covered by this machine-local lock.
+        # Hold the lock through the final remote write so local merges that use the lock run
+        # one at a time. GitHub also checks the head SHA. The local lock cannot prevent
+        # other processes from updating the remote base independently.
         merge_via_gh(pr, repo_owner(repo), repo)
     say(f"merge: PR #{number} merged")
     if not keep:

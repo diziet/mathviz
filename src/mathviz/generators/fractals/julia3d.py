@@ -36,7 +36,7 @@ _DEFAULT_C_Z = 0.2
 
 @register
 class Julia3DGenerator(GeneratorBase):
-    """Julia 3D fractal via escape-time iteration and marching cubes."""
+    """Generate a Julia 3D fractal using escape-time iteration and marching cubes."""
 
     name = "julia3d"
     category = "fractals"
@@ -64,9 +64,9 @@ class Julia3DGenerator(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Generate a Julia 3D mesh via marching cubes.
+        """Generate a Julia 3D mesh using marching cubes.
 
-        The seed is stored as metadata only. The output is deterministic.
+        The output is deterministic. The generator stores the seed only as metadata.
         """
         merged = self.get_default_params()
         if params:
@@ -114,5 +114,5 @@ class Julia3DGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return SPARSE_SHELL as default representation."""
+        """Return SPARSE_SHELL as the default representation."""
         return RepresentationConfig(type=RepresentationType.SPARSE_SHELL)

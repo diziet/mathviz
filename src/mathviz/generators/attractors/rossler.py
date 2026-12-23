@@ -1,13 +1,13 @@
-"""Rössler attractor dynamical system generator.
+"""Generate the Rössler attractor.
 
-Integrates the Rössler system of ODEs to produce a 3D trajectory curve.
-The Rössler system is defined by:
+The generator integrates the Rössler system of ODEs to produce a 3D trajectory.
+The Rössler equations are
     dx/dt = -y - z
     dy/dt = x + a*y
     dz/dt = b + z*(x - c)
 
-With default parameters a=0.2, b=0.2, c=5.7, the attractor exhibits a
-characteristic folded-band shape that is wider than tall.
+With the default parameters a=0.2, b=0.2, c=5.7, the attractor has its
+characteristic folded-band shape and is wider than it is tall.
 """
 
 from typing import Any
@@ -29,7 +29,7 @@ def _validate_positive(name: str, value: float) -> None:
 
 @register
 class RosslerGenerator(AttractorGeneratorBase):
-    """Rössler attractor dynamical system generator."""
+    """Generate trajectories for the Rössler system."""
 
     name = "rossler"
     aliases = ("rossler_attractor",)

@@ -121,11 +121,11 @@ def _render_all(view_mode: str, console: Console, quiet: bool) -> None:
 
 
 def render_thumbnail_main() -> None:
-    """Minimal entry point for subprocess invocation.
+    """Entry point for rendering a thumbnail in a subprocess.
 
-    Called via `python -m mathviz.cli_thumbnail <name> <view_mode>`.
-    Exits 0 on success, non-zero on failure. Avoids importing the full
-    CLI/Typer stack for faster subprocess startup.
+    Run `python -m mathviz.cli_thumbnail <name> <view_mode>`.
+    The process exits with code 0 on success and a nonzero code on failure.
+    It skips importing the full CLI/Typer stack to start faster.
     """
     if len(sys.argv) < 3:
         print("Usage: python -m mathviz.cli_thumbnail <name> <view_mode>", file=sys.stderr)

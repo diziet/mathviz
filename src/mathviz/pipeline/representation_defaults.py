@@ -1,4 +1,4 @@
-"""Default representation configs per generator name."""
+"""Default representation configurations by generator name."""
 
 from mathviz.core.representation import RepresentationConfig, RepresentationType
 
@@ -9,7 +9,7 @@ _HEIGHTMAP_CONFIG = RepresentationConfig(type=RepresentationType.HEIGHTMAP_RELIE
 _KNOT_TUBE_CONFIG = RepresentationConfig(
     type=RepresentationType.TUBE, tube_radius=0.1
 )
-# Matches the ring_thickness default in BorromeanRingsGenerator.get_default_params.
+# The tube radius matches the ring_thickness default in BorromeanRingsGenerator.get_default_params.
 _BORROMEAN_TUBE_CONFIG = RepresentationConfig(
     type=RepresentationType.TUBE, tube_radius=0.08
 )

@@ -1,8 +1,8 @@
-"""Bour's minimal surface parametric generator.
+"""Parametric generator for Bour's minimal surface.
 
 Bour's minimal surface interpolates between a helicoid and a catenoid.
-It is parameterized by an order n that controls the surface's shape,
-with n=2 giving the classic helicoid-catenoid interpolation.
+The order n controls the shape of the surface. When n=2, the surface
+uses the classic helicoid-catenoid interpolation.
 """
 
 import logging
@@ -58,7 +58,7 @@ def _validate_params(
 def _generate_bour_mesh(
     n: int, r_max: float, grid_resolution: int,
 ) -> Mesh:
-    """Build triangle mesh for Bour's surface."""
+    """Build a triangle mesh for Bour's surface."""
     res = grid_resolution
     r_vals = np.linspace(_R_EPSILON, r_max, res, endpoint=True)
     theta_vals = np.linspace(0, 2.0 * np.pi, res, endpoint=False)

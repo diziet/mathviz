@@ -5,8 +5,8 @@ the implicit equation:
     sin(x)sin(y)sin(z) + sin(x)cos(y)cos(z)
     + cos(x)sin(y)cos(z) + cos(x)cos(y)sin(z) = 0
 
-Like the gyroid and Schwarz P, it tiles space; the ``periods`` parameter
-controls how many unit cells are included.
+Like the gyroid and Schwarz P, the Schwarz D surface tiles space.
+The ``periods`` parameter sets how many unit cells the generator includes.
 
 Field evaluation is O(N³), where N is voxel_resolution.
 """
@@ -22,13 +22,13 @@ from mathviz.shared.marching_cubes import SpatialBounds
 class SchwarzDGenerator(TPMSGeneratorBase):
     """Implicit Schwarz D surface generator.
 
-    Evaluates the Schwarz D (Diamond) scalar field on an N³ voxel grid and
-    extracts the isosurface via marching cubes. The Diamond TPMS has the
-    implicit form: sin(x)sin(y)sin(z) + sin(x)cos(y)cos(z)
+    The generator evaluates the Schwarz D (Diamond) scalar field on an N³ voxel
+    grid. It uses marching cubes to extract the isosurface. The Diamond TPMS
+    satisfies the equation sin(x)sin(y)sin(z) + sin(x)cos(y)cos(z)
     + cos(x)sin(y)cos(z) + cos(x)cos(y)sin(z) = 0.
 
-    Seed has no effect on output; the surface is fully deterministic
-    for given periods and voxel_resolution.
+    For fixed periods and voxel_resolution, the generator always produces
+    the same surface regardless of seed.
     """
 
     name = "schwarz_d"

@@ -1,8 +1,8 @@
-"""L-system / fractal tree generator.
+"""Generate fractal trees and other 3D branching structures.
 
-Produces 3D branching structures from Lindenmayer system grammars. Supports
-named presets (tree, bush, fern, hilbert3d, sierpinski) and custom angle,
-length, and decay parameters.
+The generator uses Lindenmayer system grammars. It provides named presets
+(tree, bush, fern, hilbert3d, sierpinski) and accepts custom values for
+angle, length, and decay.
 """
 
 import logging
@@ -78,10 +78,10 @@ def _validate_params(
 def _segments_to_curves(
     segments: list[Segment],
 ) -> list[Curve]:
-    """Convert turtle segments into connected branch curves.
+    """Convert consecutive turtle segments into connected branch curves.
 
-    Groups consecutive segments into branches, splitting at discontinuities
-    (where one segment's end doesn't match the next's start).
+    Start a new branch when the end of one segment does not match
+    the start of the next segment.
     """
     if not segments:
         return []
@@ -120,7 +120,7 @@ def _bounding_box_from_segments(segments: list[Segment]) -> BoundingBox:
 
 @register
 class LSystemGenerator(GeneratorBase):
-    """L-system fractal tree and branching structure generator."""
+    """Generate fractal trees and other branching structures from L-systems."""
 
     name = "lsystem"
     category = "procedural"
@@ -209,7 +209,7 @@ class LSystemGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return TUBE as default representation for L-system curves."""
+        """Return TUBE as the default representation for L-system curves."""
         return RepresentationConfig(
             type=RepresentationType.TUBE, tube_radius=_DEFAULT_TUBE_RADIUS,
         )

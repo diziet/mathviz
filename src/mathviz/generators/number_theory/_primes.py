@@ -12,7 +12,7 @@ def validate_point_cloud_params(num_points: int, prime_height: float) -> None:
 
 
 def sieve_of_eratosthenes(limit: int) -> np.ndarray:
-    """Return sorted array of all primes up to limit (inclusive)."""
+    """Return a sorted array of all primes less than or equal to limit."""
     if limit < 2:
         return np.array([], dtype=np.int64)
     is_prime = np.ones(limit + 1, dtype=bool)
@@ -24,7 +24,7 @@ def sieve_of_eratosthenes(limit: int) -> np.ndarray:
 
 
 def is_prime_array(n: int) -> np.ndarray:
-    """Return boolean array of length n where True marks prime indices."""
+    """Return a boolean array of length n with True at each prime index."""
     if n < 2:
         return np.zeros(n, dtype=bool)
     is_prime = np.ones(n, dtype=bool)

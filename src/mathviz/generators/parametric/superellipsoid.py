@@ -1,8 +1,8 @@
 """Superellipsoid parametric surface generator.
 
-The superellipsoid generalizes the ellipsoid using signed-power trigonometric
-functions. With exponents e1=e2=1 it approximates a sphere; other values
-produce rounded cubes, octahedra, cylinders, and other forms.
+The superellipsoid generalizes the ellipsoid using signed powers of
+trigonometric functions. With e1=e2=1, it approximates a sphere. Other
+exponents produce rounded cubes, octahedra, cylinders, and other forms.
 """
 
 import logging
@@ -36,9 +36,9 @@ def _evaluate_superellipsoid(
     a1: float, a2: float, a3: float,
     e1: float, e2: float,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Evaluate superellipsoid surface.
+    """Evaluate the superellipsoid surface.
 
-    eta in [-pi/2, pi/2] (latitude), omega in [-pi, pi) (longitude).
+    Latitude eta is in [-pi/2, pi/2]. Longitude omega is in [-pi, pi).
     """
     cos_eta = np.cos(eta)
     sin_eta = np.sin(eta)
@@ -73,9 +73,9 @@ def _generate_superellipsoid_mesh(
     a1: float, a2: float, a3: float,
     e1: float, e2: float, grid_resolution: int,
 ) -> Mesh:
-    """Build triangle mesh for the superellipsoid with pole vertices."""
+    """Build a triangle mesh with a vertex at each pole of the superellipsoid."""
     n = grid_resolution
-    # Latitude: exclude exact poles to avoid degenerate triangles
+    # Exclude the poles from the latitude grid to avoid degenerate triangles.
     eta_vals = np.linspace(-np.pi / 2, np.pi / 2, n + 2)[1:-1]
     omega_vals = np.linspace(-np.pi, np.pi, n, endpoint=False)
     eta_grid, omega_grid = np.meshgrid(eta_vals, omega_vals, indexing="ij")

@@ -32,7 +32,7 @@ def _synthesize_demo_buildings(seed: int) -> dict:
     features = []
 
     for i in range(num_buildings):
-        # Place buildings on a grid with small random offsets and sizes
+        # Place buildings on a grid. Randomize their sizes and add small random offsets.
         row, col = divmod(i, 3)
         base_x = col * 1.5 + rng.uniform(0.0, 0.3)
         base_y = row * 1.5 + rng.uniform(0.0, 0.3)
@@ -129,7 +129,7 @@ def _extrude_polygon(
     if coords.ndim != 2 or coords.shape[1] < 2:
         raise ValueError(f"Invalid polygon coordinates shape: {coords.shape}")
 
-    # Use only x, y; drop z if present
+    # Use only x and y. Discard z if present.
     xy = coords[:, :2]
 
     # Remove closing vertex if it duplicates the first
@@ -140,7 +140,7 @@ def _extrude_polygon(
     if num_points < 3:
         raise ValueError(f"Polygon must have >= 3 vertices, got {num_points}")
 
-    # Build vertices: bottom ring (z=0) + top ring (z=height)
+    # Build the bottom ring at z=0 and the top ring at z=height.
     bottom = np.column_stack([xy, np.zeros(num_points)])
     top = np.column_stack([xy, np.full(num_points, height)])
     vertices = np.vstack([bottom, top])
@@ -155,7 +155,7 @@ def _extrude_polygon(
         faces_list.append([b0, b1, t1])
         faces_list.append([b0, t1, t0])
 
-    # Top and bottom caps via fan triangulation
+    # Use fan triangulation for the top and bottom caps.
     for i in range(1, num_points - 1):
         faces_list.append([0, i + 1, i])  # bottom (reversed winding)
         faces_list.append([num_points, num_points + i, num_points + i + 1])  # top
@@ -212,8 +212,8 @@ class BuildingExtrudeGenerator(GeneratorBase):
     ) -> MathObject:
         """Generate extruded building meshes from a GeoJSON file.
 
-        With an input file, the file alone determines the output. Without
-        one, the seed drives the built-in demo.
+        If an input file is provided, the file alone determines the output.
+        Otherwise, the generator uses the seed to create the built-in demo.
         """
         merged = self.get_default_params()
         if params:
@@ -264,5 +264,5 @@ class BuildingExtrudeGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return SURFACE_SHELL as default representation."""
+        """Return SURFACE_SHELL as the default representation."""
         return RepresentationConfig(type=RepresentationType.SURFACE_SHELL)

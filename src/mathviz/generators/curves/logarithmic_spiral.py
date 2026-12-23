@@ -1,7 +1,7 @@
 """Logarithmic spiral generator.
 
-A logarithmic (equiangular) spiral in 3D where the radius grows
-exponentially with the angle. The extent scales with the number of turns.
+The radius of a 3D logarithmic (equiangular) spiral grows exponentially
+with the angle. The spiral's extent scales with the number of turns.
 """
 
 import logging

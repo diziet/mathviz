@@ -16,7 +16,7 @@ def register_cache_commands(
     configure_logging_fn: Callable[[bool, bool], None],
     console: Console | None = None,
 ) -> None:
-    """Register cache management commands under 'cache' subcommand."""
+    """Register cache management commands under the 'cache' subcommand."""
     output_console = console or Console()
 
     cache_app = typer.Typer(

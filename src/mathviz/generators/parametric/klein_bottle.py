@@ -1,7 +1,7 @@
-"""Klein bottle parametric surface generator.
+"""Parametric surface generator for the Klein bottle.
 
-Uses the figure-8 immersion in R³, which self-intersects. The surface wraps
-periodically in both u and v.
+The generator uses the figure-8 immersion in R³, which intersects itself.
+The surface wraps periodically in both u and v.
 """
 
 import logging
@@ -31,7 +31,7 @@ def _evaluate_klein_bottle(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Evaluate the figure-8 Klein bottle immersion f(u, v) -> (x, y, z).
 
-    u, v are 2D arrays from meshgrid, both in [0, 2*pi).
+    u and v are 2D arrays from meshgrid with values in [0, 2*pi).
     """
     half_u = u / 2.0
     cos_hu = np.cos(half_u)
@@ -60,7 +60,7 @@ def _validate_params(scale: float, grid_resolution: int) -> None:
 def _compute_bounding_box(
     scale: float, separation_epsilon: float,
 ) -> BoundingBox:
-    """Compute axis-aligned bounding box for the Klein bottle."""
+    """Compute an axis-aligned bounding box for the Klein bottle."""
     xy_extent = scale * 3.5 + separation_epsilon
     z_extent = scale * 1.5 + separation_epsilon
     return BoundingBox(
@@ -72,7 +72,7 @@ def _compute_bounding_box(
 def _generate_klein_mesh(
     scale: float, grid_resolution: int, separation_epsilon: float,
 ) -> Mesh:
-    """Build triangle mesh for the Klein bottle."""
+    """Build a triangle mesh for the Klein bottle."""
     n = grid_resolution
     u_vals = np.linspace(0, 2 * np.pi, n, endpoint=False)
     v_vals = np.linspace(0, 2 * np.pi, n, endpoint=False)

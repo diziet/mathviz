@@ -43,7 +43,7 @@ class PipelineTimer:
 
 
 class _StageContext:
-    """Context manager for a single pipeline stage timing."""
+    """Context manager that times one pipeline stage."""
 
     def __init__(self, timer: PipelineTimer, name: str) -> None:
         self._timer = timer

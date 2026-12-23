@@ -1,13 +1,13 @@
-"""Dequan Li attractor dynamical system generator.
+"""Generate the Dequan Li attractor.
 
-Integrates the Dequan Li system of ODEs to produce a 3D trajectory curve.
-The system is defined by:
+The generator integrates the Dequan Li system of ODEs to produce a 3D trajectory.
+The Dequan Li equations are
     dx/dt = a*(y - x) + d*x*z
     dy/dt = k*x + f*y - x*z
     dz/dt = c*z + x*y - e*x^2
 
-With default parameters a=40, c=1.833, d=0.16, e=0.65, f=20, k=55,
-the attractor produces a complex multi-scroll chaotic trajectory.
+With the default parameters a=40, c=1.833, d=0.16, e=0.65, f=20, k=55,
+the chaotic trajectory has a complex multi-scroll shape.
 """
 
 import math

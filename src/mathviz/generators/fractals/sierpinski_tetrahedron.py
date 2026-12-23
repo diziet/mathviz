@@ -1,8 +1,8 @@
 """Sierpinski tetrahedron (tetrix) fractal generator.
 
-Recursively subdivides a regular tetrahedron by replacing it with 4
-half-scale tetrahedra at the corners, producing the 3D analogue of the
-Sierpinski triangle. Default representation: SURFACE_SHELL.
+The generator recursively replaces each regular tetrahedron with 4 half-scale
+copies, one at each corner. The result is the 3D analogue of the Sierpinski
+triangle. The default representation is SURFACE_SHELL.
 """
 
 import logging
@@ -33,15 +33,15 @@ _BASE_VERTICES = np.array([
 
 
 def _initial_tetrahedron(size: float) -> np.ndarray:
-    """Return 4 vertices of a regular tetrahedron with given edge length."""
+    """Return the 4 vertices of a regular tetrahedron with the given edge length."""
     return _BASE_VERTICES * size
 
 
 def _subdivide(tetrahedra: np.ndarray) -> np.ndarray:
-    """Subdivide each tetrahedron into 4 half-scale corner copies.
+    """Replace each tetrahedron with 4 half-scale copies, one at each corner.
 
     Args:
-        tetrahedra: Array of shape (N, 4, 3) — N tetrahedra, 4 vertices each.
+        tetrahedra: Array of shape (N, 4, 3) containing N tetrahedra with 4 vertices each.
 
     Returns:
         Array of shape (4*N, 4, 3).
@@ -69,7 +69,7 @@ def _subdivide(tetrahedra: np.ndarray) -> np.ndarray:
 
 
 def _build_tetrahedra(level: int, size: float) -> np.ndarray:
-    """Build all leaf tetrahedra for a Sierpinski tetrix at given level.
+    """Build all leaf tetrahedra of a Sierpinski tetrix at the given level.
 
     Returns:
         Array of shape (4^level, 4, 3).
@@ -88,7 +88,7 @@ def _tetrahedra_to_mesh(tetrahedra: np.ndarray) -> Mesh:
     (12 vertices, 4 faces per tetrahedron).
     """
     n = len(tetrahedra)
-    # 4 faces per tet, 3 vertices per face
+    # 4 faces per tetrahedron, 3 vertices per face
     vertices = np.empty((n * 12, 3), dtype=np.float64)
     faces = np.empty((n * 4, 3), dtype=np.int64)
 
@@ -136,7 +136,7 @@ def _validate_params(level: int, size: float) -> None:
 
 @register
 class SierpinskiTetrahedronGenerator(GeneratorBase):
-    """Sierpinski tetrahedron — recursive tetrahedral subdivision."""
+    """Generate a Sierpinski tetrahedron by recursively subdividing tetrahedra."""
 
     name = "sierpinski_tetrahedron"
     category = "fractals"
@@ -205,5 +205,5 @@ class SierpinskiTetrahedronGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return SURFACE_SHELL as default representation."""
+        """Return SURFACE_SHELL as the default representation."""
         return RepresentationConfig(type=RepresentationType.SURFACE_SHELL)

@@ -1,8 +1,8 @@
-"""Representation strategy: turn raw generator output into geometry for engraving.
+"""Transform raw generator output into geometry for engraving in glass.
 
-This module separates the mathematical definition from fabrication. Each
-RepresentationType maps to a transformation that produces geometry for
-engraving in glass.
+This module separates the mathematical definition from fabrication.
+Each RepresentationType maps to a transformation that produces
+engraving geometry.
 """
 
 import logging
@@ -50,7 +50,7 @@ def _get_fallback(obj: MathObject) -> RepresentationConfig:
 
 
 def _estimate_tube_radius(curves: list[Curve]) -> float:
-    """Estimate a sensible tube radius as 1% of the bounding-box diagonal."""
+    """Estimate the tube radius as 1% of the bounding-box diagonal."""
     all_points = np.concatenate([c.points for c in curves], axis=0)
     bbox_min = all_points.min(axis=0)
     bbox_max = all_points.max(axis=0)
@@ -60,7 +60,7 @@ def _estimate_tube_radius(curves: list[Curve]) -> float:
 
 
 def _resolve_canonical(name: str) -> str:
-    """Resolve an alias to its canonical generator name for defaults lookup."""
+    """Resolve an alias to the canonical generator name used to look up defaults."""
     try:
         return get_generator_meta(name).name
     except KeyError:
@@ -90,7 +90,7 @@ def _with_param_tube_radius(
     param = TUBE_RADIUS_PARAMS.get(_resolve_canonical(generator_name))
     if param is None or param not in obj.parameters:
         return config
-    # Copy, because several generators share one config object in GENERATOR_DEFAULTS.
+    # Copy the config because several generators share it in GENERATOR_DEFAULTS.
     return config.model_copy(update={"tube_radius": float(obj.parameters[param])})
 
 
@@ -102,8 +102,8 @@ def apply(
 ) -> MathObject:
     """Apply a representation strategy to a MathObject.
 
-    When candidates=True, returns multiple representations for comparison.
-    This mode is currently a stub and raises NotImplementedError.
+    When candidates=True, this function currently raises NotImplementedError.
+    This mode is intended to return multiple representations for comparison.
     """
     if candidates:
         raise NotImplementedError(
@@ -174,7 +174,7 @@ def _apply_raw_point_cloud(
 
 
 def _apply_tube(obj: MathObject, config: RepresentationConfig) -> MathObject:
-    """Apply tube thickening to curves."""
+    """Thicken curves into tubes."""
     if not obj.curves:
         raise ValueError(
             "TUBE requires curve input, but MathObject has no curves"
@@ -194,7 +194,7 @@ def _apply_tube(obj: MathObject, config: RepresentationConfig) -> MathObject:
 def _thicken_all_curves(
     curves: list[Curve], radius: float, sides: int
 ) -> list[Mesh]:
-    """Thicken each curve into a tube mesh, skipping degenerate curves."""
+    """Thicken each curve into a tube mesh. Skip degenerate curves."""
     meshes: list[Mesh] = []
     for i, curve in enumerate(curves):
         min_pts = 3 if curve.closed else 2
@@ -262,7 +262,7 @@ def _apply_heightmap_relief(
 
 
 def _build_heightmap_mesh(field: np.ndarray) -> Mesh:
-    """Build a triangle mesh from a 2D scalar field treated as z-heights."""
+    """Build a triangle mesh using the values of a 2D scalar field as z-coordinates."""
     rows, cols = field.shape
     x = np.linspace(0.0, 1.0, cols)
     y = np.linspace(0.0, 1.0, rows)
@@ -303,8 +303,8 @@ def _build_grid_faces(rows: int, cols: int) -> np.ndarray:
 # sample_count = total_mesh_area * surface_density.
 _SPARSE_SHELL_DEFAULT_SURFACE_DENSITY = 100.0
 _SPARSE_SHELL_MIN_SAMPLES = 10
-# np.random.default_rng rejects negative seeds. Reducing MathObject.seed modulo 2**64 lets a
-# negative seed sample and leaves seeds 0 to 2**64 - 1 unchanged.
+# np.random.default_rng rejects negative seeds. Reducing MathObject.seed modulo 2**64
+# allows sampling with negative seeds and leaves seeds 0 to 2**64 - 1 unchanged.
 _SPARSE_SHELL_SEED_MODULUS = 2**64
 
 

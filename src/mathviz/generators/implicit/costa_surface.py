@@ -39,7 +39,7 @@ _DOMAIN_MARGIN = 0.06
 
 
 def _weierstrass_p(z: np.ndarray) -> np.ndarray:
-    """Compute Weierstrass P(z) for the square lattice Z+iZ via lattice sum."""
+    """Compute Weierstrass P(z) for the square lattice Z+iZ using a lattice sum."""
     result = 1.0 / z**2
     for m in range(-_LATTICE_TERMS, _LATTICE_TERMS + 1):
         for n in range(-_LATTICE_TERMS, _LATTICE_TERMS + 1):
@@ -51,7 +51,7 @@ def _weierstrass_p(z: np.ndarray) -> np.ndarray:
 
 
 def _weierstrass_p_prime(z: np.ndarray) -> np.ndarray:
-    """Compute P'(z) for the square lattice Z+iZ via lattice sum."""
+    """Compute P'(z) for the square lattice Z+iZ using a lattice sum."""
     result = -2.0 / z**3
     for m in range(-_LATTICE_TERMS, _LATTICE_TERMS + 1):
         for n in range(-_LATTICE_TERMS, _LATTICE_TERMS + 1):
@@ -134,7 +134,7 @@ def _compute_costa_mesh(
 
 
 def _replace_nan_with_global_mean(vertices: np.ndarray) -> None:
-    """Replace any NaN vertices with the global mean of non-NaN vertices."""
+    """Replace each vertex containing a NaN with the mean of all vertices without NaNs."""
     nan_mask = np.any(np.isnan(vertices), axis=1)
     if not np.any(nan_mask):
         return
@@ -149,7 +149,7 @@ def _replace_nan_with_global_mean(vertices: np.ndarray) -> None:
 
 
 def _compute_bounding_box_from_vertices(vertices: np.ndarray) -> BoundingBox:
-    """Compute tight bounding box from vertex positions."""
+    """Compute a tight bounding box from the vertex positions."""
     min_c = tuple(float(v) for v in vertices.min(axis=0))
     max_c = tuple(float(v) for v in vertices.max(axis=0))
     return BoundingBox(min_corner=min_c, max_corner=max_c)
@@ -168,17 +168,17 @@ def _validate_params(grid_resolution: int, scale: float) -> None:
 
 @register
 class CostaSurfaceGenerator(GeneratorBase):
-    """Costa minimal surface generator via Weierstrass-Enneper representation.
+    """Costa minimal surface generator using the Weierstrass-Enneper representation.
 
-    Computes one patch of the Costa surface on the fundamental domain of the
-    square torus, using numerically evaluated Weierstrass elliptic functions.
+    The generator computes one patch on the fundamental domain of the square
+    torus. It evaluates the Weierstrass elliptic functions numerically.
     The surface has genus 1 with three ends (one flat, two catenoidal).
 
-    Although grouped with implicit surface generators in the task taxonomy,
-    the internal computation is parametric (Weierstrass-Enneper integration).
-    The category is set to ``parametric`` accordingly.
+    The task taxonomy groups this generator with implicit surface generators.
+    The generator uses parametric Weierstrass-Enneper integration, so its
+    category is ``parametric``.
 
-    Seed has no effect; the surface is fully deterministic for given parameters.
+    The same parameters always produce the same surface regardless of seed.
     """
 
     name = "costa_surface"

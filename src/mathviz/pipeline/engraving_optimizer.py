@@ -1,4 +1,4 @@
-"""Engraving optimizer: post-sampling adjustments for laser engraving medium."""
+"""Adjust sampled points for the laser engraving medium."""
 
 import copy
 import logging
@@ -20,8 +20,8 @@ def optimize(
 ) -> MathObject:
     """Apply engraving optimizations to a MathObject's point cloud.
 
-    Returns a new MathObject (original is not mutated). Idempotent — running
-    twice produces the same result.
+    Returns a new MathObject and leaves the original unchanged.
+    Applying the optimizations twice produces the same result as applying them once.
     """
     if obj.point_cloud is None:
         raise ValueError("Engraving optimizer requires a point cloud")
@@ -77,7 +77,7 @@ def _compute_occlusion_mask(
     profile: EngravingProfile,
     retention_fn: RetentionFn,
 ) -> np.ndarray:
-    """Compute a boolean keep-mask using a retention function."""
+    """Use a retention function to compute a boolean mask of points to keep."""
     centroid = points.mean(axis=0)
     distances = np.linalg.norm(points - centroid, axis=1)
     max_dist = distances.max()
@@ -103,10 +103,10 @@ def _radial_retention(normalized: np.ndarray, profile: EngravingProfile) -> np.n
 
 
 def _deterministic_threshold(points: np.ndarray) -> np.ndarray:
-    """Generate a deterministic threshold from point coordinates for idempotency.
+    """Compute a deterministic threshold from each point's coordinates for idempotency.
 
-    Uses a spatial hash so the same point always gets the same threshold,
-    regardless of its index in the array.
+    A spatial hash gives the same point the same threshold regardless of
+    its index in the array.
     """
     golden = (1.0 + np.sqrt(5.0)) / 2.0
     sqrt2 = np.sqrt(2.0)
@@ -132,7 +132,7 @@ def _apply_depth_compensation(
     points = cloud.points
     usable = container.usable_volume
 
-    # Depth axis = axis with smallest usable dimension
+    # Use the axis with the smallest usable dimension as the depth axis.
     depth_axis = int(np.argmin(usable))
 
     z_vals = points[:, depth_axis]
@@ -142,11 +142,11 @@ def _apply_depth_compensation(
     if z_range < 1e-12:
         return cloud
 
-    # Normalized depth: 0=front (min), 1=back (max)
+    # Normalized depth ranges from 0 at the front (min) to 1 at the back (max).
     normalized_depth = (z_vals - z_min) / z_range
 
-    # Intensity rises linearly from 1/factor at the front to 1.0 at the back, so
-    # back points get more weight. factor is the back-to-front intensity ratio.
+    # Intensity rises linearly from 1/factor at the front to 1.0 at the back.
+    # factor is the ratio of back intensity to front intensity.
     factor = profile.depth_compensation_factor
     front_weight = 1.0 / factor  # e.g. factor=1.5 -> front=0.667
     intensities = front_weight + normalized_depth * (1.0 - front_weight)
@@ -162,7 +162,7 @@ def _apply_depth_compensation(
 
 
 def _subset_cloud(cloud: PointCloud, idx: np.ndarray) -> PointCloud:
-    """Subset a point cloud by boolean mask or integer indices."""
+    """Select points from a point cloud using a boolean mask or integer indices."""
     return PointCloud(
         points=cloud.points[idx],
         normals=cloud.normals[idx] if cloud.normals is not None else None,
@@ -171,7 +171,7 @@ def _subset_cloud(cloud: PointCloud, idx: np.ndarray) -> PointCloud:
 
 
 def _enforce_budget(cloud: PointCloud, budget: int) -> PointCloud:
-    """Downsample to budget, preferring points with higher intensities."""
+    """Reduce the point count to the budget, preferring points with higher intensities."""
     count = len(cloud.points)
     if count <= budget:
         return cloud
@@ -181,7 +181,7 @@ def _enforce_budget(cloud: PointCloud, budget: int) -> PointCloud:
         indices = np.argsort(cloud.intensities)[::-1][:budget]
         indices.sort()  # keep the points in their original order
     else:
-        # Uniform downsampling when no intensities
+        # If the cloud has no intensities, sample uniformly by index.
         indices = np.linspace(0, count - 1, budget, dtype=int)
 
     return _subset_cloud(cloud, indices)

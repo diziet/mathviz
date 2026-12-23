@@ -1,4 +1,4 @@
-"""Geometry loader: reads STL, OBJ, and PLY files into MathObject."""
+"""Load geometry from STL, OBJ, and PLY files into a MathObject."""
 
 import logging
 from pathlib import Path
@@ -22,10 +22,10 @@ class GeometryLoadError(ValueError):
 def load_geometry(path: Path, fmt: str | None = None) -> MathObject:
     """Load geometry from a file into a MathObject.
 
-    Attempts mesh loading first via trimesh. If the file is a PLY point cloud
-    (no faces), falls back to point cloud loading.
+    First tries to load a mesh with trimesh. If a PLY file has no faces,
+    the loader reads it as a point cloud instead.
 
-    Returns a MathObject in PHYSICAL coordinate space (file units assumed physical).
+    Returns a MathObject in PHYSICAL coordinate space and assumes the file uses physical units.
     """
     resolved_path = Path(path)
     if not resolved_path.exists():
@@ -46,7 +46,7 @@ def load_geometry(path: Path, fmt: str | None = None) -> MathObject:
 
 
 def _try_load_mesh_or_cloud(path: Path, fmt: str) -> MathObject:
-    """Load a file as mesh; if it has no faces, treat as point cloud."""
+    """Load the file as a mesh. If it has no faces, load it as a point cloud."""
     loaded = trimesh.load(str(path), file_type=fmt, process=False)
 
     if isinstance(loaded, trimesh.PointCloud):
@@ -78,7 +78,7 @@ def _load_cloud(path: Path, fmt: str) -> MathObject:
         points = points[:, :3]
         return _build_cloud_object(points, path)
 
-    # PLY cloud — use trimesh
+    # Use trimesh to load the PLY point cloud.
     return _try_load_mesh_or_cloud(path, fmt)
 
 

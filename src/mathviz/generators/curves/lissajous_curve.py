@@ -1,8 +1,8 @@
 """Lissajous curve generator.
 
-A 3D Lissajous curve defined by three frequency/phase pairs,
-producing a closed or open curve depending on frequency ratios.
-Thinner tube radius than knots by default.
+Three frequency and phase pairs define a 3D Lissajous curve.
+The frequency ratios determine whether the curve is open or closed.
+The default tube radius is smaller than the default radius for knots.
 """
 
 import logging
@@ -129,7 +129,7 @@ class LissajousCurveGenerator(GeneratorBase):
             nx, ny, nz, phase_x, phase_y, phase_z, scale, curve_points,
         )
 
-        # Integer-frequency Lissajous curves are always closed over 2*pi
+        # Lissajous curves with integer frequencies always close over 2*pi.
         curve = Curve(points=points, closed=True)
         bbox = BoundingBox.from_points(points)
 

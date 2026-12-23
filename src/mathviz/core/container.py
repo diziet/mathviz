@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, model_validator
 
 
 class Container(BaseModel):
-    """Physical glass block dimensions with per-axis margins."""
+    """Dimensions of a physical glass block with a margin for each axis."""
 
     width_mm: float = Field(default=100.0, gt=0, description="X-axis dimension in mm")
     height_mm: float = Field(default=100.0, gt=0, description="Y-axis dimension in mm")
@@ -17,7 +17,7 @@ class Container(BaseModel):
 
     @model_validator(mode="after")
     def _check_margins_within_dimensions(self) -> Self:
-        """Reject a margin that is half of its axis dimension or more."""
+        """Reject a margin if it is at least half the dimension along its axis."""
         for dim, margin, axis in [
             (self.width_mm, self.margin_x_mm, "x"),
             (self.height_mm, self.margin_y_mm, "y"),

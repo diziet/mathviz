@@ -1,11 +1,11 @@
 """Fractal cross-section (slice) generator.
 
-Evaluates the Mandelbulb 3D escape-time field on a 2D plane, producing a
-scalar field suitable for HEIGHTMAP_RELIEF representation. The plane is
-defined by a constant coordinate along the chosen axis.
+The generator evaluates the 3D Mandelbulb escape-time field on a 2D plane.
+The result is a scalar field suitable for HEIGHTMAP_RELIEF. The coordinate
+along the chosen axis stays constant across the plane.
 
-The seed is stored as metadata only. The computation is deterministic for
-given parameters.
+The generator stores the seed only as metadata. The same parameters always
+produce the same scalar field.
 """
 
 import logging
@@ -38,7 +38,7 @@ def _validate_slice_params(
     slice_position: float,
     extent: float,
 ) -> None:
-    """Validate fractal-slice-specific parameters."""
+    """Validate the parameters specific to the fractal slice."""
     if slice_axis not in _VALID_AXES:
         raise ValueError(
             f"slice_axis must be one of {sorted(_VALID_AXES)}, "
@@ -85,7 +85,7 @@ def _evaluate_slice(
 
 @register
 class FractalSliceGenerator(GeneratorBase):
-    """Fractal cross-section: 2D slice through a 3D Mandelbulb field."""
+    """Generate a 2D cross-section of a 3D Mandelbulb field."""
 
     name = "fractal_slice"
     category = "fractals"
@@ -114,7 +114,7 @@ class FractalSliceGenerator(GeneratorBase):
     ) -> MathObject:
         """Generate a 2D fractal cross-section as a scalar field.
 
-        The seed is stored as metadata only. The output is deterministic.
+        The output is deterministic. The generator stores the seed only as metadata.
         """
         merged = self.get_default_params()
         if params:
@@ -166,5 +166,5 @@ class FractalSliceGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return HEIGHTMAP_RELIEF as default representation."""
+        """Return HEIGHTMAP_RELIEF as the default representation."""
         return RepresentationConfig(type=RepresentationType.HEIGHTMAP_RELIEF)

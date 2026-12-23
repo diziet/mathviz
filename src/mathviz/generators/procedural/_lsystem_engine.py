@@ -1,8 +1,8 @@
 """L-system rewriting engine and 3D turtle interpreter.
 
-Provides string rewriting for L-system grammars and a 3D turtle that
-converts the resulting instruction string into line segments with
-thickness information.
+The engine rewrites a string using the rules of an L-system grammar.
+The 3D turtle interprets the resulting instructions and produces
+line segments with a thickness for each segment.
 """
 
 import logging
@@ -82,7 +82,7 @@ def rewrite(axiom: str, rules: dict[str, str], iterations: int) -> str:
 
 @dataclass
 class _TurtleState:
-    """Snapshot of turtle position and orientation."""
+    """Snapshot of the turtle's position and orientation."""
 
     position: np.ndarray
     heading: np.ndarray
@@ -116,7 +116,7 @@ def _rotation_matrix(axis: np.ndarray, angle_rad: float) -> np.ndarray:
 def _rotate_turtle(
     state: _TurtleState, axis: np.ndarray, angle_rad: float,
 ) -> None:
-    """Rotate turtle orientation vectors around the given axis."""
+    """Rotate the turtle's orientation vectors around the given axis."""
     rot = _rotation_matrix(axis, angle_rad)
     state.heading = rot @ state.heading
     state.left = rot @ state.left

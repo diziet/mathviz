@@ -1,8 +1,8 @@
 """Involute gear tooth profile generator.
 
-Generates mechanical gear tooth profiles using standard involute geometry
-(base circle, involute curve, tip circle, root circle, fillet) extruded
-into a 3D spur or helical gear solid.
+The generator builds a standard involute tooth profile from a base circle,
+an involute curve, a tip circle, a root circle, and a fillet. It extrudes
+the profile to form a 3D spur or helical gear solid.
 """
 
 import logging
@@ -62,7 +62,7 @@ def _validate_params(
 
 
 def _involute_offset(base_radius: float, radius: float) -> float:
-    """Compute involute angular offset at a given radius."""
+    """Compute the angular offset of the involute at a given radius."""
     alpha = np.arccos(np.clip(base_radius / radius, -1.0, 1.0))
     return float(np.tan(alpha) - alpha)
 
@@ -73,7 +73,7 @@ def _build_gear_profile(
     pressure_angle_rad: float,
     curve_points: int,
 ) -> np.ndarray:
-    """Build closed 2D gear profile as (P, 2) array of xy points."""
+    """Build a closed 2D gear profile as a (P, 2) array of xy points."""
     pitch_radius = module * num_teeth / 2.0
     base_radius = pitch_radius * np.cos(pressure_angle_rad)
     tip_radius = pitch_radius + _ADDENDUM_FACTOR * module
@@ -151,7 +151,7 @@ def _extrude_to_mesh(
     helix_angle_rad: float,
     pitch_radius: float,
 ) -> Mesh:
-    """Extrude a 2D profile into a 3D mesh along z-axis."""
+    """Extrude a 2D profile along the z-axis to form a 3D mesh."""
     num_profile = len(profile)
 
     if abs(helix_angle_rad) < 1e-10:
@@ -161,7 +161,7 @@ def _extrude_to_mesh(
         total_twist = float(np.tan(helix_angle_rad) * face_width / pitch_radius)
         num_layers = max(2, int(np.ceil(abs(np.degrees(total_twist)) / 5.0)) + 1)
 
-    # Build vertices: profile points at each layer + 2 center vertices
+    # Each layer has one vertex per profile point. The caps add 2 center vertices.
     num_verts = num_profile * num_layers + 2
     vertices = np.zeros((num_verts, 3), dtype=np.float64)
 
@@ -197,7 +197,7 @@ def _extrude_to_mesh(
             faces.append([off_curr + j, off_next + j, off_next + j_next])
             faces.append([off_curr + j, off_next + j_next, off_curr + j_next])
 
-    # Bottom cap (z=0): fan from center, winding order for outward normal
+    # Wind the triangle fan around the bottom cap center (z=0) so the normal points outward.
     for j in range(num_profile):
         j_next = (j + 1) % num_profile
         faces.append([bottom_center_idx, j_next, j])
@@ -280,5 +280,5 @@ class GearGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return SURFACE_SHELL as default representation."""
+        """Return SURFACE_SHELL as the default representation."""
         return RepresentationConfig(type=RepresentationType.SURFACE_SHELL)

@@ -1,4 +1,4 @@
-"""MetadataExporter: writes sidecar .meta.json files for reproducibility."""
+"""MetadataExporter writes .meta.json sidecar files for reproducibility."""
 
 import json
 import logging
@@ -46,7 +46,7 @@ def write_metadata(path: Path, obj: MathObject, **extra: Any) -> Path:
 
 
 def resolve_format(path: Path, fmt: str | None) -> str:
-    """Resolve export format from explicit argument or file suffix."""
+    """Use the explicit export format if supplied. Otherwise, use the file suffix."""
     if fmt is not None:
         return fmt.lower().lstrip(".")
     suffix = path.suffix.lower().lstrip(".")

@@ -29,7 +29,7 @@ class CacheEntry:
 
 
 def _serialize_value(obj: Any) -> Any:
-    """Convert non-JSON-serializable values to deterministic representations."""
+    """Convert values that JSON cannot serialize to deterministic representations."""
     if isinstance(obj, np.integer):
         return int(obj)
     if isinstance(obj, np.floating):
@@ -80,7 +80,7 @@ class GeometryCache:
             return len(self._entries)
 
     def get(self, key: str) -> CacheEntry | None:
-        """Look up a cache entry by key, promoting it to most-recent."""
+        """Look up an entry by key. If the entry exists, mark it as most recently used."""
         with self._lock:
             if key not in self._entries:
                 return None

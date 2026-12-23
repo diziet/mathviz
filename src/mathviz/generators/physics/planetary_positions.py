@@ -1,8 +1,8 @@
-"""Planetary positions generator.
+"""Generate planetary positions and orbital trails.
 
-Renders the solar system at a given epoch with orbital trails (Curves) and
-body positions. Uses simplified Keplerian orbital elements for the eight
-major planets.
+The generator uses simplified Keplerian orbital elements for the eight
+major planets. It renders their positions at the given epoch and their
+orbital trails as Curves.
 """
 
 import logging
@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 _DEFAULT_CURVE_POINTS = 512
 _DEFAULT_TUBE_RADIUS = 0.02
 
-# J2000.0 epoch in Julian Date
+# Julian Date of the J2000.0 epoch
 _J2000_EPOCH = 2451545.0
 _DEFAULT_EPOCH_JD = _J2000_EPOCH
 
@@ -84,7 +84,7 @@ def _solve_kepler_equation(mean_anomaly: float, eccentricity: float) -> float:
 def _compute_planet_orbit(
     elements: _OrbitalElements, num_points: int
 ) -> np.ndarray:
-    """Compute full orbital path for a planet as 3D points."""
+    """Compute 3D points along a planet's full orbit."""
     theta = np.linspace(0.0, 2.0 * np.pi, num_points, endpoint=False)
 
     semi_latus = elements.semi_major_axis_au * (1.0 - elements.eccentricity**2)
@@ -109,7 +109,7 @@ def _rotate_orbital_to_ecliptic(
     big_omega: float,
     inc: float,
 ) -> np.ndarray:
-    """Rotate orbital plane coordinates to ecliptic frame."""
+    """Rotate coordinates from the orbital plane into the ecliptic frame."""
     cos_w = np.cos(omega)
     sin_w = np.sin(omega)
     cos_o = np.cos(big_omega)
@@ -133,7 +133,7 @@ def _rotate_orbital_to_ecliptic(
 def _compute_planet_position(
     elements: _OrbitalElements, epoch_jd: float
 ) -> np.ndarray:
-    """Compute planet position at a given Julian Date."""
+    """Compute a planet's position at a given Julian Date."""
     days_since_j2000 = epoch_jd - _J2000_EPOCH
     mean_anomaly_deg = (
         elements.mean_longitude_deg_j2000
@@ -178,7 +178,7 @@ def _validate_params(epoch_jd: float, curve_points: int) -> None:
 
 @register
 class PlanetaryPositionsGenerator(GeneratorBase):
-    """Solar system planetary orbits and positions generator."""
+    """Generate the orbits and positions of planets in the solar system."""
 
     name = "planetary_positions"
     category = "physics"
@@ -232,8 +232,8 @@ class PlanetaryPositionsGenerator(GeneratorBase):
             orbit_points = _compute_planet_orbit(planet, curve_points)
             curves.append(Curve(points=orbit_points, closed=True))
 
-        # Collect planet positions at epoch as a PointCloud (not Curves,
-        # since single-point curves crash tube thickening)
+        # Store planet positions at the given epoch in a PointCloud.
+        # Tube thickening crashes on single-point Curves.
         for planet in _PLANETS:
             position = _compute_planet_position(planet, epoch_jd)
             position_points.append(position)

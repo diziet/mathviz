@@ -40,13 +40,13 @@ class CheckResult:
 
 @dataclass
 class ValidationResult:
-    """Aggregated result of all validation checks."""
+    """Combined result of all validation checks."""
 
     checks: list[CheckResult] = field(default_factory=list)
 
     @property
     def passed(self) -> bool:
-        """True only when there are zero errors (warnings allowed)."""
+        """True only when there are zero errors. Warnings do not affect the result."""
         return all(
             check.passed or check.severity != Severity.ERROR for check in self.checks
         )
@@ -103,7 +103,7 @@ def validate_engraving(
 
 
 def _compute_nearest_distances(points: np.ndarray) -> np.ndarray:
-    """Return nearest-neighbor distance for each point."""
+    """Return the distance from each point to its nearest neighbor."""
     tree = cKDTree(points)
     distances, _ = tree.query(points, k=2)
     return distances[:, 1]
@@ -123,7 +123,7 @@ def _check_watertight(tm: trimesh.Trimesh, result: ValidationResult) -> None:
 
 
 def _check_manifold(tm: trimesh.Trimesh, result: ValidationResult) -> None:
-    """Check for boundary edges (non-manifold / open surface)."""
+    """Check for boundary edges that indicate a non-manifold or open surface."""
     boundary_edges = _count_boundary_edges(tm)
     if boundary_edges == 0:
         result.checks.append(
@@ -189,7 +189,7 @@ def _check_normals(mesh: Mesh, tm: trimesh.Trimesh, result: ValidationResult) ->
 
 
 def _check_bounding_box(mesh: Mesh, container: Container, result: ValidationResult) -> None:
-    """Check that mesh fits within the container's usable volume."""
+    """Check that the mesh fits within the container's usable volume."""
     _check_geometry_in_container(mesh.vertices, container, "Mesh", result)
 
 
@@ -199,7 +199,7 @@ def _check_bounding_box(mesh: Mesh, container: Container, result: ValidationResu
 def _check_point_budget(
     cloud: PointCloud, profile: EngravingProfile, result: ValidationResult
 ) -> None:
-    """Check point count against budget."""
+    """Check that the point count does not exceed the point budget."""
     count = len(cloud.points)
     if count <= profile.point_budget:
         result.checks.append(
@@ -226,7 +226,7 @@ def _check_min_spacing(
     result: ValidationResult,
     nearest: np.ndarray | None,
 ) -> None:
-    """Check minimum spacing between points using precomputed nearest distances."""
+    """Use precomputed nearest-neighbor distances to check the minimum spacing between points."""
     if nearest is None:
         result.checks.append(
             CheckResult("min_spacing", True, Severity.INFO, "Too few points to check spacing")
@@ -258,7 +258,7 @@ def _check_max_gap(
     result: ValidationResult,
     nearest: np.ndarray | None,
 ) -> None:
-    """Check for gaps exceeding max spacing."""
+    """Check for gaps that exceed the maximum spacing."""
     if nearest is None:
         result.checks.append(
             CheckResult("max_gap", True, Severity.INFO, "Too few points to check gap")
@@ -286,7 +286,7 @@ def _check_max_gap(
 
 
 def _check_opacity(cloud: PointCloud, result: ValidationResult) -> None:
-    """Warn if >70% of voxels are occupied in any axis projection."""
+    """Warn if more than 70% of voxels are occupied in any axis projection."""
     if len(cloud.points) < 2:
         result.checks.append(
             CheckResult("opacity", True, Severity.INFO, "Too few points to check opacity")
@@ -295,7 +295,7 @@ def _check_opacity(cloud: PointCloud, result: ValidationResult) -> None:
 
     threshold = 0.70
     axis_names = ["X (YZ projection)", "Y (XZ projection)", "Z (XY projection)"]
-    # Project along each axis: for axis i, project onto the other two axes
+    # For each axis i, project the points onto the plane defined by the other two axes.
     for axis_idx, axis_name in enumerate(axis_names):
         other_axes = [j for j in range(3) if j != axis_idx]
         projected = cloud.points[:, other_axes]
@@ -318,14 +318,14 @@ def _check_opacity(cloud: PointCloud, result: ValidationResult) -> None:
 
 
 def _compute_projection_density(points_2d: np.ndarray) -> float:
-    """Compute fraction of occupied cells in a 2D grid of projected points."""
+    """Compute the fraction of cells that contain projected points in a 2D grid."""
     mins = points_2d.min(axis=0)
     maxs = points_2d.max(axis=0)
     ranges = maxs - mins
     if np.any(ranges < 1e-12):
         return 0.0
 
-    # Estimate grid resolution from unique projected point count
+    # Estimate the grid resolution from the number of unique projected points.
     unique_count = len(np.unique(points_2d, axis=0))
     grid_size = min(64, max(4, int(np.sqrt(unique_count))))
     cell_size = ranges / grid_size
@@ -356,8 +356,8 @@ def _check_geometry_in_container(
         )
         return
 
-    # PHYSICAL coordinates put the container center at (width/2, height/2, depth/2), so the
-    # usable volume spans [margin, dimension - margin] on each axis.
+    # In PHYSICAL coordinates, the container center is at (width/2, height/2, depth/2).
+    # The usable volume spans [margin, dimension - margin] on each axis.
     low = np.array([container.margin_x_mm, container.margin_y_mm, container.margin_z_mm])
     high = np.array([container.width_mm, container.height_mm, container.depth_mm]) - low
 

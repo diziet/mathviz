@@ -23,7 +23,7 @@ CLOUD_OUTPUT_FORMATS = {"ply", "xyz", "pcd"}
 
 
 def _load_or_exit(input_path: Path, console: Console) -> MathObject:
-    """Load geometry from a file, printing an error and exiting on failure."""
+    """Load geometry from a file. If loading fails, print an error and exit."""
     try:
         return load_geometry(input_path)
     except GeometryLoadError as exc:
@@ -32,7 +32,7 @@ def _load_or_exit(input_path: Path, console: Console) -> MathObject:
 
 
 def _resolve_output_format(path: Path, fmt: str | None) -> str:
-    """Resolve output format from explicit arg or file suffix."""
+    """Use the explicit output format if supplied. Otherwise, use the file suffix."""
     if fmt is not None:
         return fmt.lower().lstrip(".")
     suffix = path.suffix.lower().lstrip(".")
@@ -83,7 +83,7 @@ def register_util_commands(
         verbose: bool = typer.Option(False, "--verbose", help="Enable debug logging"),
         quiet: bool = typer.Option(False, "--quiet", help="Suppress non-error output"),
     ) -> None:
-        """Sample a mesh into a point cloud."""
+        """Sample points from a mesh to create a point cloud."""
         configure_logging_fn(verbose, quiet)
         _run_sample(
             input_path, output_path, method, num_points, density, seed, fmt,

@@ -77,7 +77,7 @@ def _coerce_value(value: str) -> int | float | str:
 
 
 def _configure_logging(verbose: bool, quiet: bool) -> None:
-    """Configure logging level based on CLI flags."""
+    """Set the logging level from the CLI flags."""
     if quiet:
         level = logging.WARNING
     elif verbose:
@@ -88,7 +88,7 @@ def _configure_logging(verbose: bool, quiet: bool) -> None:
 
 
 def _exit_code_for_result(result: PipelineResult) -> int:
-    """Determine exit code: 0 if passed, 1 if validation errors."""
+    """Return exit code 0 if validation passes or 1 if validation fails."""
     if not result.validation.passed:
         return EXIT_VALIDATION_WARNING
     return EXIT_SUCCESS
@@ -116,7 +116,7 @@ def _run_pipeline(
     container_height: float | None = None,
     container_depth: float | None = None,
 ) -> PipelineResult:
-    """Shared pipeline execution for generate, validate, render and render-2d commands."""
+    """Run the pipeline for the generate, validate, render and render-2d commands."""
     gen_instance = _resolve_generator(generator_name, json_output)
     flags = ConfigFlags(
         params=params,
@@ -220,7 +220,7 @@ def _handle_dry_run(
     json_output: bool,
 ) -> None:
     """Report what --dry-run would do, without running the pipeline."""
-    # runner.run() rejects unknown parameter keys before it generates, so the dry run does too.
+    # The dry run must reject unknown parameter keys just as runner.run() does before generation.
     try:
         gen_instance.validate_param_keys(resolved.params)
     except ValueError as exc:

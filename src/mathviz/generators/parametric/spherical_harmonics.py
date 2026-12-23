@@ -30,10 +30,10 @@ _MAX_L = 10
 def _real_spherical_harmonic(
     l_deg: int, m_ord: int, theta: np.ndarray, phi: np.ndarray,
 ) -> np.ndarray:
-    """Compute real-valued spherical harmonic Y_l^m(theta, phi).
+    """Compute the real-valued spherical harmonic Y_l^m(theta, phi).
 
-    theta is polar angle [0, pi], phi is azimuthal [0, 2*pi).
-    Uses scipy.special.sph_harm_y(l, m, theta, phi).
+    theta is the polar angle in [0, pi]. phi is the azimuthal angle in [0, 2*pi).
+    The calculation uses scipy.special.sph_harm_y(l, m, theta, phi).
     """
     y_complex = sph_harm_y(l_deg, abs(m_ord), theta, phi)
     if m_ord > 0:
@@ -62,11 +62,11 @@ def _compute_radius_field(
 def _parse_coefficients(
     params: dict[str, Any],
 ) -> list[tuple[int, int, float]]:
-    """Parse coefficient specification from parameters.
+    """Parse the harmonic coefficients from the parameters.
 
-    Supports two modes:
-    - Single harmonic: (l, m) with amplitude
-    - Coefficient vector: list of (l, m, coefficient) tuples
+    The parameters can specify the coefficients in two ways.
+    - A single harmonic uses an (l, m) pair and an amplitude.
+    - A coefficient vector uses a list of (l, m, coefficient) tuples.
     """
     if "coefficients" in params:
         return [(int(l), int(m), float(c))
@@ -108,7 +108,7 @@ def _generate_sh_mesh(
     coefficients: list[tuple[int, int, float]],
     base_radius: float, grid_resolution: int,
 ) -> Mesh:
-    """Build triangle mesh for spherical harmonics surface."""
+    """Build a triangle mesh for the spherical harmonics surface."""
     n = grid_resolution
     theta_vals = np.linspace(0, np.pi, n + 2)[1:-1]
     phi_vals = np.linspace(0, 2 * np.pi, n, endpoint=False)
@@ -122,7 +122,7 @@ def _generate_sh_mesh(
 
     body_verts = np.column_stack([x.ravel(), y.ravel(), z.ravel()])
 
-    # Compute pole radii using the actual harmonic modulation
+    # Evaluate the spherical harmonics at each pole to compute its radius.
     r_south = _compute_radius_field(
         np.array([np.pi]), np.array([0.0]), coefficients, base_radius,
     )[0]
@@ -141,7 +141,7 @@ def _generate_sh_mesh(
 def _compute_bounding_box(
     coefficients: list[tuple[int, int, float]], base_radius: float,
 ) -> BoundingBox:
-    """Compute conservative bounding box."""
+    """Compute a conservative bounding box."""
     max_amplitude = sum(abs(c) for _, _, c in coefficients)
     extent = base_radius + max_amplitude
     return BoundingBox(
@@ -152,7 +152,7 @@ def _compute_bounding_box(
 
 @register
 class SphericalHarmonicsGenerator(GeneratorBase):
-    """Spherical harmonics modulated surface generator."""
+    """Generate a surface by varying a sphere's radius with spherical harmonics."""
 
     name = "spherical_harmonics"
     category = "parametric"

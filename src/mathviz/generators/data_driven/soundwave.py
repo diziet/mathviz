@@ -32,7 +32,7 @@ def _load_wav(path: Path) -> tuple[int, np.ndarray]:
     """Load a WAV file and return (sample_rate, mono_samples)."""
     sample_rate, data = wavfile.read(str(path))
 
-    # Convert to float64 in [-1, 1] range
+    # Convert samples to float64 in the range [-1, 1].
     if data.dtype.kind == "i":
         max_val = float(np.iinfo(data.dtype).max)
         data = data.astype(np.float64) / max_val
@@ -52,10 +52,10 @@ def _load_wav(path: Path) -> tuple[int, np.ndarray]:
 
 
 def _compute_envelope(samples: np.ndarray, num_output: int) -> np.ndarray:
-    """Compute amplitude envelope by chunking and taking max absolute value.
+    """Compute the amplitude envelope from the maximum absolute value in each chunk.
 
-    Uses np.array_split to distribute all samples evenly across chunks, so
-    no trailing samples are discarded.
+    np.array_split distributes all samples as evenly as possible across
+    chunks, including any trailing samples.
     """
     total = len(samples)
     if total <= num_output:
@@ -78,12 +78,12 @@ def _synthesize_demo_envelope(num_samples: int, seed: int) -> np.ndarray:
     total_samples = int(sample_rate * duration)
     t = np.linspace(0, duration, total_samples, endpoint=False)
 
-    # 440 Hz sine with amplitude envelope (attack-sustain-release)
+    # 440 Hz sine wave with an attack-sustain-release amplitude envelope
     freq = 440.0
     envelope_shape = np.clip(t / 0.1, 0, 1) * np.clip((duration - t) / 0.3, 0, 1)
     signal = np.sin(2 * np.pi * freq * t) * envelope_shape
 
-    # Add small noise so the demo waveform is not a pure sine
+    # Add a small amount of noise so the demo waveform is not a pure sine wave.
     noise = rng.normal(0, 0.02, total_samples)
     signal = signal + noise * envelope_shape
 
@@ -95,7 +95,7 @@ def _build_waveform_curve(
     length: float,
     amplitude_scale: float,
 ) -> np.ndarray:
-    """Map amplitude envelope to 3D points along a curve."""
+    """Map the amplitude envelope to 3D points along a curve."""
     num_points = len(envelope)
     x = np.linspace(0, length, num_points)
     y = envelope * amplitude_scale
@@ -138,8 +138,8 @@ class SoundwaveGenerator(GeneratorBase):
     ) -> MathObject:
         """Generate a 3D waveform curve from a WAV file.
 
-        With an input file, the file alone determines the output. Without
-        one, the seed drives the built-in demo.
+        If an input file is provided, the file alone determines the output.
+        Otherwise, the generator uses the seed to create the built-in demo.
         """
         merged = self.get_default_params()
         if params:
@@ -201,7 +201,7 @@ class SoundwaveGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return TUBE as default representation."""
+        """Return TUBE as the default representation."""
         return RepresentationConfig(
             type=RepresentationType.TUBE,
             tube_radius=0.02,

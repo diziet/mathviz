@@ -1,7 +1,7 @@
-"""Cross-cap parametric surface generator.
+"""Parametric generator for the cross-cap surface.
 
 The cross-cap is a non-orientable surface that models the real projective
-plane immersed in three-dimensional Euclidean space. It features a single
+plane immersed in three-dimensional Euclidean space. It has a single
 point of self-intersection along a line segment.
 """
 
@@ -32,7 +32,7 @@ def _evaluate_cross_cap(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Evaluate the cross-cap immersion f(u, v) -> (x, y, z).
 
-    u, v are 2D arrays from meshgrid, both in [0, pi].
+    u and v are 2D arrays from meshgrid. Both contain values in [0, pi].
     """
     sin_u = np.sin(u)
     sin_2v = np.sin(2.0 * v)
@@ -60,10 +60,10 @@ def _validate_params(scale: float, grid_resolution: int) -> None:
 def _compute_bounding_box(
     scale: float, separation_epsilon: float,
 ) -> BoundingBox:
-    """Compute axis-aligned bounding box for the cross-cap.
+    """Compute an axis-aligned bounding box for the cross-cap.
 
-    The x-component has max |x| = scale/2 (from sin(u)*sin(2v)/2),
-    while y and z reach scale. The box uses per-axis extents with a margin.
+    The term sin(u)*sin(2v)/2 gives max |x| = scale/2. Both y and z reach
+    scale. The bounding box adds a margin to the extent along each axis.
     """
     pad = separation_epsilon
     x_extent = scale * 0.55 + pad  # max |x| = scale/2, with 10% margin
@@ -77,7 +77,7 @@ def _compute_bounding_box(
 def _generate_cross_cap_mesh(
     scale: float, grid_resolution: int, separation_epsilon: float,
 ) -> Mesh:
-    """Build triangle mesh for the cross-cap surface."""
+    """Build a triangle mesh for the cross-cap surface."""
     n = grid_resolution
     u_vals = np.linspace(0, np.pi, n, endpoint=True)
     v_vals = np.linspace(0, np.pi, n, endpoint=True)

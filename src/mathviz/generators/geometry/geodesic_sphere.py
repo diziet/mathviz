@@ -1,8 +1,8 @@
 """Geodesic sphere generator.
 
-Generates a triangulated geodesic sphere at a chosen subdivision frequency,
-starting from an icosahedron. Optionally produces the dual polyhedron
-(Goldberg polyhedron) with pentagonal and hexagonal faces.
+The generator subdivides an icosahedron at the chosen frequency to form a
+triangulated geodesic sphere. It can also produce the dual polyhedron
+(Goldberg polyhedron), which has pentagonal and hexagonal faces.
 """
 
 import logging
@@ -24,7 +24,7 @@ _FALSY_STRINGS = frozenset({"false", "0", "no", "off"})
 
 
 def _parse_bool(value: Any) -> bool:
-    """Parse a boolean value, handling string representations from CLI."""
+    """Parse a boolean value, including string representations from the CLI."""
     if isinstance(value, str):
         lower = value.lower()
         if lower in _TRUTHY_STRINGS:
@@ -51,7 +51,7 @@ def _validate_params(frequency: int, radius: float) -> None:
 
 
 def _build_icosahedron() -> tuple[np.ndarray, np.ndarray]:
-    """Build the base icosahedron vertices and faces."""
+    """Build the vertices and faces of the base icosahedron."""
     verts = np.array([
         [-1, _PHI, 0], [1, _PHI, 0], [-1, -_PHI, 0], [1, -_PHI, 0],
         [0, -1, _PHI], [0, 1, _PHI], [0, -1, -_PHI], [0, 1, -_PHI],
@@ -72,7 +72,7 @@ def _build_icosahedron() -> tuple[np.ndarray, np.ndarray]:
 def _subdivide_and_project(
     vertices: np.ndarray, faces: np.ndarray, frequency: int,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Subdivide icosahedron faces and project onto unit sphere."""
+    """Subdivide the faces of the icosahedron and project the vertices onto the unit sphere."""
     if frequency == 1:
         return vertices, faces
 
@@ -81,7 +81,7 @@ def _subdivide_and_project(
     new_faces: list[list[int]] = []
 
     def _get_or_add(point: np.ndarray) -> int:
-        """Get index for a vertex, projecting onto unit sphere."""
+        """Project the point onto the unit sphere and return its vertex index."""
         norm = np.linalg.norm(point)
         if norm > 0:
             point = point / norm
@@ -110,8 +110,8 @@ def _subdivide_face(
     get_or_add: Any,
     out_faces: list[list[int]],
 ) -> None:
-    """Subdivide a single triangle face into freq^2 sub-triangles."""
-    # Build grid of points using barycentric coordinates
+    """Subdivide one triangular face into freq^2 smaller triangles."""
+    # Build a grid of points using barycentric coordinates.
     grid: list[list[int]] = []
     for i in range(freq + 1):
         row: list[int] = []
@@ -129,7 +129,7 @@ def _subdivide_face(
         for j in range(freq - i):
             # Upward triangle
             out_faces.append([grid[i][j], grid[i + 1][j], grid[i][j + 1]])
-            # Downward triangle (if exists)
+            # Add the downward triangle if it exists.
             if j + 1 < freq - i:
                 out_faces.append(
                     [grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]]
@@ -137,7 +137,7 @@ def _subdivide_face(
 
 
 def _build_vertex_face_adjacency(faces: np.ndarray) -> dict[int, list[int]]:
-    """Build a mapping from vertex index to list of adjacent face indices."""
+    """Map each vertex index to a list of adjacent face indices."""
     vert_faces: dict[int, list[int]] = {}
     for fi, face in enumerate(faces):
         for vi in face:
@@ -167,7 +167,7 @@ def _build_dual(
         relative = dual_verts[adj_faces] - center
         normal = vertices[vi]
         normal = normal / np.linalg.norm(normal)
-        # Build local coordinate frame
+        # Build a local coordinate frame.
         u_axis = relative[0] - np.dot(relative[0], normal) * normal
         u_len = np.linalg.norm(u_axis)
         if u_len < 1e-12:
@@ -179,7 +179,7 @@ def _build_dual(
         )
         order = np.argsort(angles)
         sorted_faces = [adj_faces[o] for o in order]
-        # Fan-triangulate the dual face
+        # Divide the dual face into a triangle fan.
         for i in range(1, len(sorted_faces) - 1):
             dual_triangles.append(
                 [sorted_faces[0], sorted_faces[i], sorted_faces[i + 1]]
@@ -190,7 +190,7 @@ def _build_dual(
 
 
 def _count_dual_face_sides(faces: np.ndarray) -> dict[int, int]:
-    """Count faces by number of sides in the dual polyhedron."""
+    """Count the faces of the dual polyhedron by number of sides."""
     vert_faces = _build_vertex_face_adjacency(faces)
     counts: dict[int, int] = {}
     for adj in vert_faces.values():
@@ -226,7 +226,7 @@ class GeodesicSphereGenerator(GeneratorBase):
         **resolution_kwargs: Any,  # base-class contract; no resolution params
     ) -> MathObject:
         """Generate geodesic sphere geometry."""
-        # seed unused: geodesic generation is fully deterministic
+        # Geodesic sphere generation is deterministic and does not use seed.
         merged = self.get_default_params()
         if params:
             merged.update(params)
@@ -259,5 +259,5 @@ class GeodesicSphereGenerator(GeneratorBase):
         )
 
     def get_default_representation(self) -> RepresentationConfig:
-        """Return SURFACE_SHELL as default representation."""
+        """Return SURFACE_SHELL as the default representation."""
         return RepresentationConfig(type=RepresentationType.SURFACE_SHELL)
