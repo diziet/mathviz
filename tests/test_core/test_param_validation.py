@@ -1,4 +1,4 @@
-"""Tests for generator parameter key validation."""
+"""Tests for validation of generator parameter keys."""
 
 from typing import Any
 
@@ -13,7 +13,7 @@ from mathviz.core.math_object import MathObject
 
 
 class _DummyGenerator(GeneratorBase):
-    """Minimal generator for param validation tests."""
+    """Minimal generator for parameter validation tests."""
 
     name = "dummy_validator"
     category = "test"
@@ -21,7 +21,7 @@ class _DummyGenerator(GeneratorBase):
     _resolution_defaults = {"grid_resolution": 64}
 
     def get_default_params(self) -> dict[str, Any]:
-        """Return default params."""
+        """Return the default parameters."""
         return {
             "power": 2.0,
             "max_iterations": 10,
@@ -34,13 +34,13 @@ class _DummyGenerator(GeneratorBase):
         seed: int = 42,
         **resolution_kwargs: Any,
     ) -> MathObject:
-        """Stub generate — not called in these tests."""
+        """These tests never call the generate stub."""
         raise NotImplementedError
 
 
 @pytest.fixture(autouse=True)
 def _clean_registry() -> None:
-    """Isolate registry for each test."""
+    """Clear the registry before and after each test."""
     clear_registry(suppress_discovery=True)
     register(_DummyGenerator)
     yield
@@ -65,19 +65,19 @@ def test_unknown_param_raises_valueerror(gen: _DummyGenerator) -> None:
 
 
 def test_unknown_param_lists_valid_params(gen: _DummyGenerator) -> None:
-    """Error message includes all valid param names."""
+    """The error message lists all valid parameter names."""
     with pytest.raises(ValueError, match="Valid params:.*extent.*max_iterations.*power"):
         gen.validate_param_keys({"nope": 1})
 
 
 def test_multiple_unknown_params_listed(gen: _DummyGenerator) -> None:
-    """All unknown param names appear in the error message."""
+    """The error message lists all unknown parameter names."""
     with pytest.raises(ValueError, match="alpha.*beta"):
         gen.validate_param_keys({"alpha": 1, "beta": 2, "power": 3.0})
 
 
 # ---------------------------------------------------------------------------
-# Valid params pass without error
+# Valid parameters pass validation
 # ---------------------------------------------------------------------------
 
 
@@ -179,12 +179,12 @@ def _collect_generator_classes() -> list[type[GeneratorBase]]:
 
 
 def test_all_generators_pass_validation_with_defaults() -> None:
-    """Every named, concrete GeneratorBase subclass accepts its own default params."""
+    """Every named, concrete GeneratorBase subclass accepts its own default parameters."""
     classes = _collect_generator_classes()
     assert len(classes) > 0, "No generators discovered"
 
     for gen_cls in classes:
         gen_instance = gen_cls()
         defaults = gen_instance.get_default_params()
-        # Should not raise
+        # Validation should accept the generator's defaults.
         gen_instance.validate_param_keys(defaults)
